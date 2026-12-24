@@ -1,0 +1,30 @@
+import { Text, View } from 'react-native';
+
+import { cn } from '@/lib/utils';
+
+type SectionHeaderProps = {
+  title: string;
+  description?: string;
+  eyebrow?: string;
+  right?: React.ReactNode;
+  className?: string;
+};
+
+export function SectionHeader({ title, description, eyebrow, right, className }: SectionHeaderProps) {
+  return (
+    <View className={cn('flex-row items-end justify-between gap-3', className)}>
+      <View className="flex-1 gap-1">
+        {eyebrow ? (
+          <Text className="text-xs font-medium text-muted-foreground">{eyebrow}</Text>
+        ) : null}
+        <Text accessibilityRole="header" className="text-base font-semibold text-foreground">
+          {title}
+        </Text>
+        {description ? (
+          <Text className="text-[13px] leading-5 text-muted-foreground">{description}</Text>
+        ) : null}
+      </View>
+      {right}
+    </View>
+  );
+}

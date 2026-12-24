@@ -1,0 +1,416 @@
+import '@supabase/functions-js/edge-runtime.d.ts';
+import { withSupabase } from '@supabase/server';
+
+import {
+  getModelResponseMetadata,
+  getUserIdFromClaims,
+  isRecordValue,
+  parseAssistantRequest,
+  parseUnifiedModelResult,
+} from '../_shared/ai-unified.ts';
+
+const DISCLOSURE_VERSION = '2026-12-19';
+const GEMINI_MODEL_DEFAULT = 'gemini-helium';
+const MAX_REQUEST_BODY_LENGTH = 8192;
+const MAX_PROVIDER_RESPONSE_LENGTH = 64_000;
+const REQUEST_TIMEOUT_MS = 20_000;
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Cache-Control': 'no-store',
+};
+
+const responseSchema = {
+  type: 'OBJECT',
+  required: [
+    'intent',
+    'reply',
+    'transactionType',
+    'amount',
+    'description',
+    'occurredDate',
+    'categoryHint',
+  ],
+  properties: {
+    intent: { type: 'STRING', enum: ['transaction', 'chat'] },
+    reply: { type: 'STRING' },
+    transactionType: { type: 'STRING', enum: ['income', 'expense', 'unknown'] },
+    amount: { type: 'INTEGER' },
+    description: { type: 'STRING' },
+    occurredDate: { type: 'STRING' },
+    categoryHint: { type: 'STRING' },
+  },
+};
+
+function jsonResponse(body: unknown, status = 200) {
+  return Response.json(body, { status, headers: CORS_HEADERS });
+}
+
+function getJakartaDate() {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  const day = parts.find((part) => part.type === 'day')?.value;
+  if (!year || !month || !day) {
+    throw new Error('Current Jakarta date is unavailable.');
+  }
+  return `${year}-${month}-${day}`;
+}
+
+function toClientMessage(value: Record<string, unknown>) {
+  return {
+    id: value.id,
+    requestId: value.request_id,
+    role: value.role,
+    content: value.content,
+    proposal: value.proposal,
+    proposalStatus: value.proposal_status,
+    transactionId: value.transaction_id,
+    createdAt: value.created_at,
+  };
+}
+
+function extractModelText(value: unknown) {
+  if (!isRecordValue(value) || !Array.isArray(value.candidates)) {
+    return null;
+  }
+  const candidate = value.candidates[0];
+  if (!isRecordValue(candidate) || !isRecordValue(candidate.content)) {
+    return null;
+  }
+  const parts = candidate.content.parts;
+  if (!Array.isArray(parts)) {
+    return null;
+  }
+  const text = parts
+    .filter(isRecordValue)
+    .map((part) => part.text)
+    .filter((part): part is string => typeof part === 'string')
+    .join('');
+  return text.length > 0 ? text : null;
+}
+
+async function findSavedExchange(
+  lookupMessage: (
+    role: 'user' | 'assistant'
+  ) => Promise<{ data: unknown; error: { code?: string } | null }>,
+  prompt: string
+) {
+  const userResult = await lookupMessage('user');
+  if (userResult.error) {
+    return { error: true as const };
+  }
+  const userMessage = userResult.data;
+  if (!userMessage) {
+    return { exchange: null, error: false as const };
+  }
+  if (!isRecordValue(userMessage)) {
+    return { error: true as const };
+  }
+  if (userMessage.content !== prompt) {
+    return { conflict: true as const };
+  }
+
+  const assistantResult = await lookupMessage('assistant');
+  if (assistantResult.error || !isRecordValue(assistantResult.data)) {
+    return { error: true as const };
+  }
+  return {
+    exchange: {
+      userMessage: toClientMessage(userMessage),
+      assistantMessage: toClientMessage(assistantResult.data),
+    },
+    error: false as const,
+  };
+}
+
+const authenticatedHandler = withSupabase(
+  { auth: 'user' },
+  async (request, context) => {
+    if (request.method !== 'POST') {
+      return jsonResponse({ error: 'Metode permintaan tidak didukung.' }, 405);
+    }
+
+    const rawBody = await request.text();
+    if (rawBody.length > MAX_REQUEST_BODY_LENGTH) {
+      return jsonResponse({ error: 'Permintaan terlalu besar.' }, 413);
+    }
+
+    let body: unknown;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return jsonResponse({ error: 'Format pesan tidak valid.' }, 400);
+    }
+
+    let input;
+    try {
+      input = parseAssistantRequest(body);
+    } catch (error) {
+      return jsonResponse(
+        { error: error instanceof Error ? error.message : 'Pesan tidak valid.' },
+        400
+      );
+    }
+
+    if (!isRecordValue(body) || body.disclosureVersion !== DISCLOSURE_VERSION) {
+      return jsonResponse(
+        { error: 'Pemberitahuan penggunaan Gemini sudah diperbarui. Muat ulang aplikasi.' },
+        403
+      );
+    }
+
+    const userId = getUserIdFromClaims(context.userClaims);
+    if (!userId) {
+      return jsonResponse({ error: 'Sesi login tidak valid. Silakan masuk kembali.' }, 401);
+    }
+
+    const { data: conversation, error: conversationError } = await context.supabaseAdmin
+      .from('app_ai_conversations')
+      .select('id')
+      .eq('id', input.conversationId)
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (conversationError) {
+      console.error('AI conversation authorization query failed', conversationError.code);
+      return jsonResponse({ error: 'Percakapan tidak dapat diperiksa. Coba lagi.' }, 500);
+    }
+    if (!conversation) {
+      return jsonResponse({ error: 'Percakapan tidak ditemukan.' }, 404);
+    }
+
+    const apiKey = Deno.env.get('GEMINI_API_KEY');
+    if (!apiKey) {
+      return jsonResponse(
+        { error: 'Asisten AI belum dikonfigurasi oleh pengelola aplikasi.' },
+        503
+      );
+    }
+
+    const lookupMessage = (role: 'user' | 'assistant') =>
+      context.supabaseAdmin
+        .from('app_ai_messages')
+        .select(
+          'id, request_id, role, content, proposal, proposal_status, transaction_id, created_at'
+        )
+        .eq('conversation_id', input.conversationId)
+        .eq('request_id', input.requestId)
+        .eq('role', role)
+        .maybeSingle();
+    const existing = await findSavedExchange(lookupMessage, input.prompt);
+    if ('error' in existing && existing.error) {
+      return jsonResponse({ error: 'Riwayat pesan tidak dapat dimuat. Coba lagi.' }, 500);
+    }
+    if ('conflict' in existing && existing.conflict) {
+      return jsonResponse({ error: 'ID permintaan sudah digunakan untuk pesan lain.' }, 409);
+    }
+    if ('exchange' in existing && existing.exchange) {
+      return jsonResponse(existing.exchange);
+    }
+
+    const model = Deno.env.get('GEMINI_MODEL')?.trim() || GEMINI_MODEL_DEFAULT;
+    if (!/^[a-zA-Z0-9._-]+$/.test(model)) {
+      return jsonResponse({ error: 'Model AI belum dikonfigurasi dengan benar.' }, 503);
+    }
+
+    const { data: requestCount, error: quotaError } =
+      await context.supabaseAdmin.rpc('consume_ai_daily_request', {
+        p_user_id: userId,
+      });
+    if (quotaError) {
+      console.error('AI daily quota check failed', quotaError.code);
+      return jsonResponse({ error: 'Kuota AI tidak dapat diperiksa. Coba lagi nanti.' }, 500);
+    }
+    if (typeof requestCount !== 'number' || requestCount === 0) {
+      return jsonResponse(
+        { error: 'Batas 10 pesan AI hari ini sudah tercapai. Coba lagi besok.' },
+        429
+      );
+    }
+
+    const today = getJakartaDate();
+    const systemInstruction = [
+      'Kamu adalah ZaneApp Assistant — asisten pribadi yang bisa:',
+      '1. Membantu mencatat transaksi keuangan (pemasukan/pengeluaran)',
+      '2. Menjawab pertanyaan umum, memberi informasi, bercakap santai',
+      '',
+      'ATURAN:',
+      '- Jika user ingin catat uang masuk/keluar → mode TRANSAKSI: balas JSON schema transaksi',
+      '- Jika user nanya hal lain (cuaca, tips, penjelasan, curhat, dll) → mode CHAT: balas teks bebas',
+      '- JANGAN mengarang data keuangan user. Hanya gunakan info dari pesan ini.',
+      `Tanggal hari ini di zona waktu Asia/Jakarta adalah ${today}. Gunakan tanggal ini jika pengguna tidak menyebut tanggal, dan tafsirkan tanggal relatif terhadap tanggal tersebut.`,
+      'Isi occurredDate dengan tanggal kalender YYYY-MM-DD yang valid.',
+      'Balas dalam Bahasa Indonesia secara singkat.',
+    ].join(' ');
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const requestStartedAt = Date.now();
+    let providerResponse: Response;
+    try {
+      providerResponse = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: 'user', parts: [{ text: input.prompt }] }],
+            generationConfig: {
+              maxOutputTokens: 1024,
+              thinkingConfig: { thinkingLevel: 'MINIMAL' },
+              responseMimeType: 'application/json',
+              responseSchema,
+            },
+          }),
+          signal: controller.signal,
+        }
+      );
+    } catch (error) {
+      const timedOut = controller.signal.aborted;
+      console.warn('Gemini fetch failed', {
+        model,
+        failureType: timedOut ? 'timeout' : 'network',
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+        elapsedMs: Date.now() - requestStartedAt,
+      });
+      return jsonResponse(
+        {
+          error: timedOut
+            ? 'Gemini belum merespons dalam 20 detik. Coba lagi nanti.'
+            : 'Server Asisten AI gagal terhubung ke Gemini. Coba lagi nanti.',
+        },
+        503
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (providerResponse.status === 429) {
+      return jsonResponse(
+        { error: 'Gemini sedang membatasi permintaan. Coba lagi nanti.' },
+        503
+      );
+    }
+    if (!providerResponse.ok) {
+      console.error('Gemini request failed', providerResponse.status);
+      return jsonResponse({ error: 'Gemini gagal memproses pesan. Coba lagi nanti.' }, 502);
+    }
+
+    const providerText = await providerResponse.text();
+    if (providerText.length > MAX_PROVIDER_RESPONSE_LENGTH) {
+      return jsonResponse({ error: 'Jawaban Gemini terlalu besar untuk diproses.' }, 502);
+    }
+
+    let providerBody: unknown;
+    try {
+      providerBody = JSON.parse(providerText);
+    } catch {
+      return jsonResponse({ error: 'Jawaban Gemini tidak dapat dibaca. Coba lagi.' }, 502);
+    }
+    const modelText = extractModelText(providerBody);
+    if (!modelText) {
+      const metadata = getModelResponseMetadata(providerBody);
+      console.warn('Gemini returned no usable text', { model, ...metadata });
+      const wasBlocked = Boolean(metadata.promptBlockReason) ||
+        ['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(
+          metadata.finishReason ?? ''
+        );
+      let errorMessage = 'Gemini memberi respons kosong. Coba ulangi sebentar lagi.';
+      if (wasBlocked) {
+        errorMessage = 'Gemini tidak dapat memproses pesan ini. Coba ubah kalimatnya.';
+      } else if (metadata.finishReason === 'MAX_TOKENS') {
+        errorMessage = 'Gemini kehabisan batas token sebelum selesai menjawab. Coba lagi.';
+      }
+      return jsonResponse(
+        { error: errorMessage },
+        wasBlocked ? 422 : 502
+      );
+    }
+
+    let assistantResult;
+    try {
+      assistantResult = parseUnifiedModelResult(JSON.parse(modelText), today);
+    } catch {
+      return jsonResponse(
+        { error: 'Jawaban Gemini tidak lolos validasi. Coba kirim pesan yang lebih jelas.' },
+        502
+      );
+    }
+
+    const { data: savedExchange, error: saveError } =
+      await context.supabaseAdmin.rpc('save_ai_exchange', {
+        p_user_id: userId,
+        p_conversation_id: input.conversationId,
+        p_request_id: input.requestId,
+        p_user_content: input.prompt,
+        p_assistant_content: assistantResult.reply,
+        p_proposal: assistantResult.proposal,
+      });
+    if (saveError) {
+      console.error('AI conversation persistence failed', saveError.code);
+      return jsonResponse({ error: 'Riwayat pesan gagal disimpan. Coba lagi.' }, 500);
+    }
+
+    const savedRow = Array.isArray(savedExchange) ? savedExchange[0] : null;
+    if (!isRecordValue(savedRow)) {
+      return jsonResponse({ error: 'Riwayat pesan gagal dikonfirmasi server.' }, 500);
+    }
+
+    const proposalStatus = savedRow.proposal_status;
+    const createdAt = savedRow.created_at;
+    if (
+      typeof savedRow.user_message_id !== 'string' ||
+      typeof savedRow.assistant_message_id !== 'string' ||
+      typeof createdAt !== 'string' ||
+      typeof proposalStatus !== 'string'
+    ) {
+      return jsonResponse({ error: 'Hasil penyimpanan pesan tidak valid.' }, 500);
+    }
+
+    const saved = await findSavedExchange(lookupMessage, input.prompt);
+    if (!('exchange' in saved) || !saved.exchange || saved.error) {
+      return jsonResponse({ error: 'Riwayat pesan gagal dibaca setelah disimpan.' }, 500);
+    }
+    return jsonResponse(saved.exchange);
+  }
+);
+
+export default {
+  fetch: async (request: Request) => {
+    if (request.method === 'OPTIONS') {
+      return new Response('ok', { headers: CORS_HEADERS });
+    }
+
+    let response: Response;
+    try {
+      response = await authenticatedHandler(request);
+    } catch {
+      response = jsonResponse(
+        { error: 'Terjadi kesalahan saat memproses pesan AI. Coba lagi nanti.' },
+        500
+      );
+    }
+
+    const headers = new Headers(response.headers);
+    for (const [name, value] of Object.entries(CORS_HEADERS)) {
+      headers.set(name, value);
+    }
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  },
+};

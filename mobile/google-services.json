@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "144065863143",
+    "project_id": "zaneapp-1d95e",
+    "storage_bucket": "zaneapp-1d95e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:144065863143:android:69a930cbaa295ce803b142",
+        "android_client_info": {
+          "package_name": "com.fauzanryz.zaneapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCCd6-u9NUq8SPL1IYLz7XsTfOEm6YRQ6E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

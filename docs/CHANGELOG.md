@@ -1,0 +1,174 @@
+# Documentation Changelog
+
+## 2026-12-24 - Local prayer-time notifications
+
+- Recorded D-23: opt-in local notifications for the five prayers, generic text with only the prayer name, no server call, Android/iOS only, best-effort delivery.
+- Added `prayer-notification-domain.ts` with slot building and tests, platform device module (`prayer-notification-device.native.ts` using expo-notifications daily triggers and SecureStore flag, web stub), and a Pengingat salat control on the Ibadah screen that requests permission and re-syncs when settings change.
+
+## 2026-12-24 - Habits (kebiasaan harian)
+
+- Recorded D-22: daily one-per-day habits, one log per habit per local date, streak counted from consecutive days with yesterday keeping an open streak alive.
+- Added `app_habits` and `app_habit_logs` migration (source-only until applied) with owner-scoped RLS and a habit-ownership check on log inserts, `habit-domain.ts` with streak/shift rules and tests, `habit-service.ts`, and a Kebiasaan section on the Planner screen.
+
+## 2026-12-24 - Notes (catatan pribadi)
+
+- Recorded D-21: owner-scoped notes with optional title, required body (1–2000 chars), and device-local date, grouped by date and newest first.
+- Added `app_notes` migration (source-only until applied), `note-domain.ts` with sort/group rules and tests, `note-service.ts`, and a Catatan section on the Planner screen.
+- Notes stay separate from tasks, events, and finance; no reminders or AI summaries.
+
+## 2026-12-24 - Calendar events (agenda)
+
+- Recorded D-20: owner-scoped events with title, optional note, device-local date, and optional start/end time; empty time means all-day; events stay separate from tasks.
+- Added `app_events` migration (source-only until applied), `event-domain.ts` with sort/split/time-range rules and tests, `event-service.ts`, and an Agenda section on the Planner screen.
+- Past events remain stored and are listed under "Sudah lewat"; no reminders, recurrence, or AI proposals.
+
+## 2026-12-24 - Debts and receivables (manual notes)
+
+- Added `app_debts` migration with owner-scoped RLS, direction (payable/receivable), counterparty, positive IDR amount, optional due date and note, and a settled flag with consistent settled timestamp.
+- Added Finance section to create, edit, settle/reopen, and delete debt notes, plus a summary of unsettled payable/receivable totals and overdue count.
+- Debt notes are manual and never change wallet balances, transactions, budgets, or reports. Migration is source-only until applied to the hosted project.
+
+## 2026-12-23 - Assistant disclosure restore and unslop UI pass
+
+- Restored the visible Gemini disclosure and the delete-conversation control on the Assistant screen (they were dropped in the earlier UI rewrite); deleting history leaves confirmed transactions intact.
+- Removed the obsolete `ai-transaction-draft` Edge Function from the repository and the leftover `assistant.tsx.bak`.
+- Added a warm neutral ramp, amber accent, success token, ledger-style header rule, real icons for quick actions, and removed uppercase tracked labels across screens.
+
+## 2026-12-22 - Planner daily task reminders
+
+- Recorded the approved follow-up: per-task date/time, daily repeat until completion, and generic push content without task details.
+- Documented server-side scheduling, timezone capture, best-effort delivery, EAS/native setup, and token privacy.
+- Added the source migration and dispatcher implementation; production migration, secrets, EAS credentials, and device delivery are not configured here.
+
+## 2026-12-21 - Home Planner preview and visual hierarchy
+
+- Added a Home preview for up to three overdue/due-today tasks, falling back to the nearest upcoming tasks; loading, empty, retry, and error states are independent from Finance and Prayer.
+- Improved shared screen headers, card borders/elevation, and button sizing/radii while retaining the approved monochrome design.
+
+## 2026-12-21 - Planner task v1 code slice
+
+- Added owner-scoped task creation, editing, status/priorities, date-only deadlines, active/completed filters, and delete confirmation; Home is the only entry point.
+- Added the Planner schema migration and client/domain tests. The migration is not applied to the hosted Supabase project; database RLS and device runtime checks remain pending.
+- Recorded that calendar events, reminders, recurrence, and AI task proposals remain deferred.
+
+## 2026-12-21 - Navigation and screen polish
+
+- Hid visible bottom-tab text while keeping descriptive accessibility labels and improving active-tab contrast.
+- Refined shared screen headers and vertical spacing for easier scanning.
+- The owner reports successful AI income/expense draft, ambiguous-message, and chat-history deletion checks; preserve confirmed Finance transactions when clearing chat history.
+- Statically reviewed AI RLS, quota, and deletion/transaction boundaries; hosted two-account isolation and quota-boundary checks remain outstanding.
+
+## 2026-12-19 - AI transaction draft first slice
+
+- Added an authenticated Gemini Edge Function that turns one user-entered prompt into a strictly validated income/expense draft; it does not receive existing account data or write transactions.
+- Added owner-scoped persistent chat history with a delete control, a visible Free Tier data-use notice, and a 10-request daily per-account quota.
+- Transaction confirmation is atomic and authenticated; the user reviews/edits the draft before it is saved. The owner reports applying the migration, configuring the Gemini secret, and deploying the Edge Function to production.
+- Updated the Assistant to send directly when Send is pressed while keeping the Gemini Free Tier disclosure visible on screen, per owner preference.
+- Added privacy-safe diagnostics for empty Gemini responses and outbound connection timeouts/errors. Gemini Helium now uses minimal thinking and a 1,024-token cap to avoid `MAX_TOKENS` truncation; the owner reports redeploying this fix and verifying income draft generation, confirmation, and Finance display.
+
+## 2026-12-19 - Multiple wallets and transfers code slice
+
+- Added multiple IDR wallets with individual derived balances, archival for wallets with history, and guarded deletion for empty wallets.
+- Added single-record transfers with idempotent creation; transfers move value between wallets without affecting income, expenses, budgets, or reports.
+- Added wallet choice to transaction and recurring forms, plus transfer and wallet management UI. Lint, TypeScript, focused ledger tests, and Android/web exports pass; the owner reports applying the migration, while authenticated database/RLS and feature runtime checks remain unverified.
+
+## 2026-12-19 - Recurring transactions code slice
+
+- Added weekly, monthly, and yearly schedules with optional end dates, explicit create/skip confirmation for each due occurrence, and pending missed occurrences handled one at a time.
+- Added last-day clamping for unavailable monthly/yearly dates and an atomic, idempotent Supabase RPC for transaction creation and schedule advancement.
+- Lint, TypeScript, and Android/web bundle exports pass; the owner applied the migration and the remote migration list confirms it is recorded. Database behavior and authenticated multi-account runtime checks remain.
+
+## 2026-12-19 - Budget management code slice
+
+- Added per-category and uncategorized budgets with manual inclusive date ranges, non-overlap enforcement, optional positive-only carry-over, and over-limit warnings.
+- Added owner-scoped Budget migration and typed Supabase access; the owner reports applying the migration to the hosted project.
+- Refund income does not offset budget spending; lint, TypeScript, and Android/web bundle exports pass. The owner reports that Budget feature and account-isolation checks passed; these runtime results have not been independently verified here.
+
+## 2026-12-18 - Savings goals code slice
+
+- Added manually tracked savings goals with target amount, current saved amount, optional target date, progress, completion/overdue status, and CRUD.
+- Added owner-scoped `app_savings_goals` migration; the owner reports applying it to the hosted project. No goal action changes wallet balances or transactions.
+- Lint, TypeScript, and Android/web bundle exports pass. The owner reports that the migration and feature checks succeeded; these runtime results have not been independently verified here.
+
+## 2026-12-18 - Reports and analytics code slice
+
+- Added month navigation, income/expense totals, expense category breakdown, and a six-month trend in the Finance screen using the existing owner-scoped transaction data.
+- Reports are read-only and use device-local transaction dates; no database migration or chart dependency was added.
+- Lint, TypeScript, Android/web bundle exports, and a report-calculation smoke test pass. The owner reports successful browser checks; these runtime results have not been independently verified here.
+
+## 2026-12-18 - ZaneApp naming and Supabase Google Auth flow
+
+- Added Google OAuth sign-in using Supabase Auth, PKCE code exchange, and Expo deep links.
+- Added persisted session restoration, protected app tabs, profile identity, and logout.
+- Documented Google Cloud/Supabase provider setup without placing provider secrets in the mobile app.
+- Provider setup and Android/iOS device verification are still pending.
+- Renamed the product and app-facing branding to ZaneApp, including the Expo slug, package name, and OAuth deep-link scheme.
+- Updated the documented Supabase native redirect URL to `zaneapp://`; the hosted project's redirect allowlist must be updated before native sign-in is tested.
+
+## 2026-12-18 - Finance MVP code slice
+
+- Added typed Supabase table definitions, owner-scoped Finance queries, IDR balance/month summaries, and paginated transaction loading.
+- Added transaction create/edit/delete UI with category/type checks, date and amount validation, and confirmed permanent deletion.
+- Made the Finance migration seed defaults for both existing accounts and future sign-ups; database execution and RLS behavior remain unverified.
+
+## 2026-12-19 - Dashboard Finance integration
+
+- Connected the dashboard to the signed-in user's Finance snapshot, showing wallet balance, current-month totals, and the three latest transactions.
+- Added time-based greeting, links to the transaction list, and quick actions that open the income or expense form directly.
+- Refreshes dashboard data when the tab regains focus and displays load/error/empty states; prayer summary remains a placeholder pending decision D-06.
+- Lint and TypeScript checks pass; no database, OAuth, or device runtime testing was performed.
+
+## 2026-12-19 - Prayer schedule MVP code slice
+
+- Added Adhan.js-based daily prayer calculations using its Singapore preset for Indonesia, with Syafi'i default, supported alternate methods, and Hanafi option.
+- Added manual coordinate settings, rounded to three decimal places and stored per account through a new owner-scoped Supabase table/migration.
+- Connected the Ibadah screen and dashboard to today's five prayer times, next prayer, countdown, and device-timezone display.
+- The new migration has not been applied or runtime-tested; compare the Indonesia preset with a trusted local schedule before release.
+
+## 2026-12-18 - Finance schema decisions and draft
+
+- Recorded the approved opening-balance ledger model and confirmed permanent transaction deletion after confirmation.
+- Drafted the minimal Finance MVP migration with one IDR wallet, per-user default categories, income/expense transactions, and owner-scoped RLS.
+- Completed a static review of migration constraints, ownership foreign keys, trigger functions, grants, and RLS policies; runtime database and two-user RLS tests remain pending.
+- Added the Supabase CLI as a root development dependency and initialized local config; Docker Desktop is still needed to run the local database.
+- Added a placeholder-only Supabase environment example, a lazy client factory with native secure session storage, and ignored local environment files.
+- The migration has not been applied or tested against a database; hosted project setup remains pending.
+
+## 2026-12-18 - Monochrome dark theme
+
+- Applied the project owner's preference for a black app interface and gray helper text.
+- Made the dark theme independent of the device appearance setting and updated the native splash background.
+- Updated the design system, MVP specification, and roadmap to match the selected palette.
+
+## 2026-12-18 - Mobile app shell foundation
+
+- Added the four approved MVP tabs: Beranda, Keuangan, Ibadah, and Profil, with explicit placeholder states for features not connected yet.
+- Configured NativeWind v4 and React Native Reusables base components, with initial semantic light/dark tokens.
+- Verified lint, TypeScript, Expo Doctor, the Reusables doctor, Android/web exports, and web navigation/SSR rendering.
+- Recorded remaining Phase 0 work: environment/test setup and Android device/emulator startup.
+
+## 2026-12-18 - Repository strategy approved
+
+- Recorded the decision to preserve the React + Vite prototype at the repository root and create the Expo application under `mobile/`.
+- Created the initial Expo SDK 58 + Expo Router + TypeScript scaffold in `mobile/` and kept the root Vite prototype untouched.
+- Removed only the nested Git metadata generated by the scaffold so the app remains part of the planned root repository.
+- Verified lint, TypeScript, Expo Doctor, and Android bundle export. Recorded three moderate transitive dependency advisories for later review; no forced downgrade was applied.
+- Updated the Phase 0 next action to finish the MVP app shell and verify UI-library compatibility.
+
+## 2026-12-18 - MVP scope approved
+
+- Recorded Google Sign-In as the required primary sign-in method for the MVP.
+- Defined the MVP as Expo foundation, Supabase user isolation, a simple dashboard, one wallet with income/expense CRUD and summaries, and prayer times with manual location and a selected calculation method.
+- Deferred weather, multi-wallet transfers, advanced finance, Planner, AI, and prayer notifications.
+- Restructured the roadmap to separate MVP delivery from post-MVP modules.
+
+## 2026-12-18 - Mobile scope decision
+
+- Recorded the project owner's decision to exclude weather from the mobile MVP and initial mobile scope; it can be reconsidered later.
+
+## 2026-12-18 - Initial documentation pack
+
+- Added coding-agent instructions at repository root.
+- Added blueprint, technology stack, conceptual database design, feature specifications, design system, security guidance, roadmap, and open-decision register.
+- Clarified that the current React + Vite prototype is separate from the planned React Native + Expo mobile target until a non-destructive migration strategy is approved.
+- Tracked repository layout, financial invariants, and other remaining implementation gates as open decisions.
