@@ -496,16 +496,22 @@
     }
   },
   "functions": {
-    "ai-transaction-draft": {
+    "ai-unified": {
       "enabled": true,
       "verify_jwt": true,
-      "import_map": "./functions/ai-transaction-draft/deno.json",
-      "entrypoint": "./functions/ai-transaction-draft/index.ts"
+      "import_map": "./functions/ai-unified/deno.json",
+      "entrypoint": "./functions/ai-unified/index.ts"
+    },
+    "delete-account": {
+      "enabled": true,
+      "verify_jwt": true,
+      "import_map": "./functions/delete-account/deno.json",
+      "entrypoint": "./functions/delete-account/index.ts"
     },
     "task-reminder-dispatch": {
       "enabled": true,
       "verify_jwt": false,
-      "import_map": "./functions/ai-transaction-draft/deno.json",
+      "import_map": "./functions/ai-unified/deno.json",
       "entrypoint": "./functions/task-reminder-dispatch/index.ts"
     }
   }

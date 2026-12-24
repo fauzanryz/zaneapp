@@ -189,6 +189,8 @@
 **Scope**
 
 - **Initial task slice implemented in source:** Home-only entry point, owner-scoped task CRUD, status/priority, optional local date-only deadline, and active/completed filters. Its migration has not been applied to the hosted project; two-account hosted RLS and device runtime checks remain pending.
+- **AI usage display implemented in source:** Profil reads today's AI request count via `get_ai_usage_today()` against the 10/day quota; migration is source-only until applied.
+- **Account export and deletion implemented in source:** JSON export over owner-scoped tables from Profil, and an authenticated `delete-account` Edge Function that deletes the auth user after email confirmation (cascading all content tables). Function deployment and QA of the flow remain.
 - **Prayer notifications slice implemented in source:** opt-in local daily notifications for the five prayers, generic content, permission request, and resync on settings change; device runtime check on Android/iOS remains.
 - **Habits slice implemented in source:** owner-scoped daily habits with per-day logs, streak calculation, and a Kebiasaan section on the Planner screen. Migration is source-only until applied to the hosted project.
 - **Notes slice implemented in source:** owner-scoped notes with optional title, body, and local date, grouped by date on the Planner screen. Migration is source-only until applied to the hosted project.

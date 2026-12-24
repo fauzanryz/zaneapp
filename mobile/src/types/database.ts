@@ -766,6 +766,10 @@ export type Database = {
         };
         Returns: number;
       };
+      get_ai_usage_today: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       save_ai_exchange: {
         Args: {
           p_user_id: string;

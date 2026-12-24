@@ -1,5 +1,20 @@
 # Documentation Changelog
 
+## 2026-12-24 - Planner sub-tabs
+
+- Grouped the Planner screen into four tabs (Tugas, Agenda, Catatan, Kebiasaan) with a segmented control so only the active section mounts and the page stays short.
+- No schema or behavior change; each section keeps its own loading, empty, error, and success states.
+
+## 2026-12-24 - AI usage on Profil
+
+- Recorded D-24: Profil shows today's Assistant usage (`X / 10`) through a `security definer` function `get_ai_usage_today()` scoped by `auth.uid()` and the Asia/Jakarta day; the quota table stays closed to clients.
+- Added migration `20261223040000_ai_usage_today.sql` (source-only until applied), the matching `database.ts` function type, `loadAiDailyUsage()` in the assistant service, and an "Asisten AI" card on Profil with loading and error states.
+
+## 2026-12-24 - Account export and deletion
+
+- Recorded D-11: single-JSON export of all owner-scoped content tables, and account deletion via an authenticated Edge Function with typed email confirmation; content tables cascade from `auth.users`, Google account untouched.
+- Added `account-export.ts` (document builder + file name) with tests, `account-service.ts` (export query per table, `delete-account` function invoke), a Profil "Data & akun" card with export (web download, native share sheet) and a destructive delete modal, plus the `delete-account` Edge Function and updated `supabase/config.jsonc` function entries.
+
 ## 2026-12-24 - Local prayer-time notifications
 
 - Recorded D-23: opt-in local notifications for the five prayers, generic text with only the prayer name, no server call, Android/iOS only, best-effort delivery.

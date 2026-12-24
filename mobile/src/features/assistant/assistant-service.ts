@@ -11,6 +11,7 @@ import type {
 import type { TransactionDraft, TransactionType } from '@/features/finance/types';
 
 export const AI_DISCLOSURE_VERSION = '2026-12-19';
+export const AI_DAILY_LIMIT = 10;
 
 const MAX_IDR_AMOUNT = 999_999_999_999;
 
@@ -313,3 +314,14 @@ export function toAssistantDraft(
   };
 }
 
+
+export async function loadAiDailyUsage(): Promise<number> {
+  const { data, error } = await getSupabaseClient().rpc('get_ai_usage_today');
+  if (error) {
+    throw error;
+  }
+  if (typeof data !== 'number' || !Number.isInteger(data) || data < 0 || data > AI_DAILY_LIMIT) {
+    throw new Error('Data pemakaian Asisten AI tidak valid.');
+  }
+  return data;
+}

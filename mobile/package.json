@@ -63,7 +63,8 @@
     "test:events": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/features/planner/event-domain.test.mjs",
     "test:notes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/features/planner/note-domain.test.mjs",
     "test:habits": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/features/planner/habit-domain.test.mjs",
-    "test:prayer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/features/prayer/prayer-notification-domain.test.mjs"
+    "test:prayer": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/features/prayer/prayer-notification-domain.test.mjs",
+    "test:account": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/features/account/account-export.test.mjs"
   },
   "private": true
 }
