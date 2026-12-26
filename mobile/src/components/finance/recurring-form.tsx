@@ -247,7 +247,7 @@ export function RecurringForm({
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 500000"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={amount}
               />
             </View>
@@ -289,7 +289,7 @@ export function RecurringForm({
                 maxLength={500}
                 onChangeText={setDescription}
                 placeholder="Contoh: Langganan internet"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={description}
               />
             </View>
@@ -339,7 +339,7 @@ export function RecurringForm({
                       maxLength={10}
                       onChangeText={setStartDate}
                       placeholder="YYYY-MM-DD"
-                      placeholderTextColor="#a39a8c"
+                      placeholderTextColor="#8a8a8a"
                       value={startDate}
                     />
                   </View>
@@ -354,7 +354,7 @@ export function RecurringForm({
                       maxLength={10}
                       onChangeText={setEndDate}
                       placeholder="Opsional"
-                      placeholderTextColor="#a39a8c"
+                      placeholderTextColor="#8a8a8a"
                       value={endDate}
                     />
                   </View>
@@ -375,7 +375,7 @@ export function RecurringForm({
             ) : null}
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {schedule ? 'Simpan perubahan' : 'Simpan jadwal'}

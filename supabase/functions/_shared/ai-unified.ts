@@ -9,8 +9,25 @@ export type TransactionProposal = {
   categoryHint: string | null;
 };
 
+export type PlannerTaskProposal = {
+  kind: 'task';
+  title: string;
+  dueDate: string | null;
+};
+
+export type PlannerEventProposal = {
+  kind: 'event';
+  title: string;
+  date: string;
+  startTime: string | null;
+};
+
+export type AssistantProposal = TransactionProposal | PlannerTaskProposal | PlannerEventProposal;
+
 export type AssistantModelResult =
-  | { type: 'transaction'; reply: string; proposal: TransactionProposal }
+  | { type: 'transaction'; reply: string; proposal: TransactionProposal | null }
+  | { type: 'task'; reply: string; proposal: PlannerTaskProposal | null }
+  | { type: 'event'; reply: string; proposal: PlannerEventProposal | null }
   | { type: 'chat'; reply: string; proposal: null };
 
 export type ModelResponseMetadata = {
@@ -28,14 +45,23 @@ export type AssistantRequest = {
 type ModelTransactionType = TransactionProposal['type'] | 'unknown';
 
 type ModelResponse = {
-  intent: 'transaction' | 'chat';
+  intent: 'transaction' | 'chat' | 'task' | 'event';
   reply: string;
   transactionType: ModelTransactionType;
   amount: number;
   description: string;
   occurredDate: string;
   categoryHint: string;
+  taskTitle: string;
+  taskDueDate: string;
+  eventTitle: string;
+  eventDate: string;
+  eventStartTime: string;
 };
+
+function isValidTimeKey(value: string) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -103,6 +129,11 @@ export function parseUnifiedModelResult(value: unknown, today: string): Assistan
     'description',
     'occurredDate',
     'categoryHint',
+    'taskTitle',
+    'taskDueDate',
+    'eventTitle',
+    'eventDate',
+    'eventStartTime',
   ]);
   if (Object.keys(value).some((key) => !allowedFields.has(key))) {
     throw new Error('Jawaban AI berisi kolom yang tidak didukung.');
@@ -115,9 +146,14 @@ export function parseUnifiedModelResult(value: unknown, today: string): Assistan
   const description = value.description;
   const occurredDate = value.occurredDate;
   const categoryHint = value.categoryHint;
+  const taskTitle = typeof value.taskTitle === 'string' ? value.taskTitle.trim() : '';
+  const taskDueDate = typeof value.taskDueDate === 'string' ? value.taskDueDate.trim() : '';
+  const eventTitle = typeof value.eventTitle === 'string' ? value.eventTitle.trim() : '';
+  const eventDate = typeof value.eventDate === 'string' ? value.eventDate.trim() : '';
+  const eventStartTime = typeof value.eventStartTime === 'string' ? value.eventStartTime.trim() : '';
 
   if (
-    (intent !== 'transaction' && intent !== 'chat') ||
+    (intent !== 'transaction' && intent !== 'chat' && intent !== 'task' && intent !== 'event') ||
     reply.length === 0 ||
     reply.length > 1000 ||
     (transactionType !== 'income' &&
@@ -133,6 +169,11 @@ export function parseUnifiedModelResult(value: unknown, today: string): Assistan
     (occurredDate !== '' && !isValidDateKey(occurredDate)) ||
     typeof categoryHint !== 'string' ||
     categoryHint.length > 60 ||
+    taskTitle.length > 80 ||
+    (taskDueDate !== '' && !isValidDateKey(taskDueDate)) ||
+    eventTitle.length > 80 ||
+    (eventDate !== '' && !isValidDateKey(eventDate)) ||
+    (eventStartTime !== '' && !isValidTimeKey(eventStartTime)) ||
     !isValidDateKey(today)
   ) {
     throw new Error('Jawaban AI tidak lolos validasi.');
@@ -150,6 +191,33 @@ export function parseUnifiedModelResult(value: unknown, today: string): Assistan
 
   if (parsed.intent === 'chat') {
     return { type: 'chat', reply: parsed.reply, proposal: null };
+  }
+
+  if (parsed.intent === 'task') {
+    if (taskTitle.length === 0) {
+      return { type: 'task', reply: parsed.reply, proposal: null };
+    }
+    return {
+      type: 'task',
+      reply: parsed.reply,
+      proposal: { kind: 'task', title: taskTitle, dueDate: taskDueDate || null },
+    };
+  }
+
+  if (parsed.intent === 'event') {
+    if (eventTitle.length === 0 || eventDate === '') {
+      return { type: 'event', reply: parsed.reply, proposal: null };
+    }
+    return {
+      type: 'event',
+      reply: parsed.reply,
+      proposal: {
+        kind: 'event',
+        title: eventTitle,
+        date: eventDate,
+        startTime: eventStartTime || null,
+      },
+    };
   }
 
   // intent === 'transaction'

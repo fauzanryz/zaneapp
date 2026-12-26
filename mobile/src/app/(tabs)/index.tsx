@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { PlannerScreen } from '@/components/planner/planner-screen';
 import { Screen } from '@/components/screen';
+import { WeatherCard } from '@/components/weather/weather-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -254,6 +255,20 @@ export default function HomeScreen() {
         ) : null}
       </Card>
 
+      {/* Weather */}
+      <View className="gap-3">
+        <SectionHeader title="Cuaca" />
+        {prayerSettings ? (
+          <WeatherCard latitude={prayerSettings.latitude} longitude={prayerSettings.longitude} />
+        ) : (
+          <Card variant="subtle" className="px-4 py-4">
+            <Text className="text-sm leading-5 text-muted-foreground">
+              Atur lokasi di halaman Ibadah untuk melihat cuaca di sekitarmu.
+            </Text>
+          </Card>
+        )}
+      </View>
+
       {/* Quick actions */}
       <View className="flex-row gap-3">
         {quickActions.map((action) => (
@@ -412,6 +427,15 @@ export default function HomeScreen() {
         )}
       </View>
 
+      {/* Notification center link */}
+      <Pressable
+        accessibilityRole="button"
+        className="flex-row items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-4 active:bg-secondary"
+        onPress={() => router.push('/notifications')}>
+        <Text className="text-sm font-medium text-foreground">Pusat notifikasi</Text>
+        <Text className="text-sm text-muted-foreground">Salat · Agenda · Tugas</Text>
+      </Pressable>
+
       {/* Prayer */}
       <View className="gap-3">
         <SectionHeader title="Salat berikutnya" />
@@ -431,7 +455,7 @@ export default function HomeScreen() {
               <Text
                 className="text-[34px] font-semibold leading-10 tracking-[-0.02em] text-foreground"
                 style={tabular}>
-                {formatPrayerTime(prayerSchedule.nextPrayer.time)}
+                {formatPrayerTime(prayerSchedule.nextPrayer.time, prayerSchedule.timeZone)}
               </Text>
               <Text className="text-xs text-muted-foreground">
                 {formatPrayerCountdown(prayerSchedule.nextPrayer.time, now)} ·{' '}

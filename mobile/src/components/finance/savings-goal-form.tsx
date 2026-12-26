@@ -147,7 +147,7 @@ export function SavingsGoalForm({ goal, onClose, onSave }: SavingsGoalFormProps)
                 maxLength={80}
                 onChangeText={setTitle}
                 placeholder="Contoh: Dana darurat"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={title}
               />
             </View>
@@ -161,7 +161,7 @@ export function SavingsGoalForm({ goal, onClose, onSave }: SavingsGoalFormProps)
                 maxLength={12}
                 onChangeText={setTargetAmount}
                 placeholder="Contoh: 10000000"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={targetAmount}
               />
             </View>
@@ -175,7 +175,7 @@ export function SavingsGoalForm({ goal, onClose, onSave }: SavingsGoalFormProps)
                 maxLength={12}
                 onChangeText={setCurrentAmount}
                 placeholder="0"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={currentAmount}
               />
             </View>
@@ -191,7 +191,7 @@ export function SavingsGoalForm({ goal, onClose, onSave }: SavingsGoalFormProps)
                 maxLength={10}
                 onChangeText={setTargetDate}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={targetDate}
               />
             </View>
@@ -203,7 +203,7 @@ export function SavingsGoalForm({ goal, onClose, onSave }: SavingsGoalFormProps)
             ) : null}
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {goal ? 'Simpan perubahan' : 'Simpan target'}

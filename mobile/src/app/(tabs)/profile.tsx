@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Share, Text, View } from 'react-native';
 
 import { DeleteAccountForm } from '@/components/profile/delete-account-form';
+import { ImportDataForm } from '@/components/profile/import-data-form';
+import { NotificationPreferencesCard } from '@/components/profile/notification-preferences-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Screen } from '@/components/screen';
-import { useAppTheme } from '@/contexts/theme-context';
 import { useAuth } from '@/contexts/use-auth';
 import { AI_DAILY_LIMIT, loadAiDailyUsage } from '@/features/assistant/assistant-service';
 import { exportFileName } from '@/features/account/account-export';
@@ -20,9 +21,9 @@ function getErrorMessage(error: unknown) {
 
 export default function ProfileScreen() {
   const { error, isBusy, session, signOut } = useAuth();
-  const { mode, setMode } = useAppTheme();
   const [isExporting, setIsExporting] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [accountError, setAccountError] = useState<string | null>(null);
   const [accountNotice, setAccountNotice] = useState<string | null>(null);
   const [aiUsage, setAiUsage] = useState<number | null>(null);
@@ -146,6 +147,9 @@ export default function ProfileScreen() {
                 {isExporting ? 'Menyiapkan ekspor...' : 'Ekspor data (JSON)'}
               </Text>
             </Button>
+            <Button onPress={() => setIsImportOpen(true)} variant="outline">
+              <Text className="text-foreground">Impor data (JSON)</Text>
+            </Button>
           </View>
           <View className="gap-3 border-t border-border px-5 py-4">
             <Text className="text-sm leading-5 text-muted-foreground">
@@ -156,6 +160,8 @@ export default function ProfileScreen() {
             </Button>
           </View>
         </Card>
+
+        <NotificationPreferencesCard />
 
         <Card variant="subtle" className="gap-0 overflow-hidden p-0">
           <SectionHeader title="Asisten AI" className="px-4 py-4" />
@@ -181,52 +187,9 @@ export default function ProfileScreen() {
           </View>
         </Card>
 
-        <Card variant="subtle" className="gap-0 overflow-hidden p-0">
-          <SectionHeader title="Tampilan" className="px-4 py-4" />
-          <View className="gap-4 px-5 py-4">
-            <View className="flex-row items-center justify-between gap-3">
-              <View className="flex-1 gap-1">
-                <Text className="text-base font-semibold text-foreground">Tema aplikasi</Text>
-                <Text className="text-sm leading-5 text-muted-foreground">
-                  Pilih tampilan gelap atau terang.
-                </Text>
-              </View>
-              <Button
-                accessibilityLabel={`Ganti ke tema ${mode === 'dark' ? 'terang' : 'gelap'}`}
-                onPress={() => setMode(mode === 'dark' ? 'light' : 'dark')}
-                variant="outline">
-                <Text className="text-foreground">
-                  {mode === 'dark' ? 'Tema terang' : 'Tema gelap'}
-                </Text>
-              </Button>
-            </View>
-            <View className="flex-row gap-2">
-              {[
-                { label: 'Gelap', value: 'dark' as const },
-                { label: 'Terang', value: 'light' as const },
-              ].map((item) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: mode === item.value }}
-                  className={`h-10 flex-1 rounded-lg border px-3 py-3 justify-center items-center active:opacity-80 ${
-                    mode === item.value
-                      ? 'border-primary bg-secondary'
-                      : 'border-border'
-                  }`}
-                  key={item.value}
-                  onPress={() => setMode(item.value)}>
-                  <Text
-                    className={`text-sm font-medium ${
-                      mode === item.value ? 'text-primary' : 'text-muted-foreground'
-                    }`}>
-                    {item.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        </Card>
       </View>
+
+      {isImportOpen ? <ImportDataForm onClose={() => setIsImportOpen(false)} /> : null}
 
       {isDeleteOpen ? (
         <DeleteAccountForm

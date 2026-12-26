@@ -208,7 +208,7 @@ export function TransferForm({
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 100000"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={amount}
               />
             </View>
@@ -222,7 +222,7 @@ export function TransferForm({
                 maxLength={10}
                 onChangeText={setDate}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={date}
               />
             </View>
@@ -235,7 +235,7 @@ export function TransferForm({
                 maxLength={500}
                 onChangeText={setDescription}
                 placeholder="Contoh: Pindah dana ke tabungan"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={description}
               />
             </View>
@@ -248,7 +248,7 @@ export function TransferForm({
 
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {transfer ? 'Simpan perubahan' : 'Simpan transfer'}

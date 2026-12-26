@@ -98,7 +98,7 @@ export function WalletForm({ wallet, onClose, onSave }: WalletFormProps) {
                 maxLength={80}
                 onChangeText={setName}
                 placeholder="Contoh: Tunai, Bank utama"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={name}
               />
             </View>
@@ -112,7 +112,7 @@ export function WalletForm({ wallet, onClose, onSave }: WalletFormProps) {
                 maxLength={12}
                 onChangeText={setOpeningBalance}
                 placeholder="0"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={openingBalance}
               />
             </View>
@@ -125,7 +125,7 @@ export function WalletForm({ wallet, onClose, onSave }: WalletFormProps) {
 
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {wallet ? 'Simpan perubahan' : 'Buat dompet'}

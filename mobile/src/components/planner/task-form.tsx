@@ -158,7 +158,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
             maxLength={PLANNER_TITLE_MAX_LENGTH}
             onChangeText={setTitle}
             placeholder="Contoh: Rapikan meja kerja"
-            placeholderTextColor="#a39a8c"
+            placeholderTextColor="#8a8a8a"
             value={title}
           />
         </View>
@@ -172,7 +172,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
             multiline
             onChangeText={setDescription}
             placeholder="Tambahkan catatan singkat"
-            placeholderTextColor="#a39a8c"
+            placeholderTextColor="#8a8a8a"
             textAlignVertical="top"
             value={description}
           />
@@ -225,7 +225,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
             maxLength={10}
             onChangeText={setDueDate}
             placeholder="YYYY-MM-DD"
-            placeholderTextColor="#a39a8c"
+            placeholderTextColor="#8a8a8a"
             value={dueDate}
           />
           <Text className="text-xs leading-5 text-muted-foreground">
@@ -253,7 +253,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
                   maxLength={10}
                   onChangeText={setReminderDate}
                   placeholder="2026-12-25"
-                  placeholderTextColor="#a39a8c"
+                  placeholderTextColor="#8a8a8a"
                   value={reminderDate}
                 />
               </View>
@@ -266,7 +266,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
                   maxLength={5}
                   onChangeText={setReminderTime}
                   placeholder="09:00"
-                  placeholderTextColor="#a39a8c"
+                  placeholderTextColor="#8a8a8a"
                   value={reminderTime}
                 />
               </View>
@@ -286,7 +286,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
         ) : null}
         <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
           {isSaving ? (
-            <ActivityIndicator color="#1a1206" />
+            <ActivityIndicator color="#ffffff" />
           ) : (
             <Text className="text-primary-foreground">
               {task ? 'Simpan perubahan' : 'Simpan tugas'}

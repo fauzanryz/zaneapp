@@ -89,7 +89,7 @@ export function OpeningBalanceForm({ currentAmount, onClose, onSave }: OpeningBa
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 500000"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={amount}
               />
             </View>
@@ -102,7 +102,7 @@ export function OpeningBalanceForm({ currentAmount, onClose, onSave }: OpeningBa
 
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">Simpan saldo awal</Text>
               )}

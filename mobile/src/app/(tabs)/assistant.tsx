@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import {
+  confirmAssistantEventProposal,
+  confirmAssistantTaskProposal,
   confirmAssistantTransaction,
   declineAssistantProposal,
   deleteAssistantConversation,
@@ -27,6 +29,7 @@ import {
   sendAssistantMessage,
   toAssistantDraft,
 } from '@/features/assistant/assistant-service';
+import { isPlannerProposal } from '@/features/assistant/types';
 import type { AssistantMessage } from '@/features/assistant/types';
 import { formatIDR } from '@/features/finance/format';
 import { loadFinanceOptions } from '@/features/finance/finance-service';
@@ -170,7 +173,12 @@ export default function AssistantScreen() {
 
   function openProposal(message: AssistantMessage) {
     const proposal = message.proposal;
-    if (!proposal || message.proposalStatus !== 'pending' || !defaultWalletId) {
+    if (
+      !proposal ||
+      message.proposalStatus !== 'pending' ||
+      !defaultWalletId ||
+      isPlannerProposal(proposal)
+    ) {
       return;
     }
     const categoryId = getProposalCategoryId(proposal, financeOptions?.categories ?? []);
@@ -214,6 +222,52 @@ export default function AssistantScreen() {
     ]);
   }
 
+  async function saveTaskProposal(message: AssistantMessage) {
+    const proposal = message.proposal;
+    if (!proposal || !isPlannerProposal(proposal) || proposal.kind !== 'task') {
+      return;
+    }
+    setBusyProposalId(message.id);
+    setError(null);
+    setNotice(null);
+    try {
+      await confirmAssistantTaskProposal(message.id, proposal);
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === message.id ? { ...item, proposalStatus: 'confirmed' } : item
+        )
+      );
+      setNotice('Tugas berhasil disimpan ke Planner.');
+    } catch (saveError) {
+      setError(getErrorMessage(saveError));
+    } finally {
+      setBusyProposalId(null);
+    }
+  }
+
+  async function saveEventProposal(message: AssistantMessage) {
+    const proposal = message.proposal;
+    if (!proposal || !isPlannerProposal(proposal) || proposal.kind !== 'event') {
+      return;
+    }
+    setBusyProposalId(message.id);
+    setError(null);
+    setNotice(null);
+    try {
+      await confirmAssistantEventProposal(message.id, proposal);
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === message.id ? { ...item, proposalStatus: 'confirmed' } : item
+        )
+      );
+      setNotice('Agenda berhasil disimpan ke Planner.');
+    } catch (saveError) {
+      setError(getErrorMessage(saveError));
+    } finally {
+      setBusyProposalId(null);
+    }
+  }
+
   function renderMessage(message: AssistantMessage) {
     const isProposalBusy =
       busyProposalId === message.id || isSending;
@@ -240,61 +294,122 @@ export default function AssistantScreen() {
         </Text>
 
         {message.proposal ? (
-          <View className="gap-2 rounded-xl border border-border bg-background/60 p-3">
-            <View className="flex-row items-center justify-between gap-2">
-              <Text className="text-sm font-semibold text-foreground">
-                Draft {message.proposal.type === 'income' ? 'pemasukan' : 'pengeluaran'}
-              </Text>
-              <Badge
-                label={
-                  message.proposalStatus === 'pending'
-                    ? 'Menunggu'
-                    : message.proposalStatus === 'confirmed'
-                      ? 'Dikonfirmasi'
-                      : 'Ditolak'
-                }
-                tone={message.proposalStatus === 'pending' ? 'subtle' : 'outline'}
-              />
-            </View>
-            <Text
-              className="text-xl font-semibold text-foreground"
-              style={{ fontVariant: ['tabular-nums'] }}>
-              {formatIDR(message.proposal.amount)}
-            </Text>
-            <Text className="text-sm text-muted-foreground">
-              {message.proposal.description ?? 'Tanpa catatan'} ·{' '}
-              {formatProposalDate(message.proposal.occurredDate)}
-              {message.proposal.categoryHint
-                ? ` · ${message.proposal.categoryHint}`
-                : ''}
-            </Text>
-
-            {message.proposalStatus === 'pending' ? (
-              <View className="flex-row flex-wrap justify-end gap-2">
-                <Button
-                  disabled={activeWallets.length === 0 || isProposalBusy}
-                  onPress={() => openProposal(message)}
-                  size="sm">
-                  <Text className="text-primary-foreground">
-                    Tinjau & konfirmasi
-                  </Text>
-                </Button>
-                <Button
-                  disabled={isProposalBusy}
-                  onPress={() => void rejectProposal(message.id)}
-                  size="sm"
-                  variant="outline">
-                  <Text className="text-foreground">Tolak</Text>
-                </Button>
+          isPlannerProposal(message.proposal) ? (
+            <View className="gap-2 rounded-xl border border-border bg-background/60 p-3">
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="text-sm font-semibold text-foreground">
+                  {message.proposal.kind === 'task' ? 'Draft tugas' : 'Draft agenda'}
+                </Text>
+                <Badge
+                  label={
+                    message.proposalStatus === 'pending'
+                      ? 'Menunggu'
+                      : message.proposalStatus === 'confirmed'
+                        ? 'Dikonfirmasi'
+                        : 'Ditolak'
+                  }
+                  tone={message.proposalStatus === 'pending' ? 'subtle' : 'outline'}
+                />
               </View>
-            ) : (
-              <Text className="text-xs text-muted-foreground">
-                {message.proposalStatus === 'confirmed'
-                  ? 'Usulan ini pernah dikonfirmasi. Periksa transaksi di Keuangan.'
-                  : 'Usulan ditolak; transaksi tidak dibuat.'}
+              <Text className="text-base font-semibold text-foreground">
+                {message.proposal.title}
               </Text>
-            )}
-          </View>
+              <Text className="text-sm text-muted-foreground">
+                {message.proposal.kind === 'task'
+                  ? message.proposal.dueDate
+                    ? `Tenggat ${formatProposalDate(message.proposal.dueDate)}`
+                    : 'Tanpa tenggat'
+                  : `${formatProposalDate(message.proposal.date)}${
+                      message.proposal.startTime
+                        ? ' · ' + message.proposal.startTime
+                        : ' · seharian'
+                    }`}
+              </Text>
+
+              {message.proposalStatus === 'pending' ? (
+                <View className="flex-row flex-wrap justify-end gap-2">
+                  <Button
+                    disabled={isProposalBusy}
+                    onPress={() =>
+                      void (message.proposal && isPlannerProposal(message.proposal) &&
+                      message.proposal.kind === 'task'
+                        ? saveTaskProposal(message)
+                        : saveEventProposal(message))
+                    }
+                    size="sm">
+                    <Text className="text-primary-foreground">
+                      {message.proposal.kind === 'task' ? 'Simpan tugas' : 'Simpan agenda'}
+                    </Text>
+                  </Button>
+                  <Button
+                    disabled={isProposalBusy}
+                    onPress={() => void rejectProposal(message.id)}
+                    size="sm"
+                    variant="outline">
+                    <Text className="text-foreground">Tolak</Text>
+                  </Button>
+                </View>
+              ) : (
+                <Text className="text-xs text-muted-foreground">
+                  {message.proposalStatus === 'confirmed'
+                    ? 'Usulan pernah disimpan ke Planner.'
+                    : 'Usulan ditolak; tidak ada yang disimpan.'}
+                </Text>
+              )}
+            </View>
+          ) : (
+            <View className="gap-2 rounded-xl border border-border bg-background/60 p-3">
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="text-sm font-semibold text-foreground">
+                  Draft {message.proposal.type === 'income' ? 'pemasukan' : 'pengeluaran'}
+                </Text>
+                <Badge
+                  label={
+                    message.proposalStatus === 'pending'
+                      ? 'Menunggu'
+                      : message.proposalStatus === 'confirmed'
+                        ? 'Dikonfirmasi'
+                        : 'Ditolak'
+                  }
+                  tone={message.proposalStatus === 'pending' ? 'subtle' : 'outline'}
+                />
+              </View>
+              <Text
+                className="text-xl font-semibold text-foreground"
+                style={{ fontVariant: ['tabular-nums'] }}>
+                {formatIDR(message.proposal.amount)}
+              </Text>
+              <Text className="text-sm text-muted-foreground">
+                {message.proposal.description ?? 'Tanpa catatan'} ·{' '}
+                {formatProposalDate(message.proposal.occurredDate)}
+                {message.proposal.categoryHint ? ` · ${message.proposal.categoryHint}` : ''}
+              </Text>
+
+              {message.proposalStatus === 'pending' ? (
+                <View className="flex-row flex-wrap justify-end gap-2">
+                  <Button
+                    disabled={activeWallets.length === 0 || isProposalBusy}
+                    onPress={() => openProposal(message)}
+                    size="sm">
+                    <Text className="text-primary-foreground">Tinjau & konfirmasi</Text>
+                  </Button>
+                  <Button
+                    disabled={isProposalBusy}
+                    onPress={() => void rejectProposal(message.id)}
+                    size="sm"
+                    variant="outline">
+                    <Text className="text-foreground">Tolak</Text>
+                  </Button>
+                </View>
+              ) : (
+                <Text className="text-xs text-muted-foreground">
+                  {message.proposalStatus === 'confirmed'
+                    ? 'Usulan ini pernah dikonfirmasi. Periksa transaksi di Keuangan.'
+                    : 'Usulan ditolak; transaksi tidak dibuat.'}
+                </Text>
+              )}
+            </View>
+          )
         ) : null}
       </View>
     );
@@ -325,10 +440,11 @@ export default function AssistantScreen() {
               ) : null}
             </View>
             <Text className="text-[13px] leading-5 text-muted-foreground">
-              Pesan dikirim ke Gemini dan disimpan di riwayat akunmu. Pada Free Tier, Google dapat
-              memakai prompt dan jawaban untuk meningkatkan produk. Data keuangan tidak ikut
-              dikirim. Maksimal 10 pesan per hari, reset 00.00 WIB; pesan terkirim tetap memakai
-              kuota meski Gemini gagal.
+              Pesan dikirim ke Gemini dan disimpan di riwayat akunmu. Untuk menjawab pertanyaan
+              keuangan, ringkasan bulan ini, kategori, tren 6 bulan, dan 40 transaksi terakhir ikut
+              dikirim ke Gemini. Pada Free Tier, Google dapat memakai prompt dan jawaban untuk
+              meningkatkan produk. Maksimal 10 pesan per hari, reset 00.00 WIB; pesan terkirim
+              tetap memakai kuota meski Gemini gagal.
             </Text>
           </View>
           <View className="flex-1 overflow-hidden">
@@ -381,7 +497,7 @@ export default function AssistantScreen() {
                 onChangeText={setPrompt}
                 onSubmitEditing={() => void submitMessage()}
                 placeholder='Ketik pesan... (contoh: Catat beli nasi 25rb)'
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 textAlignVertical="top"
                 value={prompt}
               />
@@ -394,7 +510,7 @@ export default function AssistantScreen() {
                   }
                   onPress={() => void submitMessage()}>
                   {isSending ? (
-                    <ActivityIndicator color="#1a1206" />
+                    <ActivityIndicator color="#ffffff" />
                   ) : (
                     <Text className="text-primary-foreground">Kirim</Text>
                   )}

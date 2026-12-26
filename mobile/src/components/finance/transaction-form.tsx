@@ -231,7 +231,7 @@ export function TransactionForm({
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 50000"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={amount}
               />
             </View>
@@ -274,7 +274,7 @@ export function TransactionForm({
                 maxLength={10}
                 onChangeText={setDate}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={date}
               />
             </View>
@@ -288,7 +288,7 @@ export function TransactionForm({
                 multiline
                 onChangeText={setDescription}
                 placeholder="Contoh: Belanja kebutuhan rumah"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 textAlignVertical="top"
                 value={description}
               />
@@ -302,7 +302,7 @@ export function TransactionForm({
 
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {transaction ? 'Simpan perubahan' : 'Simpan transaksi'}

@@ -45,7 +45,7 @@ export function AuthScreen() {
             onPress={() => void signIn()}
             size="lg">
             {isBusy ? (
-              <ActivityIndicator color="#1a1206" />
+              <ActivityIndicator color="#ffffff" />
             ) : (
               <View className="flex-row items-center gap-3">
                 <View className="h-6 w-6 items-center justify-center rounded-full bg-background">

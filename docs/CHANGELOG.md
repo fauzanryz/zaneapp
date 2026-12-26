@@ -1,5 +1,52 @@
 # Documentation Changelog
 
+## 2026-12-24 - Import from ZaneApp export
+
+- Recorded D-32: append-only import from the JSON export with name/type matching for wallets and categories, id remapping for relations, skipped budgets/recurring/AI chat, and prayer-settings replacement.
+- Added `account-import.ts` (document parser + key matching) with tests, `account-import-service.ts` (per-table import with summary counts, skipped list and error list), and an Impor data modal in Profil ("Impor data (JSON)") that reports what was inserted.
+
+## 2026-12-24 - AI task and event proposals
+
+- Recorded D-31: model may return task or event drafts (`kind: task|event`) alongside transaction drafts; confirmation saves through the normal planner services and then marks the message confirmed via `confirm_ai_planner_proposal`.
+- Extended `_shared/ai-unified.ts` schema/parser (intents task/event, taskTitle/taskDueDate/eventTitle/eventDate/eventStartTime) and the edge function prompt/schema.
+- Added migration `20261223090000_confirm_ai_planner_proposal.sql` (source-only until applied), client proposal union parsing, `confirmAssistantTaskProposal`/`confirmAssistantEventProposal`, and Assistant cards with Simpan tugas / Simpan agenda / Tolak.
+
+## 2026-12-24 - AI answers about the user's own finance data
+
+- Updated D-07 and added D-30: the Assistant may answer questions about the caller's records using a server-built snapshot (month totals, category totals, 6-month trend, up to 40 recent transactions); disclosure text and version bumped to 2026-12-24.
+- `ai-unified` now builds `buildFinanceSnapshot` with the service role scoped to the authenticated user and appends it to the system instruction; the model is told to answer only from it and to say when data is missing. No schema change; Edge Function redeploy required.
+- Assistant screen disclosure explains that the finance snapshot is sent; planner task/event proposals remain out of scope.
+
+## 2026-12-24 - Notification preferences, display timezone, notification center
+
+- Recorded D-29: OS permission view + device settings link, on-device switch for event reminders, optional display timezone stored with prayer settings, and a read-only notification center screen.
+- Added migration `20261223080000_prayer_timezone.sql` (source-only until applied) with `app_prayer_settings.time_zone`; prayer settings now carry `timeZone` and `calculatePrayerSchedule` resolves today's date and formats times in that zone.
+- Added notification device helpers (`notification-device.native.ts` + web stub), `notification-preferences.ts`, a Notifikasi card on Profil, and the `notifications.tsx` route linked from Home; event reminder sync now honors the global switch.
+
+## 2026-12-24 - Prayer adjustments, Hijri date, device location
+
+- Recorded D-28: per-prayer minute adjustments (-60..60), tabular Hijri estimate, and opt-in foreground device location with 3-decimal rounding.
+- Added migration `20261223070000_prayer_adjustments.sql` (source-only until applied) with five adjust columns and a range constraint; prayer settings now carry `adjustments` and the schedule applies them.
+- Added `hijri.ts` (Kuwaiti-algorithm conversion + Indonesian month names) with tests, shown on the Ibadah card as an estimate.
+- Installed `expo-location` and added `prayer-location-device.native.ts` + web stub; the settings form gets a "Pakai lokasi saat ini" button and per-prayer −/+ steppers.
+
+## 2026-12-24 - Weekly habits and multi-count targets
+
+- Extended D-22: habits now carry `frequency` (`daily`/`weekly`, Monday–Sunday weeks) and `target_per_period` (1–20); habit logs store a `count` per date (1–20), still unique per habit and date.
+- Added migration `20261223060000_habit_rules.sql` (source-only until applied), rewrote `habit-domain.ts` around period keys, period counts, and period-based streaks with tests, updated the habit service (`setHabitCount`), form (period pills, target stepper), and section (+1/−1 buttons, period progress, day/week streaks).
+
+## 2026-12-24 - Recurring events and event reminders
+
+- Recorded D-27: weekly/monthly/yearly recurrence with optional end date and last-day clamping, computed occurrences (no duplicate rows), plus local device reminders for the next occurrence.
+- Added migration `20261223050000_event_recurrence_reminders.sql` (source-only until applied), `event-domain.ts` recurrence/occurrence/reminder helpers with tests, `event-reminder-device.native.ts` + web stub, and updated the event form (recurrence pills, until date, reminder pills) and Agenda list (next occurrence date, recurrence and reminder badges).
+
+## 2026-12-24 - Monochrome theme, banking-style tab bar, weather
+
+- Recorded D-02 reversal: weather is now included. Added D-25 (Open-Meteo, rounded prayer coordinates, error/retry) and D-26 (single monochrome theme, no dark/light toggle).
+- Replaced the warm palette with one monochrome palette (white background, black primary, grey `#f2f2f2` surfaces, hairline borders); removed theme persistence and the Profil "Tampilan" section.
+- Rebuilt the bottom navigation in a banking-app style: white bar, hairline top border, pill highlight behind the active icon, black active tint and grey inactive tint.
+- Added `weather-domain.ts` (WMO code labels + tests), `weather-service.ts` (Open-Meteo fetch with timeout and strict parsing) and a Cuaca card on Home that follows the prayer location.
+
 ## 2026-12-24 - Planner sub-tabs
 
 - Grouped the Planner screen into four tabs (Tugas, Agenda, Catatan, Kebiasaan) with a segmented control so only the active section mounts and the page stays short.

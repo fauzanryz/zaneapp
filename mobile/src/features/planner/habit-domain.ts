@@ -1,4 +1,4 @@
-import type { PlannerHabit } from '@/features/planner/types';
+import type { PlannerHabit, PlannerHabitFrequency } from '@/features/planner/types';
 
 function parseDateKey(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -18,20 +18,50 @@ export function shiftDateKey(dateKey: string, days: number) {
   return toDateKey(date);
 }
 
-export function isHabitDoneOn(habit: PlannerHabit, dateKey: string) {
-  return habit.logDates.includes(dateKey);
+function weekStart(dateKey: string) {
+  const date = parseDateKey(dateKey);
+  const daysSinceMonday = (date.getUTCDay() + 6) % 7;
+  return shiftDateKey(dateKey, -daysSinceMonday);
+}
+
+export function periodStart(dateKey: string, frequency: PlannerHabitFrequency) {
+  return frequency === 'weekly' ? weekStart(dateKey) : dateKey;
+}
+
+export function habitPeriodCount(habit: PlannerHabit, dateKey: string) {
+  const start = periodStart(dateKey, habit.frequency);
+  return habit.logs
+    .filter((log) => periodStart(log.date, habit.frequency) === start)
+    .reduce((total, log) => total + log.count, 0);
+}
+
+export function habitCountOn(habit: PlannerHabit, dateKey: string) {
+  return habit.logs.find((log) => log.date === dateKey)?.count ?? 0;
+}
+
+export function isHabitPeriodMet(habit: PlannerHabit, dateKey: string) {
+  return habitPeriodCount(habit, dateKey) >= habit.targetPerPeriod;
+}
+
+function previousPeriodKey(dateKey: string, frequency: PlannerHabitFrequency) {
+  return frequency === 'weekly' ? shiftDateKey(dateKey, -7) : shiftDateKey(dateKey, -1);
 }
 
 export function calculateHabitStreak(habit: PlannerHabit, today: string) {
-  const dates = new Set(habit.logDates);
-  let cursor = dates.has(today) ? today : shiftDateKey(today, -1);
-  if (!dates.has(cursor)) {
+  let cursor = today;
+  if (!isHabitPeriodMet(habit, cursor)) {
+    cursor = previousPeriodKey(cursor, habit.frequency);
+  }
+  if (!isHabitPeriodMet(habit, cursor)) {
     return 0;
   }
   let streak = 0;
-  while (dates.has(cursor)) {
+  while (isHabitPeriodMet(habit, cursor)) {
     streak += 1;
-    cursor = shiftDateKey(cursor, -1);
+    cursor = previousPeriodKey(cursor, habit.frequency);
+    if (streak > 3650) {
+      break;
+    }
   }
   return streak;
 }

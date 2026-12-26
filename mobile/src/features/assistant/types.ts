@@ -8,6 +8,30 @@ export type AssistantTransactionProposal = {
   categoryHint: string | null;
 };
 
+export type AssistantTaskProposal = {
+  kind: 'task';
+  title: string;
+  dueDate: string | null;
+};
+
+export type AssistantEventProposal = {
+  kind: 'event';
+  title: string;
+  date: string;
+  startTime: string | null;
+};
+
+export type AssistantProposal =
+  | AssistantTransactionProposal
+  | AssistantTaskProposal
+  | AssistantEventProposal;
+
+export function isPlannerProposal(
+  proposal: AssistantProposal
+): proposal is AssistantTaskProposal | AssistantEventProposal {
+  return 'kind' in proposal;
+}
+
 export type AssistantProposalStatus =
   | 'not_applicable'
   | 'pending'
@@ -19,7 +43,7 @@ export type AssistantMessage = {
   requestId: string;
   role: 'user' | 'assistant';
   content: string;
-  proposal: AssistantTransactionProposal | null;
+  proposal: AssistantProposal | null;
   proposalStatus: AssistantProposalStatus;
   transactionId: string | null;
   createdAt: string;

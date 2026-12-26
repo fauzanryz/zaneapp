@@ -10,13 +10,15 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { getLocalDateKey } from '@/features/finance/format';
 import {
   calculateHabitStreak,
-  isHabitDoneOn,
+  habitCountOn,
+  habitPeriodCount,
+  isHabitPeriodMet,
 } from '@/features/planner/habit-domain';
 import {
   deletePlannerHabit,
   loadPlannerHabits,
   savePlannerHabit,
-  setHabitLog,
+  setHabitCount,
 } from '@/features/planner/habit-service';
 import type { PlannerHabit, PlannerHabitDraft } from '@/features/planner/types';
 
@@ -72,19 +74,16 @@ export function HabitSection() {
     await savePlannerHabit(draft, habitId);
     setIsFormOpen(false);
     setEditingHabit(undefined);
-    setNotice(habitId ? 'Nama kebiasaan diperbarui.' : 'Kebiasaan berhasil disimpan.');
+    setNotice(habitId ? 'Kebiasaan berhasil diperbarui.' : 'Kebiasaan berhasil disimpan.');
     refresh();
   }
 
-  async function toggleToday(habit: PlannerHabit) {
+  async function changeCount(habit: PlannerHabit, delta: number) {
     setBusyId(habit.id);
     setError(null);
     try {
-      const isDone = isHabitDoneOn(habit, today);
-      await setHabitLog(habit.id, today, !isDone);
-      setNotice(
-        isDone ? 'Tanda hari ini dilepas.' : 'Ditandai selesai untuk hari ini.'
-      );
+      const next = Math.min(20, Math.max(0, habitCountOn(habit, today) + delta));
+      await setHabitCount(habit.id, today, next);
       refresh();
     } catch (logError) {
       setError(getErrorMessage(logError));
@@ -125,7 +124,7 @@ export function HabitSection() {
   return (
     <View className="gap-3">
       <SectionHeader
-        description="Target satu kali sehari. Streak dihitung dari hari berturut-turut."
+        description="Harian atau mingguan (Senin–Minggu). Satu periode dianggap tercapai bila jumlahnya memenuhi target."
         right={
           <Button
             accessibilityLabel="Tambah kebiasaan"
@@ -158,38 +157,66 @@ export function HabitSection() {
       ) : habits.length === 0 ? (
         <Card variant="subtle" className="px-4 py-4">
           <Text className="text-sm leading-5 text-muted-foreground">
-            Belum ada kebiasaan. Tambahkan satu yang ingin kamu jaga setiap hari.
+            Belum ada kebiasaan. Tambahkan satu yang ingin kamu jaga.
           </Text>
         </Card>
       ) : (
         habits.map((habit) => {
           const isBusy = busyId === habit.id;
-          const isDone = isHabitDoneOn(habit, today);
+          const countToday = habitCountOn(habit, today);
+          const periodCount = habitPeriodCount(habit, today);
+          const isMet = isHabitPeriodMet(habit, today);
           const streak = calculateHabitStreak(habit, today);
+          const periodLabel = habit.frequency === 'weekly' ? 'Minggu ini' : 'Hari ini';
+          const streakLabel =
+            streak > 0
+              ? `${streak} ${habit.frequency === 'weekly' ? 'minggu' : 'hari'}`
+              : 'Belum ada streak';
           return (
             <Card className="gap-3 px-4 py-4" key={habit.id}>
               <View className="flex-row items-start justify-between gap-3">
-                <Text className="min-w-0 flex-1 text-base font-semibold text-foreground">
-                  {habit.name}
-                </Text>
-                <Badge
-                  label={streak > 0 ? `${streak} hari` : 'Belum ada streak'}
-                  tone={streak > 0 ? 'positive' : 'outline'}
-                />
+                <View className="min-w-0 flex-1 gap-1">
+                  <Text className="text-base font-semibold text-foreground">{habit.name}</Text>
+                  <Text className="text-xs text-muted-foreground">
+                    {habit.frequency === 'weekly' ? 'Mingguan' : 'Harian'} · target{' '}
+                    {habit.targetPerPeriod}×
+                  </Text>
+                </View>
+                <Badge label={streakLabel} tone={streak > 0 ? 'positive' : 'outline'} />
               </View>
 
-              <Text className="text-xs text-muted-foreground">
-                {isDone ? 'Sudah ditandai hari ini.' : 'Belum ditandai hari ini.'}
-              </Text>
+              <View className="gap-1">
+                <Text className="text-sm font-medium text-foreground">
+                  {periodLabel} {periodCount}/{habit.targetPerPeriod}
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                  {isMet
+                    ? 'Target periode ini tercapai.'
+                    : habit.frequency === 'weekly'
+                      ? `Hari ini ${countToday}× · butuh ${habit.targetPerPeriod - periodCount}× lagi minggu ini.`
+                      : `Butuh ${habit.targetPerPeriod - countToday}× lagi hari ini.`}
+                </Text>
+              </View>
 
               <View className="flex-row flex-wrap justify-end gap-2">
                 <Button
-                  disabled={isBusy}
-                  onPress={() => void toggleToday(habit)}
+                  accessibilityLabel={
+                    habit.frequency === 'weekly' || habit.targetPerPeriod > 1
+                      ? 'Tambah satu kali hari ini'
+                      : 'Tandai selesai hari ini'
+                  }
+                  disabled={isBusy || countToday >= Math.max(habit.targetPerPeriod, 1)}
+                  onPress={() => void changeCount(habit, 1)}
                   size="sm">
-                  <Text className="text-primary-foreground">
-                    {isDone ? 'Lepas hari ini' : 'Tandai hari ini'}
-                  </Text>
+                  <Text className="text-primary-foreground">+1 hari ini</Text>
+                </Button>
+                <Button
+                  accessibilityLabel="Kurangi satu kali hari ini"
+                  disabled={isBusy || countToday === 0}
+                  onPress={() => void changeCount(habit, -1)}
+                  size="sm"
+                  variant="outline">
+                  <Text className="text-foreground">−1</Text>
                 </Button>
                 <Button
                   disabled={isBusy}
@@ -200,7 +227,7 @@ export function HabitSection() {
                   }}
                   size="sm"
                   variant="outline">
-                  <Text className="text-foreground">Ubah</Text>
+                  <Text className="text-foreground">Edit</Text>
                 </Button>
                 <Button
                   disabled={isBusy}

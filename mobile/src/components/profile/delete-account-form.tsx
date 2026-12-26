@@ -106,7 +106,7 @@ export function DeleteAccountForm({ email, onClose, onDeleted }: DeleteAccountFo
                 maxLength={254}
                 onChangeText={setConfirmEmail}
                 placeholder="email@contoh.com"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={confirmEmail}
               />
             </View>
@@ -123,7 +123,7 @@ export function DeleteAccountForm({ email, onClose, onDeleted }: DeleteAccountFo
               onPress={() => void submit()}
               variant="destructive">
               {isDeleting ? (
-                <ActivityIndicator color="#fff5f5" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-destructive-foreground">Hapus akun permanen</Text>
               )}

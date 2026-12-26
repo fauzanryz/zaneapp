@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme } from 'expo-router';
+import { DefaultTheme } from 'expo-router';
 
 import { useAppTheme } from '@/contexts/theme-context';
 import { appColors, type AppThemeMode } from '@/lib/app-theme';
@@ -9,14 +9,13 @@ export function useAppColorScheme(): AppThemeMode {
 
 function buildNavigationTheme(mode: AppThemeMode) {
   const colors = appColors[mode];
-  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
   return {
-    ...base,
+    ...DefaultTheme,
     colors: {
-      ...base.colors,
+      ...DefaultTheme.colors,
       primary: colors.primary,
       background: colors.background,
-      card: colors.card,
+      card: colors.background,
       text: colors.text,
       border: colors.border,
       notification: colors.destructive,
@@ -26,5 +25,4 @@ function buildNavigationTheme(mode: AppThemeMode) {
 
 export const NAV_THEME = {
   light: buildNavigationTheme('light'),
-  dark: buildNavigationTheme('dark'),
 } satisfies Record<AppThemeMode, ReturnType<typeof buildNavigationTheme>>;

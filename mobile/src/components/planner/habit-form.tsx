@@ -13,7 +13,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import type { PlannerHabit, PlannerHabitDraft } from '@/features/planner/types';
+import type {
+  PlannerHabit,
+  PlannerHabitDraft,
+  PlannerHabitFrequency,
+} from '@/features/planner/types';
 
 type HabitFormProps = {
   habit?: PlannerHabit;
@@ -21,14 +25,27 @@ type HabitFormProps = {
   onSave: (draft: PlannerHabitDraft, habitId?: string) => Promise<void>;
 };
 
+const frequencyOptions: { value: PlannerHabitFrequency; label: string }[] = [
+  { value: 'daily', label: 'Harian' },
+  { value: 'weekly', label: 'Mingguan' },
+];
+
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Kebiasaan gagal disimpan. Coba lagi.';
 }
 
 export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
   const [name, setName] = useState(habit?.name ?? '');
+  const [frequency, setFrequency] = useState<PlannerHabitFrequency>(
+    habit?.frequency ?? 'daily'
+  );
+  const [target, setTarget] = useState(habit?.targetPerPeriod ?? 1);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function changeTarget(delta: number) {
+    setTarget((current) => Math.min(20, Math.max(1, current + delta)));
+  }
 
   async function submit() {
     setError(null);
@@ -39,7 +56,7 @@ export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
     }
     setIsSaving(true);
     try {
-      await onSave({ name: normalizedName }, habit?.id);
+      await onSave({ name: normalizedName, frequency, targetPerPeriod: target }, habit?.id);
     } catch (saveError) {
       setError(getErrorMessage(saveError));
     } finally {
@@ -60,10 +77,11 @@ export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
             <View className="flex-row items-start justify-between gap-4">
               <View className="flex-1 gap-1">
                 <Text className="text-[26px] font-semibold tracking-[-0.02em] text-foreground">
-                  {habit ? 'Ubah nama kebiasaan' : 'Kebiasaan baru'}
+                  {habit ? 'Edit kebiasaan' : 'Kebiasaan baru'}
                 </Text>
                 <Text className="text-sm leading-5 text-muted-foreground">
-                  Target satu kali sehari. Tandai selesai tiap hari untuk menjaga streak.
+                  Pilih periode dan berapa kali harus selesai per periode. Mingguan dihitung
+                  Senin–Minggu.
                 </Text>
               </View>
               <Pressable
@@ -84,9 +102,60 @@ export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
                 maxLength={80}
                 onChangeText={setName}
                 placeholder="Contoh: Baca 10 menit"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={name}
               />
+            </View>
+
+            <View className="gap-2">
+              <Text className="text-sm font-medium text-foreground">Periode</Text>
+              <View className="flex-row gap-2">
+                {frequencyOptions.map((option) => {
+                  const isActive = frequency === option.value;
+                  return (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isActive }}
+                      className={`flex-1 items-center rounded-xl border px-4 py-3 active:opacity-80 ${
+                        isActive ? 'border-primary bg-primary' : 'border-border bg-card'
+                      }`}
+                      key={option.value}
+                      onPress={() => setFrequency(option.value)}>
+                      <Text
+                        className={`text-sm font-medium ${
+                          isActive ? 'text-primary-foreground' : 'text-foreground'
+                        }`}>
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View className="gap-2">
+              <Text className="text-sm font-medium text-foreground">
+                Target per {frequency === 'weekly' ? 'minggu' : 'hari'}
+              </Text>
+              <View className="flex-row items-center gap-3">
+                <Button
+                  accessibilityLabel="Kurangi target"
+                  disabled={target <= 1}
+                  onPress={() => changeTarget(-1)}
+                  variant="outline">
+                  <Text className="text-foreground">−</Text>
+                </Button>
+                <Text className="min-w-[48px] text-center text-2xl font-semibold tracking-[-0.02em] text-foreground">
+                  {target}
+                </Text>
+                <Button
+                  accessibilityLabel="Tambah target"
+                  disabled={target >= 20}
+                  onPress={() => changeTarget(1)}
+                  variant="outline">
+                  <Text className="text-foreground">+</Text>
+                </Button>
+              </View>
             </View>
 
             {error ? (
@@ -96,7 +165,7 @@ export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
             ) : null}
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {habit ? 'Simpan perubahan' : 'Simpan kebiasaan'}

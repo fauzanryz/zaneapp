@@ -7,14 +7,38 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
-import { formatEventTimeRange, splitEvents } from '@/features/planner/event-domain';
+import { getLocalDateKey } from '@/features/finance/format';
+import {
+  formatEventTimeRange,
+  nextOccurrenceOnOrAfter,
+  splitEvents,
+} from '@/features/planner/event-domain';
+import { syncEventReminders } from '@/features/planner/event-reminder-device';
 import {
   deletePlannerEvent,
   loadPlannerEvents,
   savePlannerEvent,
 } from '@/features/planner/event-service';
-import type { PlannerEvent, PlannerEventDraft } from '@/features/planner/types';
-import { getLocalDateKey } from '@/features/finance/format';
+import type {
+  PlannerEvent,
+  PlannerEventDraft,
+  PlannerEventRecurrence,
+} from '@/features/planner/types';
+
+const recurrenceLabels: Record<PlannerEventRecurrence, string> = {
+  none: '',
+  weekly: 'Mingguan',
+  monthly: 'Bulanan',
+  yearly: 'Tahunan',
+};
+
+function reminderLabel(minutes: number | null) {
+  if (minutes === null) return null;
+  if (minutes === 0) return 'Saat acara';
+  if (minutes < 60) return `${minutes} menit sebelum`;
+  if (minutes < 1440) return `${minutes / 60} jam sebelum`;
+  return `${minutes / 1440} hari sebelum`;
+}
 
 function formatDateKey(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -48,6 +72,7 @@ export function EventSection() {
         if (isMounted) {
           setEvents(loaded);
           setError(null);
+          void syncEventReminders(loaded, false).catch(() => undefined);
         }
       })
       .catch((loadError: unknown) => {
@@ -80,7 +105,16 @@ export function EventSection() {
     setIsFormOpen(false);
     setEditingEvent(undefined);
     setNotice(eventId ? 'Agenda berhasil diperbarui.' : 'Agenda berhasil disimpan.');
-    refresh();
+    try {
+      const loaded = await loadPlannerEvents();
+      setEvents(loaded);
+      const scheduled = await syncEventReminders(loaded, draft.reminderMinutesBefore !== null);
+      if (scheduled === -1) {
+        setNotice('Agenda tersimpan, tetapi izin notifikasi ditolak sehingga pengingat tidak aktif.');
+      }
+    } catch {
+      refresh();
+    }
   }
 
   async function removeEvent(event: PlannerEvent) {
@@ -114,6 +148,9 @@ export function EventSection() {
 
   function renderEvent(event: PlannerEvent, isPast: boolean) {
     const isDeleting = deletingId === event.id;
+    const nextDate = nextOccurrenceOnOrAfter(event, today);
+    const showDate = nextDate ?? event.eventDate;
+    const reminder = reminderLabel(event.reminderMinutesBefore);
     return (
       <Card className="gap-3 px-4 py-4" key={event.id}>
         <View className="flex-row items-start justify-between gap-3">
@@ -122,7 +159,7 @@ export function EventSection() {
               {event.title}
             </Text>
             <Text className="text-xs text-muted-foreground">
-              {formatDateKey(event.eventDate)} · {formatEventTimeRange(event)}
+              {formatDateKey(showDate)} · {formatEventTimeRange(event)}
             </Text>
           </View>
           {isPast ? <Badge label="Lewat" tone="outline" /> : null}
@@ -130,6 +167,15 @@ export function EventSection() {
 
         {event.note ? (
           <Text className="text-sm leading-5 text-muted-foreground">{event.note}</Text>
+        ) : null}
+
+        {event.recurrence !== 'none' || reminder ? (
+          <View className="flex-row flex-wrap gap-2">
+            {event.recurrence !== 'none' ? (
+              <Badge label={'Berulang ' + recurrenceLabels[event.recurrence]} tone="subtle" />
+            ) : null}
+            {reminder ? <Badge label={'Pengingat ' + reminder} tone="outline" /> : null}
+          </View>
         ) : null}
 
         <View className="flex-row flex-wrap justify-end gap-2">
@@ -159,7 +205,7 @@ export function EventSection() {
   return (
     <View className="gap-3">
       <SectionHeader
-        description="Acara dengan tanggal dan jam opsional, terpisah dari tugas."
+        description="Acara dengan tanggal, jam opsional, pengulangan, dan pengingat di perangkat."
         right={
           <Button
             accessibilityLabel="Tambah agenda"

@@ -119,7 +119,7 @@ export function NoteForm({ note, onClose, onSave }: NoteFormProps) {
                 maxLength={80}
                 onChangeText={setTitle}
                 placeholder="Contoh: Refleksi hari ini"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={title}
               />
             </View>
@@ -133,7 +133,7 @@ export function NoteForm({ note, onClose, onSave }: NoteFormProps) {
                 maxLength={10}
                 onChangeText={setNoteDate}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={noteDate}
               />
             </View>
@@ -147,7 +147,7 @@ export function NoteForm({ note, onClose, onSave }: NoteFormProps) {
                 multiline
                 onChangeText={setBody}
                 placeholder="Tulis apa saja..."
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 textAlignVertical="top"
                 value={body}
               />
@@ -161,7 +161,7 @@ export function NoteForm({ note, onClose, onSave }: NoteFormProps) {
             ) : null}
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {note ? 'Simpan perubahan' : 'Simpan catatan'}

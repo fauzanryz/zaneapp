@@ -5,12 +5,30 @@ import { getSupabaseClient } from '@/lib/supabase';
 export type PrayerCalculationMethod = 'indonesia' | 'mwl' | 'egyptian' | 'umm_al_qura';
 export type PrayerMadhab = 'shafi' | 'hanafi';
 
+export type PrayerTimeKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+export type PrayerAdjustments = Record<PrayerTimeKey, number>;
+
 export type PrayerSettings = {
   latitude: number;
   longitude: number;
   calculationMethod: PrayerCalculationMethod;
   madhab: PrayerMadhab;
+  adjustments: PrayerAdjustments;
+  timeZone: string | null;
 };
+
+export const PRAYER_TIMEZONE_OPTIONS: { value: string | null; label: string }[] = [
+  { value: null, label: 'Ikuti perangkat' },
+  { value: 'Asia/Jakarta', label: 'WIB (Jakarta)' },
+  { value: 'Asia/Makassar', label: 'WITA (Makassar)' },
+  { value: 'Asia/Jayapura', label: 'WIT (Jayapura)' },
+];
+
+const TIME_ZONE_PATTERN = /^[A-Za-z]+\/[A-Za-z_]+$/;
+
+export function resolvePrayerTimeZone(settings: PrayerSettings) {
+  return settings.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
 
 export type PrayerSettingsDraft = PrayerSettings;
 
@@ -44,11 +62,23 @@ const methodParameters = {
   umm_al_qura: () => CalculationMethod.UmmAlQura(),
 } satisfies Record<PrayerCalculationMethod, () => ReturnType<typeof CalculationMethod.Singapore>>;
 
-const prayerTimeFormatter = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
+const prayerTimeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getPrayerTimeFormatter(timeZone?: string) {
+  const key = timeZone ?? '';
+  const cached = prayerTimeFormatters.get(key);
+  if (cached) {
+    return cached;
+  }
+  const formatter = new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    ...(timeZone ? { timeZone } : {}),
+  });
+  prayerTimeFormatters.set(key, formatter);
+  return formatter;
+}
 
 export type PrayerTimeEntry = {
   key: keyof typeof prayerLabels;
@@ -85,6 +115,32 @@ function readCoordinate(value: unknown, label: string) {
   return coordinate;
 }
 
+const ADJUST_LIMIT = 60;
+
+export const PRAYER_ADJUSTMENT_KEYS: PrayerTimeKey[] = [
+  'fajr',
+  'dhuhr',
+  'asr',
+  'maghrib',
+  'isha',
+];
+
+const adjustmentColumns: Record<PrayerTimeKey, string> = {
+  fajr: 'fajr_adjust',
+  dhuhr: 'dhuhr_adjust',
+  asr: 'asr_adjust',
+  maghrib: 'maghrib_adjust',
+  isha: 'isha_adjust',
+};
+
+function readAdjustment(row: Record<string, unknown>, key: PrayerTimeKey) {
+  const value = row[adjustmentColumns[key]];
+  if (typeof value !== 'number' || !Number.isInteger(value) || Math.abs(value) > ADJUST_LIMIT) {
+    throw new Error('Penyesuaian menit jadwal salat dari Supabase tidak valid.');
+  }
+  return value;
+}
+
 function asSettings(value: unknown): PrayerSettings {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('Pengaturan jadwal salat dari Supabase tidak valid.');
@@ -112,6 +168,21 @@ function asSettings(value: unknown): PrayerSettings {
     longitude,
     calculationMethod: row.calculation_method,
     madhab: row.madhab,
+    adjustments: {
+      fajr: readAdjustment(row, 'fajr'),
+      dhuhr: readAdjustment(row, 'dhuhr'),
+      asr: readAdjustment(row, 'asr'),
+      maghrib: readAdjustment(row, 'maghrib'),
+      isha: readAdjustment(row, 'isha'),
+    },
+    timeZone:
+      row.time_zone === null || row.time_zone === undefined
+        ? null
+        : typeof row.time_zone === 'string' && TIME_ZONE_PATTERN.test(row.time_zone)
+          ? row.time_zone
+          : (() => {
+              throw new Error('Zona waktu jadwal salat dari Supabase tidak valid.');
+            })(),
   };
 }
 
@@ -137,12 +208,23 @@ function validateDraft(draft: PrayerSettingsDraft) {
   if (!isPrayerMadhab(draft.madhab)) {
     throw new Error('Mazhab untuk perhitungan waktu Asar tidak valid.');
   }
+  for (const key of PRAYER_ADJUSTMENT_KEYS) {
+    const value = draft.adjustments[key];
+    if (!Number.isInteger(value) || Math.abs(value) > ADJUST_LIMIT) {
+      throw new Error('Penyesuaian menit harus bilangan bulat antara -60 dan 60.');
+    }
+  }
+  if (draft.timeZone !== null && !TIME_ZONE_PATTERN.test(draft.timeZone)) {
+    throw new Error('Zona waktu tidak valid.');
+  }
 }
 
 export async function loadPrayerSettings(): Promise<PrayerSettings | null> {
   const { data, error } = await getSupabaseClient()
     .from('app_prayer_settings')
-    .select('latitude, longitude, calculation_method, madhab')
+    .select(
+      'latitude, longitude, calculation_method, madhab, fajr_adjust, dhuhr_adjust, asr_adjust, maghrib_adjust, isha_adjust, time_zone'
+    )
     .maybeSingle();
 
   if (error) {
@@ -164,7 +246,9 @@ export async function savePrayerSettings(draft: PrayerSettingsDraft): Promise<Pr
   const { data, error } = await getSupabaseClient()
     .from('app_prayer_settings')
     .upsert(settings, { onConflict: 'user_id' })
-    .select('latitude, longitude, calculation_method, madhab')
+    .select(
+      'latitude, longitude, calculation_method, madhab, fajr_adjust, dhuhr_adjust, asr_adjust, maghrib_adjust, isha_adjust, time_zone'
+    )
     .single();
 
   if (error) {
@@ -180,14 +264,18 @@ function createPrayerTimes(settings: PrayerSettings, date: Date) {
   return new PrayerTimes(new Coordinates(settings.latitude, settings.longitude), date, parameters);
 }
 
+function applyAdjustment(time: Date, minutes: number) {
+  return minutes === 0 ? time : new Date(time.getTime() + minutes * 60_000);
+}
+
 function getDailyTimes(settings: PrayerSettings, date: Date): PrayerTimeEntry[] {
   const dailyTimes = createPrayerTimes(settings, date);
   const times: PrayerTimeEntry[] = [
-    { key: 'fajr', label: prayerLabels.fajr, time: dailyTimes.fajr },
-    { key: 'dhuhr', label: prayerLabels.dhuhr, time: dailyTimes.dhuhr },
-    { key: 'asr', label: prayerLabels.asr, time: dailyTimes.asr },
-    { key: 'maghrib', label: prayerLabels.maghrib, time: dailyTimes.maghrib },
-    { key: 'isha', label: prayerLabels.isha, time: dailyTimes.isha },
+    { key: 'fajr', label: prayerLabels.fajr, time: applyAdjustment(dailyTimes.fajr, settings.adjustments.fajr) },
+    { key: 'dhuhr', label: prayerLabels.dhuhr, time: applyAdjustment(dailyTimes.dhuhr, settings.adjustments.dhuhr) },
+    { key: 'asr', label: prayerLabels.asr, time: applyAdjustment(dailyTimes.asr, settings.adjustments.asr) },
+    { key: 'maghrib', label: prayerLabels.maghrib, time: applyAdjustment(dailyTimes.maghrib, settings.adjustments.maghrib) },
+    { key: 'isha', label: prayerLabels.isha, time: applyAdjustment(dailyTimes.isha, settings.adjustments.isha) },
   ];
 
   if (times.some((prayer) => !Number.isFinite(prayer.time.getTime()))) {
@@ -197,29 +285,47 @@ function getDailyTimes(settings: PrayerSettings, date: Date): PrayerTimeEntry[] 
   return times;
 }
 
+function getLocalDateParts(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const year = Number(parts.find((part) => part.type === 'year')?.value ?? NaN);
+  const month = Number(parts.find((part) => part.type === 'month')?.value ?? NaN);
+  const day = Number(parts.find((part) => part.type === 'day')?.value ?? NaN);
+  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) {
+    throw new Error('Tanggal hari ini tidak dapat ditentukan untuk zona waktu tersebut.');
+  }
+  return { year, month, day };
+}
+
 export function calculatePrayerSchedule(
   settings: PrayerSettings,
   now: Date = new Date()
 ): PrayerSchedule {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const timeZone = resolvePrayerTimeZone(settings);
+  const { year, month, day } = getLocalDateParts(now, timeZone);
+  const today = new Date(year, month - 1, day);
   const times = getDailyTimes(settings, today);
   const upcoming = times.find((prayer) => prayer.time.getTime() > now.getTime());
 
   let nextPrayer = upcoming;
   if (!nextPrayer) {
-    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrow = new Date(year, month - 1, day + 1);
     nextPrayer = getDailyTimes(settings, tomorrow)[0];
   }
 
   return {
     times,
     nextPrayer,
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timeZone,
   };
 }
 
-export function formatPrayerTime(value: Date) {
-  return prayerTimeFormatter.format(value);
+export function formatPrayerTime(value: Date, timeZone?: string) {
+  return getPrayerTimeFormatter(timeZone).format(value);
 }
 
 export function formatPrayerCountdown(target: Date, now: Date) {

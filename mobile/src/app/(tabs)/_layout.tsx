@@ -1,13 +1,30 @@
 import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { View, type ColorValue } from 'react-native';
 
 import { appColors } from '@/lib/app-theme';
-import { useAppColorScheme } from '@/lib/theme';
+
+const colors = appColors.light;
+
+type TabIconProps = {
+  focused: boolean;
+  color: ColorValue;
+  size: number;
+  name: React.ComponentProps<typeof SymbolView>['name'];
+};
+
+function TabIcon({ focused, color, name, size }: TabIconProps) {
+  return (
+    <View
+      className={`h-7 w-12 items-center justify-center rounded-full ${
+        focused ? 'bg-secondary' : ''
+      }`}>
+      <SymbolView name={name} size={size} tintColor={color} />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
-  const mode = useAppColorScheme();
-  const colors = appColors[mode];
-
   return (
     <Tabs
       screenOptions={{
@@ -18,19 +35,19 @@ export default function TabsLayout() {
         tabBarHideOnKeyboard: true,
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '500',
-          marginTop: 2,
+          fontWeight: '600',
+          marginTop: -1,
         },
         tabBarItemStyle: {
           paddingVertical: 4,
         },
         tabBarStyle: {
-          backgroundColor: colors.card,
+          backgroundColor: colors.background,
           borderTopColor: colors.border,
           borderTopWidth: 1,
           elevation: 0,
-          height: 64,
-          paddingHorizontal: 8,
+          height: 66,
+          paddingHorizontal: 6,
           paddingTop: 6,
           paddingBottom: 8,
           shadowOpacity: 0,
@@ -42,13 +59,14 @@ export default function TabsLayout() {
           title: 'Beranda',
           tabBarAccessibilityLabel: 'Beranda',
           tabBarIcon: ({ color, size, focused }) => (
-            <SymbolView
+            <TabIcon
+              color={color}
+              focused={focused}
               name={{
                 ios: focused ? 'house.fill' : 'house',
-                android: focused ? 'home_filled' : 'home',
-                web: focused ? 'home_filled' : 'home',
+                android: focused ? 'home' : 'home',
+                web: focused ? 'home' : 'home',
               }}
-              tintColor={color}
               size={size}
             />
           ),
@@ -60,13 +78,14 @@ export default function TabsLayout() {
           title: 'Keuangan',
           tabBarAccessibilityLabel: 'Keuangan',
           tabBarIcon: ({ color, size, focused }) => (
-            <SymbolView
+            <TabIcon
+              color={color}
+              focused={focused}
               name={{
                 ios: focused ? 'creditcard.fill' : 'creditcard',
                 android: 'account_balance_wallet',
                 web: 'account_balance_wallet',
               }}
-              tintColor={color}
               size={size}
             />
           ),
@@ -78,13 +97,14 @@ export default function TabsLayout() {
           title: 'Asisten',
           tabBarAccessibilityLabel: 'Asisten AI',
           tabBarIcon: ({ color, size, focused }) => (
-            <SymbolView
+            <TabIcon
+              color={color}
+              focused={focused}
               name={{
                 ios: focused ? 'bubble.left.and.bubble.right.fill' : 'bubble.left.and.bubble.right',
                 android: focused ? 'chat_bubble' : 'chat_bubble_outline',
                 web: focused ? 'chat_bubble' : 'chat_bubble_outline',
               }}
-              tintColor={color}
               size={size}
             />
           ),
@@ -95,10 +115,11 @@ export default function TabsLayout() {
         options={{
           title: 'Planner',
           tabBarAccessibilityLabel: 'Planner',
-          tabBarIcon: ({ color, size }) => (
-            <SymbolView
+          tabBarIcon: ({ color, size, focused }) => (
+            <TabIcon
+              color={color}
+              focused={focused}
               name={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
-              tintColor={color}
               size={size}
             />
           ),
@@ -110,13 +131,14 @@ export default function TabsLayout() {
           title: 'Profil',
           tabBarAccessibilityLabel: 'Profil',
           tabBarIcon: ({ color, size, focused }) => (
-            <SymbolView
+            <TabIcon
+              color={color}
+              focused={focused}
               name={{
                 ios: focused ? 'person.crop.circle.fill' : 'person.crop.circle',
                 android: 'person',
                 web: 'person',
               }}
-              tintColor={color}
               size={size}
             />
           ),

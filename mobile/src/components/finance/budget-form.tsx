@@ -170,7 +170,7 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 500000"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={amount}
               />
             </View>
@@ -185,7 +185,7 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
                   maxLength={10}
                   onChangeText={setPeriodStart}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#a39a8c"
+                  placeholderTextColor="#8a8a8a"
                   value={periodStart}
                 />
               </View>
@@ -198,7 +198,7 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
                   maxLength={10}
                   onChangeText={setPeriodEnd}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#a39a8c"
+                  placeholderTextColor="#8a8a8a"
                   value={periodEnd}
                 />
               </View>
@@ -231,7 +231,7 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
             ) : null}
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {budget ? 'Simpan perubahan' : 'Simpan anggaran'}

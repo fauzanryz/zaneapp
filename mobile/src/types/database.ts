@@ -178,6 +178,12 @@ export type Database = {
           longitude: number;
           calculation_method: 'indonesia' | 'mwl' | 'egyptian' | 'umm_al_qura';
           madhab: 'shafi' | 'hanafi';
+          fajr_adjust: number;
+          dhuhr_adjust: number;
+          asr_adjust: number;
+          maghrib_adjust: number;
+          isha_adjust: number;
+          time_zone: string | null;
           updated_at: string;
         };
         Insert: {
@@ -186,6 +192,12 @@ export type Database = {
           longitude: number;
           calculation_method?: 'indonesia' | 'mwl' | 'egyptian' | 'umm_al_qura';
           madhab?: 'shafi' | 'hanafi';
+          fajr_adjust?: number;
+          dhuhr_adjust?: number;
+          asr_adjust?: number;
+          maghrib_adjust?: number;
+          isha_adjust?: number;
+          time_zone?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -194,6 +206,12 @@ export type Database = {
           longitude?: number;
           calculation_method?: 'indonesia' | 'mwl' | 'egyptian' | 'umm_al_qura';
           madhab?: 'shafi' | 'hanafi';
+          fajr_adjust?: number;
+          dhuhr_adjust?: number;
+          asr_adjust?: number;
+          maghrib_adjust?: number;
+          isha_adjust?: number;
+          time_zone?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -254,6 +272,8 @@ export type Database = {
           user_id: string;
           name: string;
           is_archived: boolean;
+          frequency: 'daily' | 'weekly';
+          target_per_period: number;
           created_at: string;
           updated_at: string;
         };
@@ -262,6 +282,8 @@ export type Database = {
           user_id?: string;
           name: string;
           is_archived?: boolean;
+          frequency?: 'daily' | 'weekly';
+          target_per_period?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -270,6 +292,8 @@ export type Database = {
           user_id?: string;
           name?: string;
           is_archived?: boolean;
+          frequency?: 'daily' | 'weekly';
+          target_per_period?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -281,6 +305,7 @@ export type Database = {
           user_id: string;
           habit_id: string;
           log_date: string;
+          count: number;
           created_at: string;
         };
         Insert: {
@@ -288,6 +313,7 @@ export type Database = {
           user_id?: string;
           habit_id: string;
           log_date: string;
+          count?: number;
           created_at?: string;
         };
         Update: {
@@ -295,6 +321,7 @@ export type Database = {
           user_id?: string;
           habit_id?: string;
           log_date?: string;
+          count?: number;
           created_at?: string;
         };
         Relationships: [];
@@ -338,6 +365,9 @@ export type Database = {
           event_date: string;
           start_time: string | null;
           end_time: string | null;
+          recurrence: 'none' | 'weekly' | 'monthly' | 'yearly';
+          recurrence_until: string | null;
+          reminder_minutes_before: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -349,6 +379,9 @@ export type Database = {
           event_date: string;
           start_time?: string | null;
           end_time?: string | null;
+          recurrence?: 'none' | 'weekly' | 'monthly' | 'yearly';
+          recurrence_until?: string | null;
+          reminder_minutes_before?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -360,6 +393,9 @@ export type Database = {
           event_date?: string;
           start_time?: string | null;
           end_time?: string | null;
+          recurrence?: 'none' | 'weekly' | 'monthly' | 'yearly';
+          recurrence_until?: string | null;
+          reminder_minutes_before?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -769,6 +805,12 @@ export type Database = {
       get_ai_usage_today: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      confirm_ai_planner_proposal: {
+        Args: {
+          p_message_id: string;
+        };
+        Returns: boolean;
       };
       save_ai_exchange: {
         Args: {

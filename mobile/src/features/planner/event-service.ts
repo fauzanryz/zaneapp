@@ -1,5 +1,9 @@
 import { getSupabaseClient } from '@/lib/supabase';
-import type { PlannerEvent, PlannerEventDraft } from '@/features/planner/types';
+import type {
+  PlannerEvent,
+  PlannerEventDraft,
+  PlannerEventRecurrence,
+} from '@/features/planner/types';
 
 function asRecord(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -39,6 +43,12 @@ function normalizeTime(value: unknown) {
   return isTimeKey(short) ? short : undefined;
 }
 
+const RECURRENCES: PlannerEventRecurrence[] = ['none', 'weekly', 'monthly', 'yearly'];
+
+function isRecurrence(value: unknown): value is PlannerEventRecurrence {
+  return typeof value === 'string' && RECURRENCES.includes(value as PlannerEventRecurrence);
+}
+
 function parseEvent(value: unknown): PlannerEvent {
   const row = asRecord(value);
   const id = typeof row.id === 'string' && row.id.length > 0 ? row.id : null;
@@ -55,6 +65,23 @@ function parseEvent(value: unknown): PlannerEvent {
   const eventDate = isDateKey(row.event_date) ? row.event_date : null;
   const startTime = normalizeTime(row.start_time);
   const endTime = normalizeTime(row.end_time);
+  const recurrence = isRecurrence(row.recurrence) ? row.recurrence : null;
+  const recurrenceUntil =
+    row.recurrence_until === null
+      ? null
+      : isDateKey(row.recurrence_until)
+        ? row.recurrence_until
+        : undefined;
+  const reminderValue = row.reminder_minutes_before;
+  const reminderMinutesBefore =
+    reminderValue === null
+      ? null
+      : typeof reminderValue === 'number' &&
+          Number.isInteger(reminderValue) &&
+          reminderValue >= 0 &&
+          reminderValue <= 10080
+        ? reminderValue
+        : undefined;
 
   if (
     id === null ||
@@ -62,18 +89,33 @@ function parseEvent(value: unknown): PlannerEvent {
     note === undefined ||
     eventDate === null ||
     startTime === undefined ||
-    endTime === undefined
+    endTime === undefined ||
+    recurrence === null ||
+    recurrenceUntil === undefined ||
+    reminderMinutesBefore === undefined
   ) {
     throw new Error('Kolom agenda dari Supabase tidak valid.');
   }
 
-  return { id, title, note, eventDate, startTime, endTime };
+  return {
+    id,
+    title,
+    note,
+    eventDate,
+    startTime,
+    endTime,
+    recurrence,
+    recurrenceUntil,
+    reminderMinutesBefore,
+  };
 }
 
 export async function loadPlannerEvents(): Promise<PlannerEvent[]> {
   const { data, error } = await getSupabaseClient()
     .from('app_events')
-    .select('id, title, note, event_date, start_time, end_time')
+    .select(
+      'id, title, note, event_date, start_time, end_time, recurrence, recurrence_until, reminder_minutes_before'
+    )
     .order('event_date', { ascending: true })
     .order('start_time', { ascending: true, nullsFirst: true });
 
@@ -110,6 +152,28 @@ function validateDraft(draft: PlannerEventDraft) {
   if (draft.endTime !== null && draft.startTime !== null && draft.endTime <= draft.startTime) {
     throw new Error('Jam selesai harus setelah jam mulai.');
   }
+  if (!isRecurrence(draft.recurrence)) {
+    throw new Error('Pola pengulangan agenda tidak valid.');
+  }
+  if (draft.recurrenceUntil !== null) {
+    if (draft.recurrence === 'none') {
+      throw new Error('Tanggal akhir pengulangan hanya berlaku untuk agenda berulang.');
+    }
+    if (!isDateKey(draft.recurrenceUntil)) {
+      throw new Error('Tanggal akhir pengulangan tidak valid. Gunakan format YYYY-MM-DD.');
+    }
+    if (draft.recurrenceUntil < draft.eventDate) {
+      throw new Error('Tanggal akhir pengulangan tidak boleh sebelum tanggal agenda.');
+    }
+  }
+  if (
+    draft.reminderMinutesBefore !== null &&
+    (!Number.isInteger(draft.reminderMinutesBefore) ||
+      draft.reminderMinutesBefore < 0 ||
+      draft.reminderMinutesBefore > 10080)
+  ) {
+    throw new Error('Pengingat harus antara 0 dan 10080 menit sebelum acara.');
+  }
 }
 
 export async function savePlannerEvent(draft: PlannerEventDraft, eventId?: string) {
@@ -120,6 +184,9 @@ export async function savePlannerEvent(draft: PlannerEventDraft, eventId?: strin
     event_date: draft.eventDate,
     start_time: draft.startTime,
     end_time: draft.endTime,
+    recurrence: draft.recurrence,
+    recurrence_until: draft.recurrenceUntil,
+    reminder_minutes_before: draft.reminderMinutesBefore,
   };
   const supabase = getSupabaseClient();
 

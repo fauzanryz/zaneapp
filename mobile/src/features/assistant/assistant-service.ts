@@ -4,13 +4,18 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { getSupabaseClient } from '@/lib/supabase';
 import { toLocalNoonIsoDate } from '@/features/finance/format';
 import type {
+  AssistantEventProposal,
   AssistantExchange,
   AssistantMessage,
+  AssistantProposal,
+  AssistantTaskProposal,
   AssistantTransactionProposal,
 } from '@/features/assistant/types';
+import { savePlannerEvent } from '@/features/planner/event-service';
+import { savePlannerTask } from '@/features/planner/planner-service';
 import type { TransactionDraft, TransactionType } from '@/features/finance/types';
 
-export const AI_DISCLOSURE_VERSION = '2026-12-19';
+export const AI_DISCLOSURE_VERSION = '2026-12-24';
 export const AI_DAILY_LIMIT = 10;
 
 const MAX_IDR_AMOUNT = 999_999_999_999;
@@ -26,12 +31,54 @@ function readRequiredString(value: unknown, label: string) {
   return value;
 }
 
-function parseProposal(value: unknown): AssistantTransactionProposal | null {
+function isValidDateKey(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function parseProposal(value: unknown): AssistantProposal | null {
   if (value === null) {
     return null;
   }
   if (!isRecord(value)) {
     throw new Error('Draft transaksi dari Asisten AI tidak valid.');
+  }
+
+  if (value.kind === 'task') {
+    const title = typeof value.title === 'string' ? value.title.trim() : '';
+    const dueDate = value.dueDate === null || value.dueDate === undefined ? null : value.dueDate;
+    if (
+      title.length === 0 ||
+      title.length > 80 ||
+      (dueDate !== null && !isValidDateKey(dueDate))
+    ) {
+      throw new Error('Usulan tugas dari Asisten AI tidak lolos validasi.');
+    }
+    return { kind: 'task', title, dueDate };
+  }
+
+  if (value.kind === 'event') {
+    const title = typeof value.title === 'string' ? value.title.trim() : '';
+    const date = value.date;
+    const startTime = value.startTime === null || value.startTime === undefined ? null : value.startTime;
+    if (
+      title.length === 0 ||
+      title.length > 80 ||
+      !isValidDateKey(date) ||
+      (startTime !== null &&
+        (typeof startTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)))
+    ) {
+      throw new Error('Usulan agenda dari Asisten AI tidak lolos validasi.');
+    }
+    return { kind: 'event', title, date, startTime };
   }
 
   const type = value.type;
@@ -324,4 +371,50 @@ export async function loadAiDailyUsage(): Promise<number> {
     throw new Error('Data pemakaian Asisten AI tidak valid.');
   }
   return data;
+}
+
+async function confirmPlannerProposal(messageId: string) {
+  const { data, error } = await getSupabaseClient().rpc('confirm_ai_planner_proposal', {
+    p_message_id: messageId,
+  });
+  if (error) {
+    throw error;
+  }
+  if (data !== true) {
+    throw new Error('Usulan planner tidak ditemukan atau sudah diproses.');
+  }
+}
+
+export async function confirmAssistantTaskProposal(
+  messageId: string,
+  proposal: AssistantTaskProposal
+) {
+  await savePlannerTask({
+    title: proposal.title,
+    description: null,
+    status: 'todo',
+    priority: 'medium',
+    dueDate: proposal.dueDate,
+    reminderAt: null,
+    reminderTime: null,
+    reminderTimezone: null,
+  });
+  await confirmPlannerProposal(messageId);
+}
+
+export async function confirmAssistantEventProposal(
+  messageId: string,
+  proposal: AssistantEventProposal
+) {
+  await savePlannerEvent({
+    title: proposal.title,
+    note: null,
+    eventDate: proposal.date,
+    startTime: proposal.startTime,
+    endTime: null,
+    recurrence: 'none',
+    recurrenceUntil: null,
+    reminderMinutesBefore: null,
+  });
+  await confirmPlannerProposal(messageId);
 }

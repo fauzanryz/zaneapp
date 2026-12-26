@@ -9,7 +9,7 @@ import {
   parseUnifiedModelResult,
 } from '../_shared/ai-unified.ts';
 
-const DISCLOSURE_VERSION = '2026-12-19';
+const DISCLOSURE_VERSION = '2026-12-24';
 const GEMINI_MODEL_DEFAULT = 'gemini-helium';
 const MAX_REQUEST_BODY_LENGTH = 8192;
 const MAX_PROVIDER_RESPONSE_LENGTH = 64_000;
@@ -32,15 +32,25 @@ const responseSchema = {
     'description',
     'occurredDate',
     'categoryHint',
+    'taskTitle',
+    'taskDueDate',
+    'eventTitle',
+    'eventDate',
+    'eventStartTime',
   ],
   properties: {
-    intent: { type: 'STRING', enum: ['transaction', 'chat'] },
+    intent: { type: 'STRING', enum: ['transaction', 'chat', 'task', 'event'] },
     reply: { type: 'STRING' },
     transactionType: { type: 'STRING', enum: ['income', 'expense', 'unknown'] },
     amount: { type: 'INTEGER' },
     description: { type: 'STRING' },
     occurredDate: { type: 'STRING' },
     categoryHint: { type: 'STRING' },
+    taskTitle: { type: 'STRING' },
+    taskDueDate: { type: 'STRING' },
+    eventTitle: { type: 'STRING' },
+    eventDate: { type: 'STRING' },
+    eventStartTime: { type: 'STRING' },
   },
 };
 
@@ -128,6 +138,136 @@ async function findSavedExchange(
       assistantMessage: toClientMessage(assistantResult.data),
     },
     error: false as const,
+  };
+}
+
+const MAX_SNAPSHOT_TRANSACTIONS = 40;
+
+type FinanceSnapshot = {
+  today: string;
+  monthStart: string;
+  monthIncome: number;
+  monthExpense: number;
+  categoryThisMonth: { name: string; type: string; total: number }[];
+  monthlyTrend: { month: string; income: number; expense: number }[];
+  recentTransactions: {
+    date: string;
+    type: string;
+    amount: number;
+    category: string | null;
+    description: string | null;
+  }[];
+};
+
+async function buildFinanceSnapshot(
+  supabaseAdmin: {
+    from: (table: string) => {
+      select: (columns: string) => {
+        eq: (column: string, value: string) => {
+          order: (
+            column: string,
+            options: { ascending: boolean }
+          ) => { limit: (count: number) => Promise<{ data: unknown; error: unknown }> };
+        };
+      };
+    };
+  },
+  userId: string,
+  today: string
+): Promise<FinanceSnapshot> {
+  const monthStart = `${today.slice(0, 8)}01`;
+  const [transactionsResult, categoriesResult] = await Promise.all([
+    supabaseAdmin
+      .from('app_transactions')
+      .select('type, amount, occurred_at, description, category_id')
+      .eq('user_id', userId)
+      .order('occurred_at', { ascending: false })
+      .limit(400),
+    supabaseAdmin
+      .from('app_categories')
+      .select('id, name')
+      .eq('user_id', userId)
+      .order('name', { ascending: true })
+      .limit(200),
+  ]);
+
+  const transactions = Array.isArray(transactionsResult.data)
+    ? transactionsResult.data.filter(isRecordValue)
+    : [];
+  const categories = Array.isArray(categoriesResult.data)
+    ? categoriesResult.data.filter(isRecordValue)
+    : [];
+  const categoryNames = new Map<string, string>();
+  for (const row of categories) {
+    if (typeof row.id === 'string' && typeof row.name === 'string') {
+      categoryNames.set(row.id, row.name);
+    }
+  }
+
+  let monthIncome = 0;
+  let monthExpense = 0;
+  const categoryTotals = new Map<string, { name: string; type: string; total: number }>();
+  const monthTotals = new Map<string, { income: number; expense: number }>();
+  const recentTransactions: FinanceSnapshot['recentTransactions'] = [];
+
+  for (const row of transactions) {
+    const type = row.type === 'income' || row.type === 'expense' ? row.type : null;
+    const amount = typeof row.amount === 'number' ? row.amount : Number(row.amount);
+    const occurredAt = typeof row.occurred_at === 'string' ? row.occurred_at : '';
+    const dateKey = occurredAt.slice(0, 10);
+    if (type === null || !Number.isFinite(amount) || !isValidDateKey(dateKey)) {
+      continue;
+    }
+    const categoryName =
+      typeof row.category_id === 'string' ? categoryNames.get(row.category_id) ?? null : null;
+
+    if (dateKey >= monthStart && dateKey <= today) {
+      if (type === 'income') {
+        monthIncome += amount;
+      } else {
+        monthExpense += amount;
+      }
+      const key = `${type}:${categoryName ?? 'Tanpa kategori'}`;
+      const existing = categoryTotals.get(key) ?? {
+        name: categoryName ?? 'Tanpa kategori',
+        type,
+        total: 0,
+      };
+      existing.total += amount;
+      categoryTotals.set(key, existing);
+    }
+
+    const monthKey = dateKey.slice(0, 7);
+    const monthEntry = monthTotals.get(monthKey) ?? { income: 0, expense: 0 };
+    if (type === 'income') {
+      monthEntry.income += amount;
+    } else {
+      monthEntry.expense += amount;
+    }
+    monthTotals.set(monthKey, monthEntry);
+
+    if (recentTransactions.length < MAX_SNAPSHOT_TRANSACTIONS) {
+      recentTransactions.push({
+        date: dateKey,
+        type,
+        amount,
+        category: categoryName,
+        description: typeof row.description === 'string' ? row.description.slice(0, 80) : null,
+      });
+    }
+  }
+
+  return {
+    today,
+    monthStart,
+    monthIncome,
+    monthExpense,
+    categoryThisMonth: [...categoryTotals.values()].sort((left, right) => right.total - left.total),
+    monthlyTrend: [...monthTotals.entries()]
+      .sort((left, right) => (left[0] < right[0] ? -1 : 1))
+      .slice(-6)
+      .map(([month, totals]) => ({ month, ...totals })),
+    recentTransactions,
   };
 }
 
@@ -237,6 +377,21 @@ const authenticatedHandler = withSupabase(
     }
 
     const today = getJakartaDate();
+    let snapshotText = '';
+    try {
+      const snapshot = await buildFinanceSnapshot(
+        context.supabaseAdmin as unknown as Parameters<typeof buildFinanceSnapshot>[0],
+        userId,
+        today
+      );
+      snapshotText = ` DATA_PENGGUNA (JSON, milik pengguna yang sedang bertanya): ${JSON.stringify(snapshot)}`;
+    } catch (snapshotError) {
+      console.error(
+        'Finance snapshot failed',
+        snapshotError instanceof Error ? snapshotError.name : 'UnknownError'
+      );
+    }
+
     const systemInstruction = [
       'Kamu adalah ZaneApp Assistant — asisten pribadi yang bisa:',
       '1. Membantu mencatat transaksi keuangan (pemasukan/pengeluaran)',
@@ -245,10 +400,16 @@ const authenticatedHandler = withSupabase(
       'ATURAN:',
       '- Jika user ingin catat uang masuk/keluar → mode TRANSAKSI: balas JSON schema transaksi',
       '- Jika user nanya hal lain (cuaca, tips, penjelasan, curhat, dll) → mode CHAT: balas teks bebas',
-      '- JANGAN mengarang data keuangan user. Hanya gunakan info dari pesan ini.',
+      '- Jika pengguna minta dibuatkan tugas (planner) → mode TASK: isi taskTitle dan taskDueDate (YYYY-MM-DD atau string kosong).',
+      '- Jika pengguna minta dibuatkan acara/agenda → mode EVENT: isi eventTitle, eventDate (YYYY-MM-DD), eventStartTime (HH:MM atau string kosong).',
+      '- Tugas dan acara hanya usulan draft; pengguna tetap mengonfirmasi sebelum disimpan.',
+      '- Pertanyaan tentang data keuangan, analisa pengeluaran, pencarian transaksi, atau ringkasan laporan dijawab HANYA dari DATA_PENGGUNA di bawah. Jangan mengarang angka atau transaksi.',
+      '- Jika DATA_PENGGUNA kosong atau tidak memuat jawabannya, katakan datanya belum tercatat di aplikasi.',
+      '- Saat menyebut angka, pakai format rupiah Indonesia yang ringkas.',
       `Tanggal hari ini di zona waktu Asia/Jakarta adalah ${today}. Gunakan tanggal ini jika pengguna tidak menyebut tanggal, dan tafsirkan tanggal relatif terhadap tanggal tersebut.`,
       'Isi occurredDate dengan tanggal kalender YYYY-MM-DD yang valid.',
       'Balas dalam Bahasa Indonesia secara singkat.',
+      snapshotText,
     ].join(' ');
 
     const controller = new AbortController();

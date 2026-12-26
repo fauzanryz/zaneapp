@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { Screen } from '@/components/screen';
+import { formatHijriDate } from '@/features/prayer/hijri';
 import {
   disablePrayerNotifications,
   enablePrayerNotifications,
@@ -196,7 +197,7 @@ export default function PrayerScreen() {
               <Text
                 className="text-[40px] font-semibold leading-[46px] tracking-[-0.02em] text-foreground"
                 style={tabular}>
-                {formatPrayerTime(schedule.nextPrayer.time)}
+                {formatPrayerTime(schedule.nextPrayer.time, schedule.timeZone)}
               </Text>
               <Text className="text-sm text-muted-foreground">
                 {formatPrayerCountdown(schedule.nextPrayer.time, now)}
@@ -208,6 +209,9 @@ export default function PrayerScreen() {
               </Text>
               <Text className="text-xs leading-5 text-muted-foreground">
                 {calculationMethod} · Mazhab {madhab}
+              </Text>
+              <Text className="text-xs leading-5 text-muted-foreground">
+                {formatHijriDate(now)} (perkiraan tabular, bisa selisih ±1 hari)
               </Text>
             </View>
           </Card>
@@ -232,7 +236,7 @@ export default function PrayerScreen() {
                     </View>
                     <View className="flex-row items-center gap-2">
                       <Text className="text-base font-semibold text-foreground" style={tabular}>
-                        {formatPrayerTime(prayer.time)}
+                        {formatPrayerTime(prayer.time, schedule.timeZone)}
                       </Text>
                       {isNext ? <Badge label="Berikutnya" tone="outline" /> : null}
                     </View>

@@ -162,7 +162,7 @@ export function DebtForm({ debt, onClose, onSave }: DebtFormProps) {
                 maxLength={80}
                 onChangeText={setCounterparty}
                 placeholder="Contoh: Andi"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={counterparty}
               />
             </View>
@@ -176,7 +176,7 @@ export function DebtForm({ debt, onClose, onSave }: DebtFormProps) {
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 50000"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={amount}
               />
             </View>
@@ -190,7 +190,7 @@ export function DebtForm({ debt, onClose, onSave }: DebtFormProps) {
                 maxLength={10}
                 onChangeText={setDueDate}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={dueDate}
               />
             </View>
@@ -204,7 +204,7 @@ export function DebtForm({ debt, onClose, onSave }: DebtFormProps) {
                 multiline
                 onChangeText={setNote}
                 placeholder="Contoh: Talangan servis motor"
-                placeholderTextColor="#a39a8c"
+                placeholderTextColor="#8a8a8a"
                 value={note}
               />
             </View>
@@ -216,7 +216,7 @@ export function DebtForm({ debt, onClose, onSave }: DebtFormProps) {
             ) : null}
             <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
               {isSaving ? (
-                <ActivityIndicator color="#1a1206" />
+                <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text className="text-primary-foreground">
                   {debt ? 'Simpan perubahan' : 'Simpan utang'}
