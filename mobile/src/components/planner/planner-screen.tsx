@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TaskForm } from '@/components/planner/task-form';
-import { Badge } from '@/components/ui/badge';
+import { ListCard, ListRow } from '@/components/list-card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
@@ -31,6 +24,7 @@ import type {
   PlannerTaskStatus,
 } from '@/features/planner/types';
 
+import { Text } from '@/components/ui/text';
 const filters: { value: PlannerTaskFilter; label: string }[] = [
   { value: 'all', label: 'Semua' },
   { value: 'active', label: 'Aktif' },
@@ -42,12 +36,6 @@ const statusLabels: Record<PlannerTaskStatus, string> = {
   in_progress: 'Sedang dikerjakan',
   done: 'Selesai',
 };
-
-const priorityLabels = {
-  low: 'Rendah',
-  medium: 'Sedang',
-  high: 'Tinggi',
-} as const;
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Planner gagal dimuat. Coba lagi.';
@@ -221,60 +209,167 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
     ]);
   }
 
+  const groupedTasks = (() => {
+    const buckets: { key: string; label: string; tasks: PlannerTask[] }[] = [
+      { key: 'overdue', label: 'Terlambat', tasks: [] },
+      { key: 'today', label: 'Hari ini', tasks: [] },
+      { key: 'upcoming', label: 'Mendatang', tasks: [] },
+      { key: 'undated', label: 'Tanpa tenggat', tasks: [] },
+      { key: 'done', label: 'Selesai', tasks: [] },
+    ];
+    for (const task of visibleTasks) {
+      if (task.status === 'done') buckets[4].tasks.push(task);
+      else if (!task.dueDate) buckets[3].tasks.push(task);
+      else if (task.dueDate < todayKey) buckets[0].tasks.push(task);
+      else if (task.dueDate === todayKey) buckets[1].tasks.push(task);
+      else buckets[2].tasks.push(task);
+    }
+    return buckets.filter((bucket) => bucket.tasks.length > 0);
+  })();
+
+  function renderTask(task: PlannerTask) {
+    const isBusy = busyTaskId === task.id;
+    const isDone = task.status === 'done';
+    const meta = [
+      task.dueDate ? formatPlannerDate(task.dueDate) : null,
+      task.priority === 'high' ? 'Prioritas tinggi' : task.priority === 'medium' ? null : 'Prioritas rendah',
+      task.reminderTime ? `Pengingat ${task.reminderTime}` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return (
+      <ListRow
+        divider={false}
+        key={task.id}
+        leading={
+          <Pressable
+            accessibilityLabel={
+              isDone
+                ? 'Tandai belum dikerjakan'
+                : task.status === 'in_progress'
+                  ? 'Tandai selesai'
+                  : 'Mulai kerjakan'
+            }
+            accessibilityRole="button"
+            disabled={isBusy}
+            hitSlop={6}
+            onPress={() => void updateStatus(task)}>
+            {isBusy ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              <SymbolView
+                name={
+                  isDone
+                    ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' }
+                    : task.status === 'in_progress'
+                      ? { ios: 'circle.lefthalf.filled', android: 'contrast', web: 'contrast' }
+                      : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }
+                }
+                size={22}
+                tintColor={isDone ? '#1a56db' : '#0a0a0a'}
+              />
+            )}
+          </Pressable>
+        }
+        right={
+          <View className="flex-row items-center gap-1">
+            <Pressable
+              accessibilityLabel={`Edit tugas ${task.title}`}
+              accessibilityRole="button"
+              className="h-10 w-10 items-center justify-center rounded-full active:bg-secondary"
+              disabled={isBusy}
+              hitSlop={4}
+              onPress={() => {
+                setEditingTask(task);
+                setIsFormOpen(true);
+              }}>
+              <SymbolView
+                name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
+                size={18}
+                tintColor="#6b7280"
+              />
+            </Pressable>
+            <Pressable
+              accessibilityLabel={`Hapus tugas ${task.title}`}
+              accessibilityRole="button"
+              className="h-10 w-10 items-center justify-center rounded-full active:bg-secondary"
+              disabled={isBusy}
+              hitSlop={4}
+              onPress={() => confirmDelete(task)}>
+              <SymbolView
+                name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+                size={18}
+                tintColor="#b91c1c"
+              />
+            </Pressable>
+          </View>
+        }
+        subtitle={meta || (task.description ?? undefined)}
+        title={task.title}
+      />
+    );
+  }
+
   const listContent = (
     <>
       {isModal ? (
         <View className="flex-row items-start justify-between gap-4">
           <View className="flex-1 gap-1">
-            <Text accessibilityRole="header" className="text-[26px] font-semibold leading-8 tracking-[-0.02em] text-foreground">
+            <Text accessibilityRole="header" className="text-[22px] font-semibold leading-7 tracking-[-0.02em] text-foreground">
               Tugas harian
             </Text>
-            <Text className="text-sm leading-5 text-muted-foreground">
+            <Text className="text-[13px] leading-5 text-muted-foreground">
               Atur tugas pribadi, tenggat, dan pengingat harian.
             </Text>
           </View>
-          <Button onPress={onClose} size="sm" variant="outline">
-            <Text className="text-foreground">Tutup</Text>
-          </Button>
+          <Pressable
+            accessibilityLabel="Tutup"
+            accessibilityRole="button"
+            className="h-10 w-10 items-center justify-center rounded-full bg-card active:opacity-70"
+            hitSlop={8}
+            onPress={onClose}>
+            <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={18} tintColor="#0a0a0a" />
+          </Pressable>
         </View>
       ) : null}
 
-      <View className="flex-row flex-wrap items-center gap-2">
-        {filters.map((option) => (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: filter === option.value }}
-            className={`flex-row items-center gap-2 rounded-full border px-4 py-2 active:opacity-80 ${
-              filter === option.value
-                ? 'border-primary bg-primary'
-                : 'border-border bg-card'
-            }`}
-            key={option.value}
-            onPress={() => setFilter(option.value)}>
-            <Text
-              className={`text-sm font-medium ${
-                filter === option.value ? 'text-primary-foreground' : 'text-foreground'
-              }`}>
-              {option.label}
-            </Text>
-            <Text
-              className={`text-xs font-medium ${
-                filter === option.value ? 'text-primary-foreground/70' : 'text-muted-foreground'
-              }`}>
-              {filterCounts[option.value]}
-            </Text>
-          </Pressable>
-        ))}
-        <View className="flex-1" />
-        <Button
+      <View className="flex-row items-center gap-3">
+        <View
+          accessibilityRole="tablist"
+          className="flex-1 flex-row gap-1 rounded-xl bg-secondary p-1">
+          {filters.map((option) => {
+            const isActive = filter === option.value;
+            return (
+              <Pressable
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-lg py-2 active:opacity-80 ${
+                  isActive ? 'bg-card' : ''
+                }`}
+                key={option.value}
+                onPress={() => setFilter(option.value)}>
+                <Text
+                  className={`text-[13px] ${
+                    isActive ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'
+                  }`}>
+                  {option.label}
+                </Text>
+                <Text className="text-[11px] text-muted-foreground">{filterCounts[option.value]}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Pressable
           accessibilityLabel="Tambah tugas"
+          accessibilityRole="button"
+          className="h-10 w-10 items-center justify-center rounded-full bg-primary active:opacity-80"
+          hitSlop={6}
           onPress={() => {
             setEditingTask(undefined);
             setIsFormOpen(true);
-          }}
-          size="sm">
-          <Text className="text-primary-foreground">Tambah</Text>
-        </Button>
+          }}>
+          <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} size={20} tintColor="#ffffff" />
+        </Pressable>
       </View>
 
       {notice ? <Notice message={notice} /> : null}
@@ -288,98 +383,53 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
       ) : null}
 
       {isLoading ? (
-        <View className="items-center gap-3 py-10">
-          <ActivityIndicator />
-          <Text className="text-sm text-muted-foreground">Memuat tugas...</Text>
-        </View>
-      ) : error && tasks.length === 0 ? null : visibleTasks.length > 0 ? (
-        <View className="gap-3">
-          {visibleTasks.map((task) => {
-            const isBusy = busyTaskId === task.id;
-            return (
-              <Card className="gap-3 px-4 py-4" key={task.id}>
-                <View className="flex-row items-start justify-between gap-3">
-                  <Text className="flex-1 text-base font-semibold leading-6 text-foreground">
-                    {task.title}
-                  </Text>
-                  <Badge
-                    label={priorityLabels[task.priority]}
-                    tone={task.priority === 'high' ? 'danger' : 'outline'}
-                  />
-                </View>
-                {task.description ? (
-                  <Text className="text-sm leading-5 text-muted-foreground">
-                    {task.description}
-                  </Text>
-                ) : null}
-                <View className="flex-row flex-wrap gap-2">
-                  <Badge
-                    label={statusLabels[task.status]}
-                    tone={task.status === 'done' ? 'solid' : 'subtle'}
-                  />
-                  <Badge
-                    label={
-                      task.dueDate
-                        ? task.status !== 'done' && task.dueDate < todayKey
-                          ? `Terlambat · ${formatPlannerDate(task.dueDate)}`
-                          : formatPlannerDate(task.dueDate)
-                        : 'Tanpa tenggat'
-                    }
-                    tone={
-                      task.status !== 'done' && task.dueDate && task.dueDate < todayKey
-                        ? 'danger'
-                        : 'outline'
-                    }
-                  />
-                  {task.reminderTime ? (
-                    <Badge label={`Pengingat harian · ${task.reminderTime}`} tone="outline" />
-                  ) : null}
-                </View>
-                <View className="flex-row flex-wrap justify-end gap-2">
-                  <Button
-                    disabled={isBusy}
-                    onPress={() => void updateStatus(task)}
-                    size="sm">
-                    <Text className="text-primary-foreground">
-                      {task.status === 'todo'
-                        ? 'Mulai'
-                        : task.status === 'in_progress'
-                          ? 'Tandai selesai'
-                          : 'Buka kembali'}
-                    </Text>
-                  </Button>
-                  <Button
-                    disabled={isBusy}
-                    onPress={() => {
-                      setEditingTask(task);
-                      setIsFormOpen(true);
-                    }}
-                    size="sm"
-                    variant="outline">
-                    <Text className="text-foreground">Edit</Text>
-                  </Button>
-                  <Button
-                    disabled={isBusy}
-                    onPress={() => confirmDelete(task)}
-                    size="sm"
-                    variant="ghost">
-                    <Text className="text-destructive">Hapus</Text>
-                  </Button>
-                </View>
-              </Card>
-            );
-          })}
+        <ListCard>
+          {[0, 1, 2].map((index) => (
+            <View
+              className={`h-14 flex-row items-center gap-3 px-4 ${index > 0 ? 'border-t border-border' : ''}`}
+              key={index}>
+              <Skeleton height={24} width={24} />
+              <View className="flex-1 gap-1.5">
+                <Skeleton width="60%" />
+                <Skeleton height={10} width="35%" />
+              </View>
+            </View>
+          ))}
+        </ListCard>
+      ) : error && tasks.length === 0 ? null : groupedTasks.length > 0 ? (
+        <View className="gap-4">
+          {groupedTasks.map((group) => (
+            <View className="gap-2" key={group.key}>
+              <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {group.label}
+              </Text>
+              <ListCard>
+                {group.tasks.map((task, index) => (
+                  <View className={index > 0 ? 'border-t border-border' : ''} key={task.id}>
+                    {renderTask(task)}
+                  </View>
+                ))}
+              </ListCard>
+            </View>
+          ))}
         </View>
       ) : (
-        <Card variant="subtle" className="gap-1 px-4 py-4">
-          <Text className="text-base font-semibold text-foreground">
+        <Card variant="subtle" className="items-center gap-2 px-5 py-8">
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
+            <SymbolView
+              name={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
+              size={22}
+              tintColor="#6b7280"
+            />
+          </View>
+          <Text className="text-[15px] font-semibold text-foreground">
             {filter === 'done'
               ? 'Belum ada tugas selesai'
               : filter === 'active'
                 ? 'Tidak ada tugas aktif'
                 : 'Belum ada tugas'}
           </Text>
-          <Text className="text-sm leading-5 text-muted-foreground">
+          <Text className="text-center text-[13px] leading-5 text-muted-foreground">
             {filter === 'all'
               ? 'Tambahkan tugas pertama agar rencanamu mudah dilihat.'
               : 'Tugas dengan filter ini akan muncul di sini.'}

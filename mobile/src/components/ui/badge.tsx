@@ -1,7 +1,8 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { cn } from '@/lib/utils';
 
+import { Text } from '@/components/ui/text';
 type BadgeTone = 'solid' | 'outline' | 'subtle' | 'danger' | 'positive';
 
 const toneClasses: Record<BadgeTone, { container: string; text: string }> = {

@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +16,7 @@ import type {
   PlannerTaskStatus,
 } from '@/features/planner/types';
 
+import { Text } from '@/components/ui/text';
 type TaskFormProps = {
   task?: PlannerTask;
   onClose: () => void;
@@ -249,7 +241,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
                 <TextInput
                   accessibilityLabel="Tanggal pertama pengingat"
                   autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-background px-3 text-base text-foreground"
+                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                   maxLength={10}
                   onChangeText={setReminderDate}
                   placeholder="2026-12-25"
@@ -262,7 +254,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
                 <TextInput
                   accessibilityLabel="Jam pengingat"
                   autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-background px-3 text-base text-foreground"
+                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                   maxLength={5}
                   onChangeText={setReminderTime}
                   placeholder="09:00"

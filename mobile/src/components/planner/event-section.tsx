@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, View } from 'react-native';
 
 import { EventForm } from '@/components/planner/event-form';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
+import { IconButton } from '@/components/ui/icon-button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { getLocalDateKey } from '@/features/finance/format';
 import {
@@ -25,6 +25,7 @@ import type {
   PlannerEventRecurrence,
 } from '@/features/planner/types';
 
+import { Text } from '@/components/ui/text';
 const recurrenceLabels: Record<PlannerEventRecurrence, string> = {
   none: '',
   weekly: 'Mingguan',
@@ -49,6 +50,8 @@ function formatDateKey(value: string) {
     year: 'numeric',
   }).format(new Date(year, month - 1, day, 12));
 }
+
+const tabular = { fontVariant: ['tabular-nums'] } as const;
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Agenda gagal dimuat. Coba lagi.';
@@ -151,54 +154,57 @@ export function EventSection() {
     const nextDate = nextOccurrenceOnOrAfter(event, today);
     const showDate = nextDate ?? event.eventDate;
     const reminder = reminderLabel(event.reminderMinutesBefore);
+    const meta = [
+      `${formatDateKey(showDate)} · ${formatEventTimeRange(event)}`,
+      event.recurrence !== 'none' ? `Berulang ${recurrenceLabels[event.recurrence]}` : null,
+      reminder ? `Pengingat ${reminder}` : null,
+      isPast ? 'Sudah lewat' : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
     return (
-      <Card className="gap-3 px-4 py-4" key={event.id}>
-        <View className="flex-row items-start justify-between gap-3">
-          <View className="min-w-0 flex-1 gap-1">
-            <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
+      <View className="gap-2 px-4 py-3" key={event.id}>
+        <View className="flex-row items-start gap-2">
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text
+              className={`text-[15px] font-medium ${
+                isPast ? 'text-muted-foreground' : 'text-foreground'
+              }`}
+              numberOfLines={2}>
               {event.title}
             </Text>
-            <Text className="text-xs text-muted-foreground">
-              {formatDateKey(showDate)} · {formatEventTimeRange(event)}
+            <Text className="text-xs leading-4 text-muted-foreground">{meta}</Text>
+          </View>
+          {!isPast ? (
+            <Text className="text-[13px] font-medium text-foreground" style={tabular}>
+              {formatDateKey(showDate)}
             </Text>
-          </View>
-          {isPast ? <Badge label="Lewat" tone="outline" /> : null}
+          ) : null}
         </View>
-
         {event.note ? (
-          <Text className="text-sm leading-5 text-muted-foreground">{event.note}</Text>
+          <Text className="text-xs leading-4 text-muted-foreground">{event.note}</Text>
         ) : null}
-
-        {event.recurrence !== 'none' || reminder ? (
-          <View className="flex-row flex-wrap gap-2">
-            {event.recurrence !== 'none' ? (
-              <Badge label={'Berulang ' + recurrenceLabels[event.recurrence]} tone="subtle" />
-            ) : null}
-            {reminder ? <Badge label={'Pengingat ' + reminder} tone="outline" /> : null}
-          </View>
-        ) : null}
-
-        <View className="flex-row flex-wrap justify-end gap-2">
-          <Button
+        <View className="flex-row justify-end">
+          <IconButton
             disabled={isDeleting}
+            label={`Edit agenda ${event.title}`}
+            name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
             onPress={() => {
               setNotice(null);
               setEditingEvent(event);
               setIsFormOpen(true);
             }}
-            size="sm"
-            variant="outline">
-            <Text className="text-foreground">Edit</Text>
-          </Button>
-          <Button
+            tone="muted"
+          />
+          <IconButton
             disabled={isDeleting}
+            label={`Hapus agenda ${event.title}`}
+            name={{ ios: 'trash', android: 'delete', web: 'delete' }}
             onPress={() => confirmDelete(event)}
-            size="sm"
-            variant="ghost">
-            <Text className="text-destructive">{isDeleting ? 'Menghapus...' : 'Hapus'}</Text>
-          </Button>
+            tone="destructive"
+          />
         </View>
-      </Card>
+      </View>
     );
   }
 
@@ -207,16 +213,16 @@ export function EventSection() {
       <SectionHeader
         description="Acara dengan tanggal, jam opsional, pengulangan, dan pengingat di perangkat."
         right={
-          <Button
-            accessibilityLabel="Tambah agenda"
+          <IconButton
+            label="Tambah agenda"
+            name={{ ios: 'plus', android: 'add', web: 'add' }}
             onPress={() => {
               setNotice(null);
               setEditingEvent(undefined);
               setIsFormOpen(true);
             }}
-            size="sm">
-            <Text className="text-primary-foreground">Tambah</Text>
-          </Button>
+            variant="solid"
+          />
         }
         title="Agenda"
       />
@@ -226,33 +232,49 @@ export function EventSection() {
       {error ? (
         <Card variant="subtle" className="gap-3 px-4 py-4">
           <Notice message={error} tone="error" />
-          <Button onPress={refresh} variant="outline">
+          <Button onPress={refresh} size="sm" variant="outline">
             <Text className="text-foreground">Coba lagi</Text>
           </Button>
         </Card>
       ) : isLoading ? (
-        <View className="items-center gap-2 py-5">
+        <Card variant="subtle" className="items-center gap-2 px-4 py-6">
           <ActivityIndicator />
           <Text className="text-xs text-muted-foreground">Memuat agenda...</Text>
-        </View>
+        </Card>
       ) : events.length === 0 ? (
         <Card variant="subtle" className="px-4 py-4">
           <Text className="text-sm leading-5 text-muted-foreground">
-            Belum ada agenda. Tambahkan acara yang ingin diingat.
+            Belum ada agenda. Tambahkan acara yang ingin diingat lewat tombol +.
           </Text>
         </Card>
       ) : (
         <>
           {upcoming.length > 0 ? (
-            <View className="gap-3">
-              <Text className="text-xs font-medium text-muted-foreground">Akan datang</Text>
-              {upcoming.map((event) => renderEvent(event, false))}
+            <View className="gap-2">
+              <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Akan datang
+              </Text>
+              <Card className="gap-0 overflow-hidden px-0 py-0">
+                {upcoming.map((event, index) => (
+                  <View className={index > 0 ? 'border-t border-border' : ''} key={event.id}>
+                    {renderEvent(event, false)}
+                  </View>
+                ))}
+              </Card>
             </View>
           ) : null}
           {past.length > 0 ? (
-            <View className="gap-3">
-              <Text className="text-xs font-medium text-muted-foreground">Sudah lewat</Text>
-              {past.map((event) => renderEvent(event, true))}
+            <View className="gap-2">
+              <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Sudah lewat
+              </Text>
+              <Card className="gap-0 overflow-hidden px-0 py-0">
+                {past.map((event, index) => (
+                  <View className={index > 0 ? 'border-t border-border' : ''} key={event.id}>
+                    {renderEvent(event, true)}
+                  </View>
+                ))}
+              </Card>
             </View>
           ) : null}
         </>

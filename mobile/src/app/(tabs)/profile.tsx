@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Share, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
 import { DeleteAccountForm } from '@/components/profile/delete-account-form';
 import { ImportDataForm } from '@/components/profile/import-data-form';
 import { NotificationPreferencesCard } from '@/components/profile/notification-preferences-card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { ListCard, ListRow } from '@/components/list-card';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
-import { SectionHeader } from '@/components/ui/section-header';
 import { Screen } from '@/components/screen';
 import { useAuth } from '@/contexts/use-auth';
 import { AI_DAILY_LIMIT, loadAiDailyUsage } from '@/features/assistant/assistant-service';
 import { exportFileName } from '@/features/account/account-export';
 import { exportAccountData } from '@/features/account/account-service';
 
+import { Text } from '@/components/ui/text';
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Permintaan gagal diproses. Coba lagi.';
 }
@@ -86,107 +86,139 @@ export default function ProfileScreen() {
   }
 
   return (
-    <Screen title="Profil" contentClassName="gap-8">
-      <Card variant="default" className="gap-4 px-5 py-6">
-        <View className="flex-row items-center gap-4">
-          <View className="h-14 w-14 items-center justify-center rounded-full bg-secondary">
-            <Text className="text-xl font-semibold text-foreground">{initial}</Text>
+    <Screen contentClassName="gap-6" title="Profil">
+      <Card variant="subtle" className="px-4 py-4">
+        <View className="flex-row items-center gap-3">
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
+            <Text className="text-lg font-semibold text-foreground">{initial}</Text>
           </View>
-          <View className="flex-1 gap-1">
-            <Text className="text-lg font-semibold text-foreground" numberOfLines={1}>
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text className="text-[17px] font-semibold text-foreground" numberOfLines={1}>
               {displayName}
             </Text>
-            <Text className="text-sm text-muted-foreground" numberOfLines={1}>
+            <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
               {email}
             </Text>
           </View>
-        </View>
-        <View className="flex-row items-center gap-2">
-          <Badge label="Akun Google" tone="outline" />
-          <Badge label="Data pribadi" tone="subtle" />
         </View>
       </Card>
 
-      <View className="gap-6">
-        <Card variant="subtle" className="gap-0 overflow-hidden p-0">
-          <SectionHeader title="Akun" className="px-4 py-4" />
-          <View className="flex-row items-center justify-between gap-3 px-5 py-4">
-            <Text className="text-sm text-muted-foreground">Email</Text>
-            <Text className="flex-1 text-right text-sm font-medium text-foreground" numberOfLines={1}>
-              {email}
-            </Text>
-          </View>
-          <View className="flex-row items-center justify-between gap-3 border-t border-border px-5 py-4">
-            <Text className="text-sm text-muted-foreground">Metode masuk</Text>
-            <Text className="text-sm font-medium text-foreground">Google</Text>
-          </View>
-          <View className="gap-3 border-t border-border px-5 py-4">
-            {error ? <Notice message={error} tone="error" /> : null}
-            <Button disabled={isBusy} onPress={() => void signOut()} variant="destructive">
-              <Text className="text-destructive-foreground">
-                {isBusy ? 'Keluar...' : 'Keluar dari akun'}
+      <View className="gap-2">
+        <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Akun
+        </Text>
+        <ListCard>
+          <ListRow
+            divider={false}
+            right={
+              <Text className="max-w-[55%] text-[13px] text-muted-foreground" numberOfLines={1}>
+                {email}
               </Text>
-            </Button>
-          </View>
-        </Card>
+            }
+            subtitle="Email"
+            title="Google"
+          />
+          <ListRow
+            divider
+            leading={
+              <SymbolView
+                name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }}
+                size={18}
+                tintColor="#b91c1c"
+              />
+            }
+            onPress={() => void signOut()}
+            title={isBusy ? 'Keluar...' : 'Keluar dari akun'}
+          />
+        </ListCard>
+        {error ? <Notice message={error} tone="error" /> : null}
+      </View>
 
-        <Card variant="subtle" className="gap-0 overflow-hidden p-0">
-          <SectionHeader title="Data & akun" className="px-4 py-4" />
-          <View className="gap-3 px-5 py-4">
-            <Text className="text-sm leading-5 text-muted-foreground">
-              Ekspor berisi semua data milikmu dalam satu file JSON. Token push perangkat dan
-              catatan kuota AI internal tidak ikut diekspor.
-            </Text>
-            {accountError ? <Notice message={accountError} tone="error" /> : null}
-            {accountNotice ? <Notice message={accountNotice} /> : null}
-            <Button
-              disabled={isExporting}
-              onPress={() => void handleExport()}
-              variant="outline">
-              <Text className="text-foreground">
-                {isExporting ? 'Menyiapkan ekspor...' : 'Ekspor data (JSON)'}
-              </Text>
-            </Button>
-            <Button onPress={() => setIsImportOpen(true)} variant="outline">
-              <Text className="text-foreground">Impor data (JSON)</Text>
-            </Button>
-          </View>
-          <View className="gap-3 border-t border-border px-5 py-4">
-            <Text className="text-sm leading-5 text-muted-foreground">
-              Menghapus akun membuang seluruh data ZaneApp secara permanen. Akun Google tetap ada.
-            </Text>
-            <Button onPress={() => setIsDeleteOpen(true)} variant="destructive">
-              <Text className="text-destructive-foreground">Hapus akun</Text>
-            </Button>
-          </View>
-        </Card>
+      <View className="gap-2">
+        <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Data & akun
+        </Text>
+        <ListCard>
+          <ListRow
+            divider={false}
+            leading={
+              <SymbolView
+                name={{ ios: 'square.and.arrow.up', android: 'upload', web: 'upload' }}
+                size={18}
+                tintColor="#0a0a0a"
+              />
+            }
+            onPress={() => void handleExport()}
+            right={
+              isExporting ? (
+                <ActivityIndicator size="small" />
+              ) : (
+                <Text className="text-xs text-muted-foreground">JSON</Text>
+              )
+            }
+            title={isExporting ? 'Menyiapkan ekspor...' : 'Ekspor data'}
+          />
+          <ListRow
+            leading={
+              <SymbolView
+                name={{ ios: 'square.and.arrow.down', android: 'download', web: 'download' }}
+                size={18}
+                tintColor="#0a0a0a"
+              />
+            }
+            onPress={() => setIsImportOpen(true)}
+            subtitle="Gabungkan data dari file ekspor sebelumnya"
+            title="Impor data"
+          />
+          <ListRow
+            leading={
+              <SymbolView
+                name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+                size={18}
+                tintColor="#b91c1c"
+              />
+            }
+            onPress={() => setIsDeleteOpen(true)}
+            subtitle="Menghapus akun membuang seluruh data ZaneApp secara permanen"
+            title="Hapus akun"
+          />
+        </ListCard>
+        {accountError ? <Notice message={accountError} tone="error" /> : null}
+        {accountNotice ? <Notice message={accountNotice} /> : null}
+      </View>
 
-        <NotificationPreferencesCard />
+      <NotificationPreferencesCard />
 
-        <Card variant="subtle" className="gap-0 overflow-hidden p-0">
-          <SectionHeader title="Asisten AI" className="px-4 py-4" />
-          <View className="gap-2 px-5 py-4">
-            {isUsageLoading ? (
-              <View className="flex-row items-center gap-2">
-                <ActivityIndicator />
-                <Text className="text-sm text-muted-foreground">Memuat pemakaian...</Text>
-              </View>
-            ) : aiUsageError ? (
-              <Text className="text-sm leading-5 text-destructive">{aiUsageError}</Text>
-            ) : (
-              <>
-                <Text className="text-2xl font-semibold tracking-[-0.02em] text-foreground">
+      <View className="gap-2">
+        <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Asisten AI
+        </Text>
+        <ListCard>
+          <ListRow
+            divider={false}
+            leading={
+              <SymbolView
+                name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+                size={18}
+                tintColor="#0a0a0a"
+              />
+            }
+            right={
+              isUsageLoading ? (
+                <ActivityIndicator size="small" />
+              ) : aiUsageError ? (
+                <Text className="text-xs text-destructive">Gagal dimuat</Text>
+              ) : (
+                <Text className="text-[15px] font-semibold text-foreground">
                   {aiUsage ?? 0} / {AI_DAILY_LIMIT}
                 </Text>
-                <Text className="text-xs leading-5 text-muted-foreground">
-                  Pesan AI terpakai hari ini. Kuota direset pukul 00.00 WIB; pesan yang terkirim
-                  tetap dihitung meski Gemini gagal.
-                </Text>
-              </>
-            )}
-          </View>
-        </Card>
-
+              )
+            }
+            subtitle="Reset 00.00 WIB · pesan gagal tetap terhitung"
+            title="Pemakaian hari ini"
+          />
+        </ListCard>
+        {aiUsageError ? <Notice message={aiUsageError} tone="error" /> : null}
       </View>
 
       {isImportOpen ? <ImportDataForm onClose={() => setIsImportOpen(false)} /> : null}

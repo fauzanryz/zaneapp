@@ -4,18 +4,18 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
-  Text,
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SymbolView } from 'expo-symbols';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ScrollViewInstance } from 'react-native';
 import { TransactionForm } from '@/components/finance/transaction-form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import {
   confirmAssistantEventProposal,
@@ -36,6 +36,13 @@ import { loadFinanceOptions } from '@/features/finance/finance-service';
 import type { FinanceOptions } from '@/features/finance/finance-service';
 import type { TransactionDraft } from '@/features/finance/types';
 
+import { Text } from '@/components/ui/text';
+const SUGGESTIONS: string[] = [
+  'Catat beli nasi 25rb',
+  'Ringkasan pengeluaran bulan ini',
+  'Usul agenda rapat besok jam 9',
+];
+
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Asisten AI gagal memproses permintaan.';
 }
@@ -46,6 +53,8 @@ function formatProposalDate(dateKey: string) {
 }
 
 export default function AssistantScreen() {
+  const insets = useSafeAreaInsets();
+  const [showDisclosure, setShowDisclosure] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [financeOptions, setFinanceOptions] = useState<FinanceOptions | null>(null);
@@ -274,28 +283,28 @@ export default function AssistantScreen() {
     const isUser = message.role === 'user';
     return (
       <View
-        className={`max-w-[88%] gap-2 px-4 py-3 ${
-          isUser
-            ? 'self-end rounded-2xl rounded-br-md bg-primary'
-            : 'self-start rounded-2xl rounded-bl-md border border-border bg-card'
-        }`}
+        className={`gap-2 ${isUser ? 'max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-2.5' : 'w-full self-start'}`}
         key={message.id}>
-        <Text
-          className={`text-[11px] font-medium ${
-            isUser ? 'text-primary-foreground/70' : 'text-muted-foreground'
-          }`}>
-          {isUser ? 'Kamu' : 'Asisten AI'}
-        </Text>
-        <Text
-          className={`text-sm leading-6 ${
-            isUser ? 'text-primary-foreground' : 'text-foreground'
-          }`}>
-          {message.content}
-        </Text>
+        {isUser ? (
+          <Text className="text-[15px] leading-6 text-primary-foreground">{message.content}</Text>
+        ) : (
+          <View className="flex-row items-start gap-2.5">
+            <View className="mt-0.5 h-7 w-7 items-center justify-center rounded-full bg-secondary">
+              <SymbolView
+                name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+                size={15}
+                tintColor="#1a56db"
+              />
+            </View>
+            <Text className="min-w-0 flex-1 text-[15px] leading-6 text-foreground">
+              {message.content}
+            </Text>
+          </View>
+        )}
 
         {message.proposal ? (
           isPlannerProposal(message.proposal) ? (
-            <View className="gap-2 rounded-xl border border-border bg-background/60 p-3">
+            <View className="gap-2 rounded-xl border border-border bg-card p-3">
               <View className="flex-row items-center justify-between gap-2">
                 <Text className="text-sm font-semibold text-foreground">
                   {message.proposal.kind === 'task' ? 'Draft tugas' : 'Draft agenda'}
@@ -358,7 +367,7 @@ export default function AssistantScreen() {
               )}
             </View>
           ) : (
-            <View className="gap-2 rounded-xl border border-border bg-background/60 p-3">
+            <View className="gap-2 rounded-xl border border-border bg-card p-3">
               <View className="flex-row items-center justify-between gap-2">
                 <Text className="text-sm font-semibold text-foreground">
                   Draft {message.proposal.type === 'income' ? 'pemasukan' : 'pengeluaran'}
@@ -419,33 +428,60 @@ export default function AssistantScreen() {
     <>
       <SafeAreaView className="flex-1 bg-background" edges={['top']}>
         <View className="flex-1 flex-col">
-          <View className="gap-3 px-5 pb-3 pt-6">
+          <View className="mx-auto w-full max-w-[720px] gap-1 px-5 pb-3 pt-4">
             <View className="flex-row items-center justify-between gap-3">
               <Text
                 accessibilityRole="header"
-                className="flex-1 text-[26px] font-semibold leading-8 tracking-[-0.02em] text-foreground">
+                className="flex-1 text-[22px] font-semibold leading-7 tracking-[-0.02em] text-foreground">
                 Asisten AI
               </Text>
               {conversationId && messages.length > 0 ? (
-                <Button
+                <Pressable
                   accessibilityLabel="Hapus seluruh riwayat Asisten AI"
+                  accessibilityRole="button"
+                  className="h-10 w-10 items-center justify-center rounded-full bg-card active:opacity-70"
                   disabled={isDeleting || isSending}
-                  onPress={confirmRemoveHistory}
-                  size="sm"
-                  variant="ghost">
-                  <Text className="text-muted-foreground">
-                    {isDeleting ? 'Menghapus...' : 'Hapus riwayat'}
-                  </Text>
-                </Button>
+                  hitSlop={8}
+                  onPress={confirmRemoveHistory}>
+                  <SymbolView
+                    name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+                    size={18}
+                    tintColor={isDeleting ? '#d9dce1' : '#6b7280'}
+                  />
+                </Pressable>
               ) : null}
             </View>
-            <Text className="text-[13px] leading-5 text-muted-foreground">
-              Pesan dikirim ke Gemini dan disimpan di riwayat akunmu. Untuk menjawab pertanyaan
-              keuangan, ringkasan bulan ini, kategori, tren 6 bulan, dan 40 transaksi terakhir ikut
-              dikirim ke Gemini. Pada Free Tier, Google dapat memakai prompt dan jawaban untuk
-              meningkatkan produk. Maksimal 10 pesan per hari, reset 00.00 WIB; pesan terkirim
-              tetap memakai kuota meski Gemini gagal.
-            </Text>
+            <Pressable
+              accessibilityRole="button"
+              className="flex-row items-center gap-1.5 self-start py-1 pr-2 active:opacity-70"
+              onPress={() => setShowDisclosure((current) => !current)}>
+              <SymbolView
+                name={{ ios: 'lock.shield', android: 'privacy_tip', web: 'privacy_tip' }}
+                size={14}
+                tintColor="#6b7280"
+              />
+              <Text className="text-[12px] font-medium text-muted-foreground">
+                Info pengiriman data ke Gemini
+              </Text>
+              <SymbolView
+                name={
+                  showDisclosure
+                    ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' }
+                    : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }
+                }
+                size={14}
+                tintColor="#6b7280"
+              />
+            </Pressable>
+            {showDisclosure ? (
+              <Text className="text-[12px] leading-5 text-muted-foreground">
+                Pesan dikirim ke Gemini dan disimpan di riwayat akunmu. Untuk pertanyaan keuangan,
+                ringkasan bulan ini, kategori, tren 6 bulan, dan 40 transaksi terakhir ikut dikirim.
+                Pada Free Tier, Google dapat memakai prompt dan jawaban untuk meningkatkan produk.
+                Maksimal 10 pesan per hari, reset 00.00 WIB; pesan terkirim tetap memakai kuota meski
+                Gemini gagal.
+              </Text>
+            ) : null}
           </View>
           <View className="flex-1 overflow-hidden">
             {isLoading ? (
@@ -456,27 +492,42 @@ export default function AssistantScreen() {
                 </Text>
               </View>
             ) : messages.length === 0 ? (
-              <View className="flex-1 items-center justify-center px-6">
-                <Card className="p-6 w-full">
-                  <Text className="text-base font-semibold text-foreground text-center">
-                    Belum ada percakapan
-                  </Text>
-                  <Text className="mt-2 text-sm leading-5 text-muted-foreground text-center">
-                    Contoh: &quot;Catat beli nasi 25rb&quot; atau &quot;Cuaca hari ini?&quot; Asisten bisa bikin draft
-                    transaksi atau jawab pertanyaan umum.
-                  </Text>
-                </Card>
+              <View className="flex-1 items-center justify-center gap-4 px-6">
+                <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
+                  <SymbolView
+                    name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+                    size={22}
+                    tintColor="#1a56db"
+                  />
+                </View>
+                <Text className="text-[15px] font-semibold text-foreground">
+                  Belum ada percakapan
+                </Text>
+                <Text className="text-center text-[13px] leading-5 text-muted-foreground">
+                  Tanya ringkasan keuangan, minta catat transaksi, atau usul tugas dan agenda.
+                </Text>
+                <View className="w-full max-w-[420px] gap-2">
+                  {SUGGESTIONS.map((suggestion) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      className="rounded-xl border border-border bg-card px-4 py-3 active:opacity-70"
+                      key={suggestion}
+                      onPress={() => setPrompt(suggestion)}>
+                      <Text className="text-[13px] text-foreground">{suggestion}</Text>
+                    </Pressable>
+                  ))}
+                </View>
               </View>
             ) : (
               <ScrollView
                 ref={scrollViewRef}
-                className="flex-1 px-4 py-4"
+                className="flex-1 px-5 py-4"
                 contentContainerStyle={{ minHeight: '100%', paddingBottom: 20 }}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled">
                 {notice && <Notice message={notice} className="mb-3" />}
                 {error && <Notice message={error} tone="error" className="mb-3" />}
-                <View accessibilityLiveRegion="polite" className="gap-3">
+                <View accessibilityLiveRegion="polite" className="mx-auto w-full max-w-[720px] gap-5">
                   {messages.map(renderMessage)}
                 </View>
               </ScrollView>
@@ -487,35 +538,50 @@ export default function AssistantScreen() {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={0}
             className="border-t border-border bg-background">
-            <View className="gap-3 p-4">
+            <View
+              className="mx-auto w-full max-w-[720px] flex-row items-end gap-2 px-4 pt-3"
+              style={{ paddingBottom: insets.bottom + 12 }}>
               <TextInput
                 accessibilityLabel="Tulis pesan untuk Asisten AI"
-                className="min-h-[56px] max-h-40 rounded-2xl border border-border bg-card px-4 py-3 text-base text-foreground"
+                className="max-h-36 min-h-11 flex-1 rounded-2xl border border-border bg-card px-4 py-2.5 text-[15px] text-foreground"
                 editable={!isLoading && !isSending && !isDeleting && Boolean(financeOptions)}
                 maxLength={1000}
                 multiline
                 onChangeText={setPrompt}
-                onSubmitEditing={() => void submitMessage()}
-                placeholder='Ketik pesan... (contoh: Catat beli nasi 25rb)'
+                submitBehavior="newline"
+                placeholder="Ketik pesan..."
                 placeholderTextColor="#8a8a8a"
-                textAlignVertical="top"
                 value={prompt}
               />
-              <View className="flex-row items-center justify-between gap-3">
-                <Text className="text-xs text-muted-foreground">{prompt.length}/1000</Text>
-                <Button
-                  accessibilityLabel="Kirim pesan ke Asisten AI"
-                  disabled={
-                    !prompt.trim() || isLoading || isSending || isDeleting || !financeOptions
-                  }
-                  onPress={() => void submitMessage()}>
-                  {isSending ? (
-                    <ActivityIndicator color="#ffffff" />
-                  ) : (
-                    <Text className="text-primary-foreground">Kirim</Text>
-                  )}
-                </Button>
-              </View>
+              <Pressable
+                accessibilityLabel="Kirim pesan ke Asisten AI"
+                accessibilityRole="button"
+                accessibilityState={{
+                  disabled: !prompt.trim() || isLoading || isSending || isDeleting || !financeOptions,
+                }}
+                className={`h-11 w-11 items-center justify-center rounded-full ${
+                  !prompt.trim() || isLoading || isSending || isDeleting || !financeOptions
+                    ? 'bg-secondary'
+                    : 'bg-primary'
+                }`}
+                disabled={
+                  !prompt.trim() || isLoading || isSending || isDeleting || !financeOptions
+                }
+                onPress={() => void submitMessage()}>
+                {isSending ? (
+                  <ActivityIndicator color="#6b7280" size="small" />
+                ) : (
+                  <SymbolView
+                    name={{ ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }}
+                    size={20}
+                    tintColor={
+                      !prompt.trim() || isLoading || isDeleting || !financeOptions
+                        ? '#6b7280'
+                        : '#ffffff'
+                    }
+                  />
+                )}
+              </Pressable>
             </View>
           </KeyboardAvoidingView>
         </View>

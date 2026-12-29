@@ -1,6 +1,13 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
 import { Stack, ThemeProvider } from 'expo-router';
 import '@/global.css';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { PortalHost } from '@rn-primitives/portal';
 
 import { AuthProvider } from '@/contexts/auth-context';
@@ -9,6 +16,7 @@ import { AppThemeProvider, useAppTheme } from '@/contexts/theme-context';
 import { configureTaskReminderNotifications } from '@/features/planner/reminder-device';
 import { NAV_THEME } from '@/lib/theme';
 
+import { Text } from '@/components/ui/text';
 configureTaskReminderNotifications();
 
 function RootNavigator() {
@@ -41,6 +49,17 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  if (!fontsLoaded) {
+    return <View className="flex-1 bg-background" />;
+  }
+
   return (
     <AppThemeProvider>
       <AuthProvider>

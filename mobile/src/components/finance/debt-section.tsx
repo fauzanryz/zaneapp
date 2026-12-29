@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
 import { DebtForm } from '@/components/finance/debt-form';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { IconButton } from '@/components/ui/icon-button';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
 import { isDebtOverdue, summarizeDebts } from '@/features/finance/debt-domain';
@@ -17,6 +18,7 @@ import {
 import { formatIDR, getLocalDateKey } from '@/features/finance/format';
 import type { FinanceDebt, FinanceDebtDraft } from '@/features/finance/types';
 
+import { Text } from '@/components/ui/text';
 function formatDateKey(value: string) {
   const [year, month, day] = value.split('-').map(Number);
   return new Intl.DateTimeFormat('id-ID', {
@@ -137,16 +139,16 @@ export function DebtSection() {
       <SectionHeader
         description="Catatan manual utang dan piutang. Tidak mengubah saldo dompet."
         right={
-          <Button
-            accessibilityLabel="Tambah catatan utang"
+          <IconButton
+            label="Tambah catatan utang"
+            name={{ ios: 'plus', android: 'add', web: 'add' }}
             onPress={() => {
               setNotice(null);
               setEditingDebt(undefined);
               setIsFormOpen(true);
             }}
-            size="sm">
-            <Text className="text-primary-foreground">Tambah</Text>
-          </Button>
+            variant="solid"
+          />
         }
         title="Utang & piutang"
       />
@@ -199,78 +201,112 @@ export function DebtSection() {
               </Text>
             </Card>
           ) : (
-            debts.map((debt) => {
-              const isBusy = busyId === debt.id;
-              const isOverdue = isDebtOverdue(debt, today);
-              const label = debt.direction === 'payable' ? 'Utang' : 'Piutang';
-              return (
-                <Card className="gap-3 px-4 py-4" key={debt.id}>
-                  <View className="flex-row items-start justify-between gap-3">
-                    <View className="min-w-0 flex-1 gap-1">
-                      <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
-                        {debt.counterparty}
-                      </Text>
-                      <Text className="text-xs text-muted-foreground">
-                        {label}
-                        {debt.dueDate ? ` · Jatuh tempo ${formatDateKey(debt.dueDate)}` : ''}
+            <Card className="gap-0 overflow-hidden px-0 py-0">
+              {debts.map((debt, index) => {
+                const isBusy = busyId === debt.id;
+                const isOverdue = isDebtOverdue(debt, today);
+                const label = debt.direction === 'payable' ? 'Utang' : 'Piutang';
+                const isPayable = debt.direction === 'payable';
+                const meta = [
+                  label,
+                  debt.dueDate ? `Jatuh tempo ${formatDateKey(debt.dueDate)}` : null,
+                  debt.isSettled ? 'Lunas' : isOverdue ? 'Lewat jatuh tempo' : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                return (
+                  <View
+                    className={`gap-2 px-4 py-3 ${index > 0 ? 'border-t border-border' : ''}`}
+                    key={debt.id}>
+                    <View className="flex-row items-center gap-3">
+                      <Pressable
+                        accessibilityLabel={debt.isSettled ? 'Tandai belum lunas' : 'Tandai lunas'}
+                        accessibilityRole="button"
+                        disabled={isBusy}
+                        hitSlop={6}
+                        onPress={() => void toggleSettled(debt)}>
+                        {isBusy ? (
+                          <ActivityIndicator size="small" />
+                        ) : (
+                          <SymbolView
+                            name={
+                              debt.isSettled
+                                ? {
+                                    ios: 'checkmark.circle.fill',
+                                    android: 'check_circle',
+                                    web: 'check_circle',
+                                  }
+                                : {
+                                    ios: 'circle',
+                                    android: 'radio_button_unchecked',
+                                    web: 'radio_button_unchecked',
+                                  }
+                            }
+                            size={22}
+                            tintColor={debt.isSettled ? '#1a56db' : '#0a0a0a'}
+                          />
+                        )}
+                      </Pressable>
+                      <View className="min-w-0 flex-1 gap-0.5">
+                        <Text
+                          className={`text-[15px] font-medium ${
+                            debt.isSettled ? 'text-muted-foreground' : 'text-foreground'
+                          }`}
+                          numberOfLines={1}>
+                          {debt.counterparty}
+                        </Text>
+                        <Text
+                          className={`text-xs ${
+                            isOverdue && !debt.isSettled
+                              ? 'text-destructive'
+                              : 'text-muted-foreground'
+                          }`}
+                          numberOfLines={1}>
+                          {meta}
+                        </Text>
+                      </View>
+                      <Text
+                        className={
+                          'text-[15px] font-semibold ' +
+                          (debt.isSettled
+                            ? 'text-muted-foreground'
+                            : isPayable
+                              ? 'text-destructive'
+                              : 'text-foreground')
+                        }
+                        style={tabular}>
+                        {formatIDR(debt.amount)}
                       </Text>
                     </View>
-                    <Text
-                      className={
-                        'text-base font-semibold ' +
-                        (debt.isSettled
-                          ? 'text-muted-foreground'
-                          : debt.direction === 'payable'
-                            ? 'text-destructive'
-                            : 'text-success')
-                      }
-                      style={tabular}>
-                      {formatIDR(debt.amount)}
-                    </Text>
-                  </View>
-
-                  {debt.note ? (
-                    <Text className="text-sm leading-5 text-muted-foreground">{debt.note}</Text>
-                  ) : null}
-
-                  <View className="flex-row flex-wrap gap-2">
-                    <Badge
-                      label={debt.isSettled ? 'Lunas' : isOverdue ? 'Lewat jatuh tempo' : 'Belum lunas'}
-                      tone={debt.isSettled ? 'positive' : isOverdue ? 'danger' : 'outline'}
-                    />
-                  </View>
-
-                  <View className="flex-row flex-wrap justify-end gap-2">
-                    <Button
-                      disabled={isBusy}
-                      onPress={() => void toggleSettled(debt)}
-                      size="sm">
-                      <Text className="text-primary-foreground">
-                        {debt.isSettled ? 'Buka lagi' : 'Tandai lunas'}
+                    {debt.note ? (
+                      <Text className="pl-9 text-xs leading-4 text-muted-foreground">
+                        {debt.note}
                       </Text>
-                    </Button>
-                    <Button
-                      disabled={isBusy}
-                      onPress={() => {
-                        setNotice(null);
-                        setEditingDebt(debt);
-                        setIsFormOpen(true);
-                      }}
-                      size="sm"
-                      variant="outline">
-                      <Text className="text-foreground">Edit</Text>
-                    </Button>
-                    <Button
-                      disabled={isBusy}
-                      onPress={() => confirmDelete(debt)}
-                      size="sm"
-                      variant="ghost">
-                      <Text className="text-destructive">Hapus</Text>
-                    </Button>
+                    ) : null}
+                    <View className="flex-row justify-end">
+                      <IconButton
+                        disabled={isBusy}
+                        label={`Edit catatan ${debt.counterparty}`}
+                        name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
+                        onPress={() => {
+                          setNotice(null);
+                          setEditingDebt(debt);
+                          setIsFormOpen(true);
+                        }}
+                        tone="muted"
+                      />
+                      <IconButton
+                        disabled={isBusy}
+                        label={`Hapus catatan ${debt.counterparty}`}
+                        name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+                        onPress={() => confirmDelete(debt)}
+                        tone="destructive"
+                      />
+                    </View>
                   </View>
-                </Card>
-              );
-            })
+                );
+              })}
+            </Card>
           )}
         </>
       )}

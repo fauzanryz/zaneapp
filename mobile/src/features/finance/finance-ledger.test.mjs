@@ -62,3 +62,12 @@ test('rejects ledger entries that reference an unknown or identical wallet', () 
     /Transfer merujuk ke dompet yang tidak valid/
   );
 });
+
+test('compact rupiah keeps small amounts exact and abbreviates millions', async () => {
+  const { formatIDRCompact } = await import('./format.ts');
+  assert.equal(formatIDRCompact(950_000), 'Rp\u00a0950.000');
+  assert.equal(formatIDRCompact(1_000_000), 'Rp 1 jt');
+  assert.equal(formatIDRCompact(12_450_000), 'Rp 12,4 jt');
+  assert.equal(formatIDRCompact(1_200_000_000), 'Rp 1,2 M');
+  assert.equal(formatIDRCompact(-2_500_000), '−Rp 2,5 jt');
+});

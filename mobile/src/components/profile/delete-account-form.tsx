@@ -12,9 +12,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
 import { deleteAccount } from '@/features/account/account-service';
 
+import { Text } from '@/components/ui/text';
 type DeleteAccountFormProps = {
   email: string;
   onClose: () => void;

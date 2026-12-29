@@ -1,15 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Notice } from '@/components/ui/notice';
-import { formatTemperature } from '@/features/weather/weather-domain';
+import { ListCard, ListRow } from '@/components/list-card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { formatTemperature, type WeatherKind } from '@/features/weather/weather-domain';
 import { loadWeatherNow, type WeatherNow } from '@/features/weather/weather-service';
 
+import { Text } from '@/components/ui/text';
 type WeatherCardProps = {
   latitude: number;
   longitude: number;
+};
+
+type SymbolName = React.ComponentProps<typeof SymbolView>['name'];
+
+const weatherIcons: Record<WeatherKind, SymbolName> = {
+  clear: { ios: 'sun.max', android: 'wb_sunny', web: 'wb_sunny' },
+  partly: { ios: 'cloud.sun', android: 'partly_cloudy_day', web: 'partly_cloudy_day' },
+  cloud: { ios: 'cloud', android: 'cloud', web: 'cloud' },
+  fog: { ios: 'cloud.fog', android: 'foggy', web: 'foggy' },
+  drizzle: { ios: 'cloud.drizzle', android: 'grain', web: 'grain' },
+  rain: { ios: 'cloud.rain', android: 'rainy', web: 'rainy' },
+  snow: { ios: 'cloud.snow', android: 'weather_snowy', web: 'weather_snowy' },
+  storm: { ios: 'cloud.bolt.rain', android: 'thunderstorm', web: 'thunderstorm' },
 };
 
 export function WeatherCard({ latitude, longitude }: WeatherCardProps) {
@@ -29,9 +43,7 @@ export function WeatherCard({ latitude, longitude }: WeatherCardProps) {
       .catch((loadError: unknown) => {
         if (request === requestId.current) {
           setWeather(null);
-          setError(
-            loadError instanceof Error ? loadError.message : 'Cuaca gagal dimuat. Coba lagi.'
-          );
+          setError(loadError instanceof Error ? loadError.message : 'Cuaca gagal dimuat.');
         }
       })
       .finally(() => {
@@ -58,33 +70,43 @@ export function WeatherCard({ latitude, longitude }: WeatherCardProps) {
   }
 
   return (
-    <Card variant="subtle" className="gap-2 px-4 py-4">
+    <ListCard>
       {isLoading ? (
-        <View className="flex-row items-center gap-3">
-          <ActivityIndicator />
-          <Text className="text-sm text-muted-foreground">Memuat cuaca...</Text>
+        <View className="flex-row items-center gap-3 px-4 py-3">
+          <Skeleton height={36} width={36} />
+          <View className="flex-1 gap-1.5">
+            <Skeleton width="30%" height={10} />
+            <Skeleton width="55%" />
+          </View>
         </View>
       ) : error ? (
-        <View className="gap-3">
-          <Notice message={error} tone="error" />
-          <Button onPress={retry} size="sm" variant="outline">
-            <Text className="text-foreground">Coba lagi</Text>
-          </Button>
-        </View>
+        <ListRow
+          accessibilityLabel="Coba muat cuaca lagi"
+          divider={false}
+          leading={
+            <SymbolView
+              name={{ ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' }}
+              size={18}
+              tintColor="#b91c1c"
+            />
+          }
+          onPress={retry}
+          subtitle={`${error} Ketuk untuk coba lagi.`}
+          title="Cuaca"
+        />
       ) : weather ? (
-        <>
-          <View className="flex-row items-baseline justify-between gap-3">
-            <Text className="text-[32px] font-semibold leading-9 tracking-[-0.02em] text-foreground">
-              {formatTemperature(weather.temperatureC)}
+        <ListRow
+          divider={false}
+          leading={<SymbolView name={weatherIcons[weather.kind]} size={18} tintColor="#0a0a0a" />}
+          right={
+            <Text className="text-xs text-muted-foreground">
+              {Math.round(weather.humidityPercent)}% · {Math.round(weather.windKph)} km/j
             </Text>
-            <Text className="text-sm font-medium text-foreground">{weather.label}</Text>
-          </View>
-          <Text className="text-xs text-muted-foreground">
-            Lembap {Math.round(weather.humidityPercent)}% · Angin {Math.round(weather.windKph)} km/j
-            · Koordinat dikirim ke Open-Meteo
-          </Text>
-        </>
+          }
+          subtitle="Cuaca"
+          title={`${formatTemperature(weather.temperatureC)} · ${weather.label}`}
+        />
       ) : null}
-    </Card>
+    </ListCard>
   );
 }

@@ -13,9 +13,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
-import { Text } from '@/components/ui/text';
 import { importAccountData, type ImportSummary } from '@/features/account/account-import-service';
 
+import { Text } from '@/components/ui/text';
 type ImportDataFormProps = {
   onClose: () => void;
 };

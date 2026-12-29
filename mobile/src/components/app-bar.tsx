@@ -1,0 +1,46 @@
+import { Pressable, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+
+
+import { Text } from '@/components/ui/text';
+type AppBarProps = {
+  title: string;
+  subtitle?: string;
+  onBack?: () => void;
+  right?: React.ReactNode;
+};
+
+export function AppBar({ title, subtitle, onBack, right }: AppBarProps) {
+  return (
+    <View className="flex-row items-center gap-3">
+      {onBack ? (
+        <Pressable
+          accessibilityLabel="Kembali"
+          accessibilityRole="button"
+          className="h-10 w-10 items-center justify-center rounded-full bg-secondary active:opacity-70"
+          hitSlop={8}
+          onPress={onBack}>
+          <SymbolView
+            name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
+            size={20}
+            tintColor="#0a0a0a"
+          />
+        </Pressable>
+      ) : null}
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text
+          accessibilityRole="header"
+          className="text-[22px] font-semibold leading-7 tracking-[-0.02em] text-foreground"
+          numberOfLines={1}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text className="text-[13px] leading-5 text-muted-foreground" numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {right ? <View className="flex-row items-center gap-2">{right}</View> : null}
+    </View>
+  );
+}

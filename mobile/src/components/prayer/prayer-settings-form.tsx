@@ -3,8 +3,10 @@ import { ActivityIndicator, Platform, Pressable, TextInput, View } from 'react-n
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Text } from '@/components/ui/text';
-import { getCurrentCoordinates } from '@/features/prayer/prayer-location-device';
+import {
+  getCurrentCoordinates,
+  isDeviceLocationAvailable,
+} from '@/features/prayer/prayer-location-device';
 import {
   PRAYER_ADJUSTMENT_KEYS,
   PRAYER_MADHAB_OPTIONS,
@@ -20,6 +22,7 @@ import type {
   PrayerTimeKey,
 } from '@/features/prayer/prayer-service';
 
+import { Text } from '@/components/ui/text';
 type PrayerSettingsFormProps = {
   settings: PrayerSettings | null;
   onSave: (draft: PrayerSettingsDraft) => Promise<PrayerSettings>;
@@ -157,14 +160,14 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
   return (
     <Card className="gap-4">
       <CardHeader>
-        <CardTitle className="text-lg">Lokasi dan metode</CardTitle>
+        <CardTitle className="text-[15px]">Lokasi dan metode</CardTitle>
         <CardDescription>
           Koordinat disimpan per akun dengan presisi 3 desimal. Waktu ditampilkan mengikuti zona
           waktu perangkat.
         </CardDescription>
       </CardHeader>
       <CardContent className="gap-4">
-        {Platform.OS !== 'web' ? (
+        {Platform.OS !== 'web' && isDeviceLocationAvailable() ? (
           <Button
             accessibilityLabel="Pakai lokasi perangkat saat ini"
             disabled={isLocating || isSaving}
@@ -176,8 +179,9 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
           </Button>
         ) : (
           <Text className="text-xs leading-5 text-muted-foreground">
-            Lokasi otomatis hanya tersedia di aplikasi Android atau iOS. Isi koordinat manual di
-            bawah.
+            {Platform.OS === 'web'
+              ? 'Lokasi otomatis hanya tersedia di aplikasi Android atau iOS. Isi koordinat manual di bawah.'
+              : 'Lokasi otomatis belum ada di build ini (modul expo-location belum terpasang). Isi koordinat manual atau build ulang dev client.'}
           </Text>
         )}
 

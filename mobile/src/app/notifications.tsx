@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import { useRouter } from 'expo-router';
 
 import { Screen } from '@/components/screen';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { Button } from '@/components/ui/button';
-import { SectionHeader } from '@/components/ui/section-header';
+import { ListCard, ListRow } from '@/components/list-card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { loadPlannerEvents } from '@/features/planner/event-service';
 import { nextReminderAt } from '@/features/planner/event-domain';
 import { loadPlannerTasks } from '@/features/planner/planner-service';
@@ -20,6 +22,7 @@ import { isPrayerNotificationEnabled } from '@/features/prayer/prayer-notificati
 import { isEventRemindersEnabled } from '@/features/notifications/notification-preferences';
 import type { PlannerEvent, PlannerTask } from '@/features/planner/types';
 
+import { Text } from '@/components/ui/text';
 type ReminderRow = {
   id: string;
   title: string;
@@ -125,7 +128,8 @@ export default function NotificationsScreen() {
 
   return (
     <Screen
-      description="Ringkasan pengingat dari Ibadah, Planner, dan tugas. Sumber datanya tetap modul masing-masing."
+      contentClassName="gap-6"
+      description="Ringkasan pengingat dari Ibadah, Planner, dan tugas."
       onBack={() => {
         if (router.canGoBack()) {
           router.back();
@@ -133,32 +137,55 @@ export default function NotificationsScreen() {
       }}
       title="Pusat notifikasi">
       {isLoading ? (
-        <View className="items-center gap-2 py-8">
-          <ActivityIndicator />
-          <Text className="text-sm text-muted-foreground">Memuat pengingat...</Text>
-        </View>
+        <ListCard>
+          {[0, 1, 2].map((index) => (
+            <View
+              className={`h-16 flex-row items-center gap-3 px-4 ${index > 0 ? 'border-t border-border' : ''}`}
+              key={index}>
+              <Skeleton height={36} width={36} />
+              <View className="flex-1 gap-1.5">
+                <Skeleton width="55%" />
+                <Skeleton height={10} width="35%" />
+              </View>
+            </View>
+          ))}
+        </ListCard>
       ) : (
         <>
           {error ? (
             <Card variant="subtle" className="gap-3 px-4 py-4">
               <Notice message={error} tone="error" />
-              <Button onPress={retry} variant="outline">
+              <Button onPress={retry} size="sm" variant="outline">
                 <Text className="text-foreground">Coba lagi</Text>
               </Button>
             </Card>
           ) : null}
 
-          <View className="gap-3">
-            <SectionHeader title="Salat" />
-            <Card variant="subtle" className="px-4 py-4">
-              <Text className="text-sm leading-5 text-foreground">
-                {prayerRow ?? 'Atur lokasi dan pengingat di halaman Ibadah.'}
-              </Text>
-            </Card>
+          <View className="gap-2">
+            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Salat
+            </Text>
+            <ListCard>
+              <ListRow
+                divider={false}
+                leading={
+                  <SymbolView
+                    name={{ ios: 'moon.stars', android: 'dark_mode', web: 'dark_mode' }}
+                    size={18}
+                    tintColor="#0a0a0a"
+                  />
+                }
+                onPress={() => router.push('/prayer')}
+                subtitle={prayerRow ? 'Pengingat lokal di perangkat' : 'Belum diatur'}
+                title={prayerRow ?? 'Atur lokasi dan pengingat di halaman Ibadah.'}
+              />
+            </ListCard>
           </View>
 
-          <View className="gap-3">
-            <SectionHeader title="Agenda" />
+          <View className="gap-2">
+            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Agenda
+            </Text>
             {eventRows.length === 0 ? (
               <Card variant="subtle" className="px-4 py-4">
                 <Text className="text-sm leading-5 text-muted-foreground">
@@ -166,21 +193,30 @@ export default function NotificationsScreen() {
                 </Text>
               </Card>
             ) : (
-              <Card variant="subtle" className="gap-0 px-0 py-0">
+              <ListCard>
                 {eventRows.map((row, index) => (
-                  <View
-                    className={'gap-0.5 px-4 py-3 ' + (index > 0 ? 'border-t border-border' : '')}
-                    key={row.id}>
-                    <Text className="text-sm font-medium text-foreground">{row.title}</Text>
-                    <Text className="text-xs text-muted-foreground">{row.detail}</Text>
-                  </View>
+                  <ListRow
+                    divider={index > 0}
+                    key={row.id}
+                    leading={
+                      <SymbolView
+                        name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
+                        size={18}
+                        tintColor="#0a0a0a"
+                      />
+                    }
+                    subtitle={row.detail}
+                    title={row.title}
+                  />
                 ))}
-              </Card>
+              </ListCard>
             )}
           </View>
 
-          <View className="gap-3">
-            <SectionHeader title="Tugas" />
+          <View className="gap-2">
+            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Tugas
+            </Text>
             {taskRows.length === 0 ? (
               <Card variant="subtle" className="px-4 py-4">
                 <Text className="text-sm leading-5 text-muted-foreground">
@@ -188,16 +224,23 @@ export default function NotificationsScreen() {
                 </Text>
               </Card>
             ) : (
-              <Card variant="subtle" className="gap-0 px-0 py-0">
+              <ListCard>
                 {taskRows.map((row, index) => (
-                  <View
-                    className={'gap-0.5 px-4 py-3 ' + (index > 0 ? 'border-t border-border' : '')}
-                    key={row.id}>
-                    <Text className="text-sm font-medium text-foreground">{row.title}</Text>
-                    <Text className="text-xs text-muted-foreground">{row.detail}</Text>
-                  </View>
+                  <ListRow
+                    divider={index > 0}
+                    key={row.id}
+                    leading={
+                      <SymbolView
+                        name={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
+                        size={18}
+                        tintColor="#0a0a0a"
+                      />
+                    }
+                    subtitle={row.detail}
+                    title={row.title}
+                  />
                 ))}
-              </Card>
+              </ListCard>
             )}
           </View>
         </>

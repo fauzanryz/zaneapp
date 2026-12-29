@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
 import { HabitForm } from '@/components/planner/habit-form';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
+import { IconButton } from '@/components/ui/icon-button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { getLocalDateKey } from '@/features/finance/format';
 import {
@@ -22,6 +23,7 @@ import {
 } from '@/features/planner/habit-service';
 import type { PlannerHabit, PlannerHabitDraft } from '@/features/planner/types';
 
+import { Text } from '@/components/ui/text';
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Kebiasaan gagal dimuat. Coba lagi.';
 }
@@ -126,16 +128,16 @@ export function HabitSection() {
       <SectionHeader
         description="Harian atau mingguan (Senin–Minggu). Satu periode dianggap tercapai bila jumlahnya memenuhi target."
         right={
-          <Button
-            accessibilityLabel="Tambah kebiasaan"
+          <IconButton
+            label="Tambah kebiasaan"
+            name={{ ios: 'plus', android: 'add', web: 'add' }}
             onPress={() => {
               setNotice(null);
               setEditingHabit(undefined);
               setIsFormOpen(true);
             }}
-            size="sm">
-            <Text className="text-primary-foreground">Tambah</Text>
-          </Button>
+            variant="solid"
+          />
         }
         title="Kebiasaan"
       />
@@ -145,101 +147,134 @@ export function HabitSection() {
       {error ? (
         <Card variant="subtle" className="gap-3 px-4 py-4">
           <Notice message={error} tone="error" />
-          <Button onPress={refresh} variant="outline">
+          <Button onPress={refresh} size="sm" variant="outline">
             <Text className="text-foreground">Coba lagi</Text>
           </Button>
         </Card>
       ) : isLoading ? (
-        <View className="items-center gap-2 py-5">
+        <Card variant="subtle" className="items-center gap-2 px-4 py-6">
           <ActivityIndicator />
           <Text className="text-xs text-muted-foreground">Memuat kebiasaan...</Text>
-        </View>
+        </Card>
       ) : habits.length === 0 ? (
         <Card variant="subtle" className="px-4 py-4">
           <Text className="text-sm leading-5 text-muted-foreground">
-            Belum ada kebiasaan. Tambahkan satu yang ingin kamu jaga.
+            Belum ada kebiasaan. Tambahkan satu yang ingin kamu jaga lewat tombol +.
           </Text>
         </Card>
       ) : (
-        habits.map((habit) => {
-          const isBusy = busyId === habit.id;
-          const countToday = habitCountOn(habit, today);
-          const periodCount = habitPeriodCount(habit, today);
-          const isMet = isHabitPeriodMet(habit, today);
-          const streak = calculateHabitStreak(habit, today);
-          const periodLabel = habit.frequency === 'weekly' ? 'Minggu ini' : 'Hari ini';
-          const streakLabel =
-            streak > 0
-              ? `${streak} ${habit.frequency === 'weekly' ? 'minggu' : 'hari'}`
-              : 'Belum ada streak';
-          return (
-            <Card className="gap-3 px-4 py-4" key={habit.id}>
-              <View className="flex-row items-start justify-between gap-3">
-                <View className="min-w-0 flex-1 gap-1">
-                  <Text className="text-base font-semibold text-foreground">{habit.name}</Text>
-                  <Text className="text-xs text-muted-foreground">
-                    {habit.frequency === 'weekly' ? 'Mingguan' : 'Harian'} · target{' '}
-                    {habit.targetPerPeriod}×
-                  </Text>
+        <Card className="gap-0 overflow-hidden px-0 py-0">
+          {habits.map((habit, index) => {
+            const isBusy = busyId === habit.id;
+            const countToday = habitCountOn(habit, today);
+            const periodCount = habitPeriodCount(habit, today);
+            const isMet = isHabitPeriodMet(habit, today);
+            const streak = calculateHabitStreak(habit, today);
+            const periodLabel = habit.frequency === 'weekly' ? 'Minggu ini' : 'Hari ini';
+            const streakLabel =
+              streak > 0
+                ? `Streak ${streak} ${habit.frequency === 'weekly' ? 'minggu' : 'hari'}`
+                : 'Belum ada streak';
+            const barPercent = Math.min(100, (periodCount / Math.max(habit.targetPerPeriod, 1)) * 100);
+            const canAdd = countToday < Math.max(habit.targetPerPeriod, 1);
+            return (
+              <View
+                className={`gap-3 px-4 py-4 ${index > 0 ? 'border-t border-border' : ''}`}
+                key={habit.id}>
+                <View className="flex-row items-start gap-2">
+                  <View className="min-w-0 flex-1 gap-0.5">
+                    <Text className="text-[15px] font-semibold text-foreground">{habit.name}</Text>
+                    <Text className="text-xs text-muted-foreground">
+                      {habit.frequency === 'weekly' ? 'Mingguan' : 'Harian'} · target{' '}
+                      {habit.targetPerPeriod}× · {streakLabel}
+                    </Text>
+                  </View>
+                  <IconButton
+                    disabled={isBusy}
+                    label={`Edit kebiasaan ${habit.name}`}
+                    name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
+                    onPress={() => {
+                      setNotice(null);
+                      setEditingHabit(habit);
+                      setIsFormOpen(true);
+                    }}
+                    tone="muted"
+                  />
+                  <IconButton
+                    disabled={isBusy}
+                    label={`Hapus kebiasaan ${habit.name}`}
+                    name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+                    onPress={() => confirmDelete(habit)}
+                    tone="destructive"
+                  />
                 </View>
-                <Badge label={streakLabel} tone={streak > 0 ? 'positive' : 'outline'} />
-              </View>
 
-              <View className="gap-1">
-                <Text className="text-sm font-medium text-foreground">
-                  {periodLabel} {periodCount}/{habit.targetPerPeriod}
-                </Text>
-                <Text className="text-xs text-muted-foreground">
-                  {isMet
-                    ? 'Target periode ini tercapai.'
-                    : habit.frequency === 'weekly'
-                      ? `Hari ini ${countToday}× · butuh ${habit.targetPerPeriod - periodCount}× lagi minggu ini.`
-                      : `Butuh ${habit.targetPerPeriod - countToday}× lagi hari ini.`}
-                </Text>
-              </View>
+                <View className="gap-1.5">
+                  <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                    <View
+                      className={`h-full rounded-full ${isMet ? 'bg-brand' : 'bg-primary'}`}
+                      style={{ width: `${barPercent}%` }}
+                    />
+                  </View>
+                  <View className="flex-row items-center justify-between gap-2">
+                    <Text className="text-xs text-muted-foreground">
+                      {periodLabel} {periodCount}/{habit.targetPerPeriod}
+                      {habit.frequency === 'weekly' ? ` · hari ini ${countToday}×` : ''}
+                    </Text>
+                    <Text
+                      className={`text-[13px] font-medium ${
+                        isMet ? 'text-brand' : 'text-muted-foreground'
+                      }`}>
+                      {isMet
+                        ? 'Tercapai'
+                        : `Butuh ${habit.targetPerPeriod - periodCount}× lagi`}
+                    </Text>
+                  </View>
+                </View>
 
-              <View className="flex-row flex-wrap justify-end gap-2">
-                <Button
-                  accessibilityLabel={
-                    habit.frequency === 'weekly' || habit.targetPerPeriod > 1
-                      ? 'Tambah satu kali hari ini'
-                      : 'Tandai selesai hari ini'
-                  }
-                  disabled={isBusy || countToday >= Math.max(habit.targetPerPeriod, 1)}
-                  onPress={() => void changeCount(habit, 1)}
-                  size="sm">
-                  <Text className="text-primary-foreground">+1 hari ini</Text>
-                </Button>
-                <Button
-                  accessibilityLabel="Kurangi satu kali hari ini"
-                  disabled={isBusy || countToday === 0}
-                  onPress={() => void changeCount(habit, -1)}
-                  size="sm"
-                  variant="outline">
-                  <Text className="text-foreground">−1</Text>
-                </Button>
-                <Button
-                  disabled={isBusy}
-                  onPress={() => {
-                    setNotice(null);
-                    setEditingHabit(habit);
-                    setIsFormOpen(true);
-                  }}
-                  size="sm"
-                  variant="outline">
-                  <Text className="text-foreground">Edit</Text>
-                </Button>
-                <Button
-                  disabled={isBusy}
-                  onPress={() => confirmDelete(habit)}
-                  size="sm"
-                  variant="ghost">
-                  <Text className="text-destructive">Hapus</Text>
-                </Button>
+                <View className="flex-row items-center justify-end gap-2">
+                  <Pressable
+                    accessibilityLabel="Kurangi satu kali hari ini"
+                    accessibilityRole="button"
+                    className={`h-9 w-9 items-center justify-center rounded-full border border-border ${
+                      isBusy || countToday === 0 ? 'opacity-40' : 'bg-card active:opacity-70'
+                    }`}
+                    disabled={isBusy || countToday === 0}
+                    hitSlop={4}
+                    onPress={() => void changeCount(habit, -1)}>
+                    <SymbolView
+                      name={{ ios: 'minus', android: 'remove', web: 'remove' }}
+                      size={16}
+                      tintColor="#0a0a0a"
+                    />
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel={
+                      habit.frequency === 'weekly' || habit.targetPerPeriod > 1
+                        ? 'Tambah satu kali hari ini'
+                        : 'Tandai selesai hari ini'
+                    }
+                    accessibilityRole="button"
+                    className={`h-9 flex-row items-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80 ${
+                      isBusy || !canAdd ? 'opacity-40' : ''
+                    }`}
+                    disabled={isBusy || !canAdd}
+                    hitSlop={4}
+                    onPress={() => void changeCount(habit, 1)}>
+                    <SymbolView
+                      name={{ ios: 'plus', android: 'add', web: 'add' }}
+                      size={16}
+                      tintColor="#ffffff"
+                    />
+                    <Text className="text-[13px] font-medium text-primary-foreground">
+                      Hari ini
+                    </Text>
+                  </Pressable>
+                </View>
               </View>
-            </Card>
-          );
-        })
+            );
+          })}
+        </Card>
       )}
 
       {isFormOpen ? (

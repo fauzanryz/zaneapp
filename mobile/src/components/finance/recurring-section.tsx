@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, View } from 'react-native';
 
 import { RecurringForm } from '@/components/finance/recurring-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
+import { IconButton } from '@/components/ui/icon-button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { formatIDR, getLocalDateKey } from '@/features/finance/format';
 import {
@@ -21,6 +22,7 @@ import type {
   FinanceWallet,
 } from '@/features/finance/types';
 
+import { Text } from '@/components/ui/text';
 type RecurringSectionProps = {
   categories: FinanceCategory[];
   wallets: FinanceWallet[];
@@ -42,6 +44,8 @@ function formatDateKey(value: string) {
     year: 'numeric',
   }).format(new Date(year, month - 1, day, 12));
 }
+
+const tabular = { fontVariant: ['tabular-nums'] } as const;
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Jadwal transaksi gagal dimuat. Coba lagi.';
@@ -77,18 +81,21 @@ function RecurringCard({
   const isIncome = schedule.type === 'income';
 
   return (
-    <Card className="gap-3 px-4 py-4">
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text className="text-base font-semibold text-foreground">{title}</Text>
+    <View className="gap-3 px-4 py-4">
+      <View className="flex-row items-start gap-2">
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="text-[15px] font-semibold text-foreground" numberOfLines={1}>
+            {title}
+          </Text>
           <Text className="text-xs text-muted-foreground">
             {isIncome ? 'Pemasukan' : 'Pengeluaran'} · {categoryName}
           </Text>
         </View>
         <Text
-          className={`text-sm font-semibold ${
+          className={`text-[15px] font-semibold ${
             isIncome ? 'text-success' : 'text-foreground'
-          }`}>
+          }`}
+          style={tabular}>
           {formatIDR(schedule.amount)}
         </Text>
       </View>
@@ -136,15 +143,23 @@ function RecurringCard({
         </View>
       ) : null}
 
-      <View className="flex-row justify-end gap-2">
-        <Button disabled={isBusy} onPress={onEdit} size="sm" variant="outline">
-          <Text className="text-foreground">Edit detail</Text>
-        </Button>
-        <Button disabled={isBusy} onPress={onDelete} size="sm" variant="ghost">
-          <Text className="text-foreground">Hapus jadwal</Text>
-        </Button>
+      <View className="flex-row justify-end">
+        <IconButton
+          disabled={isBusy}
+          label={`Edit jadwal ${title}`}
+          name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
+          onPress={onEdit}
+          tone="muted"
+        />
+        <IconButton
+          disabled={isBusy}
+          label={`Hapus jadwal ${title}`}
+          name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+          onPress={onDelete}
+          tone="destructive"
+        />
       </View>
-    </Card>
+    </View>
   );
 }
 
@@ -301,16 +316,16 @@ export function RecurringSection({
       <SectionHeader
         description="Kejadian jatuh tempo menunggu konfirmasi; tidak ada transaksi yang dibuat otomatis."
         right={
-          <Button
-            accessibilityLabel="Tambah jadwal transaksi berulang"
+          <IconButton
+            label="Tambah jadwal transaksi berulang"
+            name={{ ios: 'plus', android: 'add', web: 'add' }}
             onPress={() => {
               setNotice(null);
               setEditingSchedule(undefined);
               setIsFormOpen(true);
             }}
-            size="sm">
-            <Text className="text-primary-foreground">Tambah</Text>
-          </Button>
+            variant="solid"
+          />
         }
         title="Transaksi berulang"
       />
@@ -344,33 +359,36 @@ export function RecurringSection({
           </CardHeader>
         </Card>
       ) : (
-        sortedSchedules.map((schedule) => {
-          const categoryName = schedule.categoryId
-            ? categories.find((category) => category.id === schedule.categoryId)?.name ??
-              'Kategori tidak tersedia'
-            : 'Tanpa kategori';
-          return (
-            <RecurringCard
-              categoryName={categoryName}
-              isBusy={busyScheduleId === schedule.id}
-              key={schedule.id}
-              onCreateOccurrence={() => void resolveOccurrence(schedule, 'create')}
-              onDelete={() => confirmDelete(schedule)}
-              onEdit={() => {
-                setNotice(null);
-                setEditingSchedule(schedule);
-                setIsFormOpen(true);
-              }}
-              onSkipOccurrence={() => confirmSkip(schedule)}
-              schedule={schedule}
-              today={today}
-              walletName={
-                wallets.find((wallet) => wallet.id === schedule.walletId)?.name ??
-                'Dompet tidak tersedia'
-              }
-            />
-          );
-        })
+        <Card className="gap-0 overflow-hidden px-0 py-0">
+          {sortedSchedules.map((schedule, index) => {
+            const categoryName = schedule.categoryId
+              ? categories.find((category) => category.id === schedule.categoryId)?.name ??
+                'Kategori tidak tersedia'
+              : 'Tanpa kategori';
+            return (
+              <View className={index > 0 ? 'border-t border-border' : ''} key={schedule.id}>
+                <RecurringCard
+                  categoryName={categoryName}
+                  isBusy={busyScheduleId === schedule.id}
+                  onCreateOccurrence={() => void resolveOccurrence(schedule, 'create')}
+                  onDelete={() => confirmDelete(schedule)}
+                  onEdit={() => {
+                    setNotice(null);
+                    setEditingSchedule(schedule);
+                    setIsFormOpen(true);
+                  }}
+                  onSkipOccurrence={() => confirmSkip(schedule)}
+                  schedule={schedule}
+                  today={today}
+                  walletName={
+                    wallets.find((wallet) => wallet.id === schedule.walletId)?.name ??
+                    'Dompet tidak tersedia'
+                  }
+                />
+              </View>
+            );
+          })}
+        </Card>
       )}
 
       {isFormOpen ? (

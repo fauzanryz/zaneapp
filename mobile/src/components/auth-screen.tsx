@@ -1,9 +1,10 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Image, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/use-auth';
 
+import { Text } from '@/components/ui/text';
 const highlights = ['Keuangan', 'Planner', 'Ibadah'];
 
 export function AuthScreen() {
@@ -13,9 +14,11 @@ export function AuthScreen() {
     <SafeAreaView className="flex-1 bg-background">
       <View className="mx-auto w-full max-w-[460px] flex-1 justify-center gap-8 px-6">
         <View className="gap-5">
-          <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary">
-            <Text className="text-2xl font-black leading-none text-primary-foreground">Z</Text>
-          </View>
+          <Image
+            accessibilityLabel="ZaneApp"
+            className="h-12 w-12 rounded-2xl"
+            source={require('../../assets/images/icon.png')}
+          />
           <View className="gap-2">
             <Text className="text-[13px] font-medium text-muted-foreground">
               ZaneApp

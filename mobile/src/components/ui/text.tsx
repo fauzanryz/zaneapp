@@ -64,6 +64,15 @@ const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
 
 const TextClassContext = React.createContext<string | undefined>(undefined);
 
+const WEIGHT_PATTERN = /\bfont-(?:thin|light|normal|medium|semibold|bold|extrabold|black)\b/g;
+
+function fontFamilyForClassName(className: string) {
+  if (/\bfont-(?:bold|extrabold|black)\b/.test(className)) return 'Inter_700Bold';
+  if (/\bfont-semibold\b/.test(className)) return 'Inter_600SemiBold';
+  if (/\bfont-medium\b/.test(className)) return 'Inter_500Medium';
+  return 'Inter_400Regular';
+}
+
 function Text({
   className,
   asChild = false,
@@ -76,12 +85,16 @@ function Text({
   }) {
   const textClass = React.useContext(TextClassContext);
   const Component = asChild ? Slot : RNText;
+  const mergedClass = cn(textVariants({ variant }), textClass, className);
+  const fontFamily = fontFamilyForClassName(mergedClass);
+  const withoutWeight = mergedClass.replace(WEIGHT_PATTERN, '').replace(/\s+/g, ' ').trim();
   return (
     <Component
-      className={cn(textVariants({ variant }), textClass, className)}
+      className={withoutWeight}
       role={variant ? ROLE[variant] : undefined}
       aria-level={variant ? ARIA_LEVEL[variant] : undefined}
       {...props}
+      style={[{ fontFamily }, props.style]}
     />
   );
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Alert, Platform, Text, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 
 import { TransferForm } from '@/components/finance/transfer-form';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { IconButton } from '@/components/ui/icon-button';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
 import { formatFinanceDate, formatIDR } from '@/features/finance/format';
@@ -17,12 +17,15 @@ import type {
   FinanceWallet,
 } from '@/features/finance/types';
 
+import { Text } from '@/components/ui/text';
 type TransferSectionProps = {
   wallets: FinanceWallet[];
   transfers: FinanceTransfer[];
   defaultWalletId: string;
   onChanged: (message: string) => void;
 };
+
+const tabular = { fontVariant: ['tabular-nums'] } as const;
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Transfer gagal diperbarui. Coba lagi.';
@@ -85,16 +88,16 @@ export function TransferSection({
       <SectionHeader
         description="Mutasi antar-dompet tidak menambah pemasukan atau pengeluaran."
         right={
-          <Button
-            accessibilityLabel="Tambah transfer antar-dompet"
+          <IconButton
             disabled={wallets.filter((wallet) => !wallet.isArchived).length < 2}
+            label="Tambah transfer antar-dompet"
+            name={{ ios: 'plus', android: 'add', web: 'add' }}
             onPress={() => {
               setEditingTransfer(undefined);
               setIsFormOpen(true);
             }}
-            size="sm">
-            <Text className="text-primary-foreground">Tambah</Text>
-          </Button>
+            variant="solid"
+          />
         }
         title="Transfer"
       />
@@ -107,58 +110,55 @@ export function TransferSection({
       {error ? <Notice message={error} tone="error" /> : null}
 
       {transfers.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Belum ada transfer</CardTitle>
-            <CardDescription>
-              Transfer akan mengurangi saldo asal dan menambah saldo tujuan tanpa mengubah laporan pemasukan/pengeluaran.
-            </CardDescription>
-          </CardHeader>
+        <Card variant="subtle" className="px-4 py-4">
+          <Text className="text-sm leading-5 text-muted-foreground">
+            Belum ada transfer. Mutasi antar-dompet tidak mengubah pemasukan atau pengeluaran.
+          </Text>
         </Card>
       ) : (
-        transfers.map((transfer) => {
-          const isBusy = busyTransferId === transfer.id;
-          const fromName = walletNames.get(transfer.fromWalletId) ?? 'Dompet';
-          const toName = walletNames.get(transfer.toWalletId) ?? 'Dompet';
-          return (
-            <Card className="gap-3 px-4 py-4" key={transfer.id}>
-              <View className="flex-row items-start justify-between gap-3">
-                <View className="flex-1 gap-1">
-                  <Text className="text-base font-semibold text-foreground">
+        <Card className="gap-0 overflow-hidden px-0 py-0">
+          {transfers.map((transfer, index) => {
+            const isBusy = busyTransferId === transfer.id;
+            const fromName = walletNames.get(transfer.fromWalletId) ?? 'Dompet';
+            const toName = walletNames.get(transfer.toWalletId) ?? 'Dompet';
+            return (
+              <View
+                className={`flex-row items-center gap-2 py-3 pl-4 pr-2 ${
+                  index > 0 ? 'border-t border-border' : ''
+                }`}
+                key={transfer.id}>
+                <View className="min-w-0 flex-1 gap-0.5">
+                  <Text className="text-[15px] font-medium text-foreground" numberOfLines={1}>
                     {transfer.description || `${fromName} → ${toName}`}
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-xs text-muted-foreground" numberOfLines={1}>
                     {fromName} → {toName} · {formatFinanceDate(transfer.occurredAt)}
                   </Text>
                 </View>
-                <Text className="text-sm font-semibold text-foreground">
+                <Text className="text-[15px] font-semibold text-foreground" style={tabular}>
                   {formatIDR(transfer.amount)}
                 </Text>
-              </View>
-              <CardContent className="flex-row justify-end gap-2 px-0">
-                <Button
+                <IconButton
                   disabled={isBusy}
+                  label={`Edit transfer ${formatIDR(transfer.amount)}`}
+                  name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
                   onPress={() => {
                     setEditingTransfer(transfer);
                     setIsFormOpen(true);
                   }}
-                  size="sm"
-                  variant="outline">
-                  <Text className="text-foreground">Edit</Text>
-                </Button>
-                <Button
+                  tone="muted"
+                />
+                <IconButton
                   disabled={isBusy}
+                  label={`Hapus transfer ${formatIDR(transfer.amount)}`}
+                  name={{ ios: 'trash', android: 'delete', web: 'delete' }}
                   onPress={() => confirmDelete(transfer)}
-                  size="sm"
-                  variant="ghost">
-                  <Text className="text-destructive">
-                    {isBusy ? 'Menghapus...' : 'Hapus'}
-                  </Text>
-                </Button>
-              </CardContent>
-            </Card>
-          );
-        })
+                  tone="destructive"
+                />
+              </View>
+            );
+          })}
+        </Card>
       )}
 
       {isFormOpen ? (

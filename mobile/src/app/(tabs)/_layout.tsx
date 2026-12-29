@@ -16,10 +16,14 @@ type TabIconProps = {
 function TabIcon({ focused, color, name, size }: TabIconProps) {
   return (
     <View
-      className={`h-7 w-12 items-center justify-center rounded-full ${
-        focused ? 'bg-secondary' : ''
+      className={`h-8 w-12 items-center justify-center rounded-full ${
+        focused ? 'bg-brand' : ''
       }`}>
-      <SymbolView name={name} size={size} tintColor={color} />
+      <SymbolView
+        name={name}
+        size={size}
+        tintColor={focused ? colors.brandForeground : color}
+      />
     </View>
   );
 }
@@ -29,14 +33,14 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarShowLabel: true,
         tabBarHideOnKeyboard: true,
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: '600',
-          marginTop: -1,
+          marginTop: 2,
         },
         tabBarItemStyle: {
           paddingVertical: 4,
@@ -46,10 +50,10 @@ export default function TabsLayout() {
           borderTopColor: colors.border,
           borderTopWidth: 1,
           elevation: 0,
-          height: 66,
+          height: 64,
           paddingHorizontal: 6,
           paddingTop: 6,
-          paddingBottom: 8,
+          paddingBottom: 6,
           shadowOpacity: 0,
         },
       }}>
@@ -62,11 +66,7 @@ export default function TabsLayout() {
             <TabIcon
               color={color}
               focused={focused}
-              name={{
-                ios: focused ? 'house.fill' : 'house',
-                android: focused ? 'home' : 'home',
-                web: focused ? 'home' : 'home',
-              }}
+              name={{ ios: 'house', android: 'home', web: 'home' }}
               size={size}
             />
           ),
@@ -82,7 +82,7 @@ export default function TabsLayout() {
               color={color}
               focused={focused}
               name={{
-                ios: focused ? 'creditcard.fill' : 'creditcard',
+                ios: 'creditcard',
                 android: 'account_balance_wallet',
                 web: 'account_balance_wallet',
               }}
@@ -101,9 +101,9 @@ export default function TabsLayout() {
               color={color}
               focused={focused}
               name={{
-                ios: focused ? 'bubble.left.and.bubble.right.fill' : 'bubble.left.and.bubble.right',
-                android: focused ? 'chat_bubble' : 'chat_bubble_outline',
-                web: focused ? 'chat_bubble' : 'chat_bubble_outline',
+                ios: 'bubble.left.and.bubble.right',
+                android: 'chat_bubble',
+                web: 'chat_bubble',
               }}
               size={size}
             />
@@ -134,11 +134,7 @@ export default function TabsLayout() {
             <TabIcon
               color={color}
               focused={focused}
-              name={{
-                ios: focused ? 'person.crop.circle.fill' : 'person.crop.circle',
-                android: 'person',
-                web: 'person',
-              }}
+              name={{ ios: 'person', android: 'person', web: 'person' }}
               size={size}
             />
           ),

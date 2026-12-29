@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import { useFocusEffect } from 'expo-router';
 
 import { PrayerSettingsForm } from '@/components/prayer/prayer-settings-form';
+import { ListCard, ListRow } from '@/components/list-card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { Screen } from '@/components/screen';
@@ -26,6 +28,7 @@ import {
 } from '@/features/prayer/prayer-service';
 import type { PrayerSchedule, PrayerSettings } from '@/features/prayer/prayer-service';
 
+import { Text } from '@/components/ui/text';
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Pengaturan jadwal salat gagal dimuat.';
 }
@@ -153,22 +156,29 @@ export default function PrayerScreen() {
   const madhab = PRAYER_MADHAB_OPTIONS.find((option) => option.value === settings?.madhab)?.label ?? "Syafi'i";
 
   return (
-    <Screen title="Ibadah" contentClassName="gap-8">
+    <Screen
+      contentClassName="gap-6"
+      description={settings ? `${formatHijriDate(now)} · perkiraan ±1 hari` : undefined}
+      title="Ibadah">
       {isLoading ? (
-        <View className="items-center gap-3 py-12">
-          <ActivityIndicator />
-          <Text className="text-sm text-muted-foreground">Memuat...</Text>
-        </View>
+        <ListCard>
+          <View className="gap-3 px-4 py-4">
+            <Skeleton width="35%" height={12} />
+            <Skeleton width="55%" height={36} />
+            <Skeleton width="30%" height={12} />
+          </View>
+        </ListCard>
       ) : null}
 
       {error ? (
-        <Card variant="subtle" className="gap-4">
+        <Card variant="subtle" className="gap-3 px-4 py-4">
           <Notice message={error} tone="error" />
           <Button
             onPress={() => {
               setIsLoading(true);
               void refreshSettings();
             }}
+            size="sm"
             variant="outline">
             <Text className="text-foreground">Coba lagi</Text>
           </Button>
@@ -176,80 +186,89 @@ export default function PrayerScreen() {
       ) : null}
 
       {scheduleError ? (
-        <Card variant="subtle" className="gap-4">
-          <Text className="text-lg font-semibold text-foreground">Jadwal belum dapat dihitung</Text>
-          <Text className="text-sm text-muted-foreground">{scheduleError}</Text>
+        <Card variant="subtle" className="gap-2 px-4 py-4">
+          <Text className="text-[15px] font-semibold text-foreground">Jadwal belum dapat dihitung</Text>
+          <Text className="text-[13px] leading-5 text-muted-foreground">{scheduleError}</Text>
         </Card>
       ) : null}
 
       {schedule && settings ? (
         <>
-          {/* Next Prayer Card */}
-          <Card variant="default" className="gap-0 overflow-hidden p-0">
-            <View className="gap-3 px-5 py-6">
-              <View className="flex-row items-center justify-between gap-3">
-                <Badge label="Salat berikutnya" tone="subtle" />
-                <Text className="text-xs text-muted-foreground">{schedule.timeZone}</Text>
-              </View>
-              <Text className="text-xl font-semibold tracking-tight text-foreground">
+          {/* Next prayer hero */}
+          <Card className="gap-0 overflow-hidden border-0 bg-[#0a0a0a] p-0">
+            <View className="gap-1 px-5 pb-4 pt-5">
+              <Text className="text-[13px] text-white/60">Salat berikutnya</Text>
+              <Text className="text-[20px] font-medium text-white/80">
                 {schedule.nextPrayer.label}
               </Text>
               <Text
-                className="text-[40px] font-semibold leading-[46px] tracking-[-0.02em] text-foreground"
+                className="text-[40px] font-semibold leading-[46px] tracking-[-0.02em] text-white"
                 style={tabular}>
                 {formatPrayerTime(schedule.nextPrayer.time, schedule.timeZone)}
               </Text>
-              <Text className="text-sm text-muted-foreground">
+              <Text className="text-sm text-white/60">
                 {formatPrayerCountdown(schedule.nextPrayer.time, now)}
               </Text>
             </View>
-            <View className="gap-1 border-t border-border px-5 py-4">
-              <Text className="text-xs leading-5 text-muted-foreground">
-                {settings.latitude.toFixed(3)}, {settings.longitude.toFixed(3)}
+            <View className="gap-0.5 border-t border-white/10 px-5 py-3">
+              <Text className="text-[11px] leading-4 text-white/50">
+                {settings.latitude.toFixed(3)}, {settings.longitude.toFixed(3)} · {schedule.timeZone}
               </Text>
-              <Text className="text-xs leading-5 text-muted-foreground">
+              <Text className="text-[11px] leading-4 text-white/50">
                 {calculationMethod} · Mazhab {madhab}
-              </Text>
-              <Text className="text-xs leading-5 text-muted-foreground">
-                {formatHijriDate(now)} (perkiraan tabular, bisa selisih ±1 hari)
               </Text>
             </View>
           </Card>
 
-          {/* Today's Schedule */}
-          <Card variant="subtle" className="gap-4 px-4 py-4">
-            <View className="gap-1">
-              <Text className="text-base font-semibold text-foreground">Jadwal hari ini</Text>
-              <Text className="text-sm text-muted-foreground">Waktu mengikuti zona waktu perangkat.</Text>
-              {schedule.times.map((prayer) => {
+          {/* Today's schedule */}
+          <View className="gap-2">
+            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Jadwal hari ini
+            </Text>
+            <ListCard>
+              {schedule.times.map((prayer, index) => {
                 const isNext = prayer.key === schedule.nextPrayer.key;
                 return (
                   <View
-                    className={'flex-row items-center justify-between gap-3 rounded-lg px-3 py-3 ' +
-                      (isNext ? 'border border-border bg-secondary' : '')}
+                    className={`${index > 0 ? 'border-t border-border' : ''} ${
+                      isNext ? 'bg-secondary/60' : ''
+                    }`}
                     key={prayer.key}>
-                    <View className="flex-row items-center gap-3">
-                      <View
-                        className={'h-2 w-2 rounded-full ' +
-                          (isNext ? 'bg-primary' : 'bg-muted-foreground/50')} />
-                      <Text className="text-base text-foreground">{prayer.label}</Text>
-                    </View>
-                    <View className="flex-row items-center gap-2">
-                      <Text className="text-base font-semibold text-foreground" style={tabular}>
-                        {formatPrayerTime(prayer.time, schedule.timeZone)}
-                      </Text>
-                      {isNext ? <Badge label="Berikutnya" tone="outline" /> : null}
-                    </View>
+                    <ListRow
+                      divider={false}
+                      leading={
+                        <View
+                          className={`h-2 w-2 rounded-full ${isNext ? 'bg-brand' : 'bg-muted-foreground/40'}`}
+                        />
+                      }
+                      right={
+                        <Text
+                          className={`text-[17px] font-semibold ${
+                            isNext ? 'text-foreground' : 'text-muted-foreground'
+                          }`}
+                          style={tabular}>
+                          {formatPrayerTime(prayer.time, schedule.timeZone)}
+                        </Text>
+                      }
+                      title={prayer.label}
+                    />
                   </View>
                 );
               })}
-            </View>
-          </Card>
+            </ListCard>
+          </View>
         </>
       ) : !isLoading && !error && !settings ? (
-        <Card variant="subtle" className="gap-4 px-4 py-6 text-center">
-          <Text className="text-lg font-semibold text-foreground">Atur lokasi terlebih dahulu</Text>
-          <Text className="text-sm leading-5 text-muted-foreground">
+        <Card variant="subtle" className="items-center gap-2 px-5 py-8">
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
+            <SymbolView
+              name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }}
+              size={22}
+              tintColor="#6b7280"
+            />
+          </View>
+          <Text className="text-[15px] font-semibold text-foreground">Atur lokasi terlebih dahulu</Text>
+          <Text className="text-center text-[13px] leading-5 text-muted-foreground">
             Masukkan koordinat manual untuk menghitung jadwal. Izin GPS tidak diperlukan.
           </Text>
         </Card>
@@ -263,59 +282,49 @@ export default function PrayerScreen() {
         />
       ) : null}
 
-      {settings && schedule ? (
-        <View className="gap-3">
-          <Text className="text-base font-semibold text-foreground">Pengingat salat</Text>
-          <Card variant="subtle" className="gap-3 px-4 py-4">
-            <Text className="text-sm leading-5 text-muted-foreground">
-              {notificationsEnabled
-                ? 'Pengingat aktif. Notifikasi muncul di perangkat saat masuk waktu salat, memakai jadwal terakhir yang dihitung. Buka aplikasi bila lokasi atau pengaturan berubah.'
-                : 'Notifikasi lokal di perangkat ini untuk 5 waktu salat. Tanpa server, tanpa data keluar dari perangkat.'}
-            </Text>
-            {Platform.OS === 'web' ? (
-              <Text className="text-xs leading-5 text-muted-foreground">
-                Pengingat hanya tersedia di aplikasi Android atau iOS.
-              </Text>
-            ) : (
-              <>
-                {notificationError ? <Notice message={notificationError} tone="error" /> : null}
-                {notificationNotice ? <Notice message={notificationNotice} /> : null}
-                <Button
-                  accessibilityLabel={
-                    notificationsEnabled
-                      ? 'Matikan pengingat salat'
-                      : 'Aktifkan pengingat salat'
-                  }
-                  disabled={isTogglingNotifications}
-                  onPress={() => void toggleNotifications()}
-                  variant={notificationsEnabled ? 'outline' : 'default'}>
-                  <Text
-                    className={
-                      notificationsEnabled ? 'text-foreground' : 'text-primary-foreground'
-                    }>
-                    {isTogglingNotifications
-                      ? 'Memproses...'
-                      : notificationsEnabled
-                        ? 'Matikan pengingat'
-                        : 'Aktifkan pengingat'}
-                  </Text>
-                </Button>
-              </>
-            )}
-          </Card>
+      {settings && schedule && Platform.OS !== 'web' ? (
+        <View className="gap-2">
+          <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Pengingat
+          </Text>
+          <ListCard>
+            <View className="flex-row items-center gap-3 px-4 py-3">
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-secondary">
+                <SymbolView
+                  name={{ ios: 'bell.badge', android: 'notifications_active', web: 'notifications_active' }}
+                  size={18}
+                  tintColor="#0a0a0a"
+                />
+              </View>
+              <View className="min-w-0 flex-1 gap-0.5">
+                <Text className="text-[15px] font-medium text-foreground">Pengingat salat</Text>
+                <Text className="text-xs text-muted-foreground">
+                  {notificationsEnabled
+                    ? 'Aktif di perangkat ini untuk 5 waktu salat.'
+                    : 'Notifikasi lokal, tanpa server dan tanpa data keluar dari perangkat.'}
+                </Text>
+              </View>
+              <Switch
+                accessibilityLabel="Pengingat salat"
+                disabled={isTogglingNotifications}
+                onValueChange={() => void toggleNotifications()}
+                thumbColor="#ffffff"
+                trackColor={{ false: '#d9dce1', true: '#1a56db' }}
+                value={notificationsEnabled}
+              />
+            </View>
+            {notificationError ? (
+              <View className="border-t border-border px-4 py-3">
+                <Notice message={notificationError} tone="error" />
+              </View>
+            ) : null}
+            {notificationNotice ? (
+              <View className="border-t border-border px-4 py-3">
+                <Notice message={notificationNotice} />
+              </View>
+            ) : null}
+          </ListCard>
         </View>
-      ) : null}
-
-      {settings ? (
-        <Pressable
-          accessibilityRole="button"
-          className="items-center rounded-lg border border-border py-3 active:bg-secondary w-full"
-          onPress={() => {
-            setIsLoading(true);
-            void refreshSettings();
-          }}>
-          <Text className="text-sm font-medium text-foreground">Muat ulang pengaturan</Text>
-        </Pressable>
       ) : null}
     </Screen>
   );

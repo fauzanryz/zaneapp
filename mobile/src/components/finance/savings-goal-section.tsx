@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, View } from 'react-native';
 
 import { SavingsGoalForm } from '@/components/finance/savings-goal-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
+import { IconButton } from '@/components/ui/icon-button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { formatIDR, getLocalDateKey } from '@/features/finance/format';
 import {
@@ -17,6 +18,7 @@ import type {
   FinanceSavingsGoalDraft,
 } from '@/features/finance/types';
 
+import { Text } from '@/components/ui/text';
 function formatDateKey(value: string) {
   const [year, month, day] = value.split('-').map(Number);
   return new Intl.DateTimeFormat('id-ID', {
@@ -25,6 +27,8 @@ function formatDateKey(value: string) {
     year: 'numeric',
   }).format(new Date(year, month - 1, day, 12));
 }
+
+const tabular = { fontVariant: ['tabular-nums'] } as const;
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Target tabungan gagal dimuat. Coba lagi.';
@@ -50,55 +54,58 @@ function SavingsGoalCard({
   const remaining = Math.max(0, goal.targetAmount - goal.currentAmount);
 
   return (
-    <Card className="gap-3 px-4 py-4">
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text className="text-base font-semibold text-foreground">{goal.title}</Text>
+    <View className="gap-3 px-4 py-4">
+      <View className="flex-row items-start gap-2">
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="text-[15px] font-semibold text-foreground" numberOfLines={1}>
+            {goal.title}
+          </Text>
           <Text className="text-xs text-muted-foreground">
-            {goal.targetDate ? `Target ${formatDateKey(goal.targetDate)}` : 'Tanpa tanggal target'}
-            {' · '}
+            {goal.targetDate ? `Target ${formatDateKey(goal.targetDate)}` : 'Tanpa tanggal target'} ·{' '}
             {isComplete ? 'Tercapai' : isOverdue ? 'Tenggat lewat' : 'Berjalan'}
           </Text>
         </View>
-        <Text
-          className={`text-xs font-medium ${
-            isComplete ? 'text-primary' : isOverdue ? 'text-destructive' : 'text-muted-foreground'
-          }`}>
-          {percentage}%
-        </Text>
+        <IconButton
+          disabled={isDeleting}
+          label={`Edit target ${goal.title}`}
+          name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
+          onPress={onEdit}
+          tone="muted"
+        />
+        <IconButton
+          disabled={isDeleting}
+          label={`Hapus target ${goal.title}`}
+          name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+          onPress={onDelete}
+          tone="destructive"
+        />
       </View>
 
-      <View className="h-2 overflow-hidden rounded-full bg-muted">
-        <View className="h-full bg-primary" style={{ width: `${barPercentage}%` }} />
-      </View>
-
-      <View className="gap-1">
-        <Text className="text-sm text-foreground">
-          Terkumpul {formatIDR(goal.currentAmount)} dari {formatIDR(goal.targetAmount)}
-        </Text>
-        {isComplete ? (
-          <Text className="text-sm font-medium text-primary">
-            Target tabungan tercapai.
-            {goal.currentAmount > goal.targetAmount
-              ? ` Lebih ${formatIDR(goal.currentAmount - goal.targetAmount)}.`
-              : ''}
+      <View className="gap-1.5">
+        <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
+          <View
+            className={`h-full rounded-full ${isComplete ? 'bg-brand' : isOverdue ? 'bg-destructive' : 'bg-brand'}`}
+            style={{ width: `${barPercentage}%` }}
+          />
+        </View>
+        <View className="flex-row items-center justify-between gap-2">
+          <Text className="text-xs text-muted-foreground" style={tabular}>
+            {formatIDR(goal.currentAmount)} / {formatIDR(goal.targetAmount)}
           </Text>
-        ) : (
-          <Text className="text-sm text-muted-foreground">
-            Kurang {formatIDR(remaining)}
+          <Text
+            className={`text-[13px] font-medium ${
+              isComplete ? 'text-brand' : 'text-foreground'
+            }`}
+            style={tabular}>
+            {isComplete
+              ? goal.currentAmount > goal.targetAmount
+                ? `Lebih ${formatIDR(goal.currentAmount - goal.targetAmount)}`
+                : 'Tercapai'
+              : `Kurang ${formatIDR(remaining)}`}
           </Text>
-        )}
+        </View>
       </View>
-
-      <View className="flex-row justify-end gap-2">
-        <Button onPress={onEdit} size="sm" variant="outline">
-          <Text className="text-foreground">Edit</Text>
-        </Button>
-        <Button disabled={isDeleting} onPress={onDelete} size="sm" variant="ghost">
-          <Text className="text-foreground">{isDeleting ? 'Menghapus...' : 'Hapus'}</Text>
-        </Button>
-      </View>
-    </Card>
+    </View>
   );
 }
 
@@ -190,16 +197,16 @@ export function SavingsGoalSection() {
       <SectionHeader
         description="Catat progres secara manual; target tidak mengubah transaksi atau saldo dompet."
         right={
-          <Button
-            accessibilityLabel="Tambah target tabungan"
+          <IconButton
+            label="Tambah target tabungan"
+            name={{ ios: 'plus', android: 'add', web: 'add' }}
             onPress={() => {
               setNotice(null);
               setEditingGoal(undefined);
               setIsFormOpen(true);
             }}
-            size="sm">
-            <Text className="text-primary-foreground">Tambah</Text>
-          </Button>
+            variant="solid"
+          />
         }
         title="Target tabungan"
       />
@@ -233,20 +240,23 @@ export function SavingsGoalSection() {
           </CardHeader>
         </Card>
       ) : (
-        goals.map((goal) => (
-          <SavingsGoalCard
-            goal={goal}
-            isDeleting={deletingId === goal.id}
-            key={goal.id}
-            onDelete={() => confirmDelete(goal)}
-            onEdit={() => {
-              setNotice(null);
-              setEditingGoal(goal);
-              setIsFormOpen(true);
-            }}
-            today={today}
-          />
-        ))
+        <Card className="gap-0 overflow-hidden px-0 py-0">
+          {goals.map((goal, index) => (
+            <View className={index > 0 ? 'border-t border-border' : ''} key={goal.id}>
+              <SavingsGoalCard
+                goal={goal}
+                isDeleting={deletingId === goal.id}
+                onDelete={() => confirmDelete(goal)}
+                onEdit={() => {
+                  setNotice(null);
+                  setEditingGoal(goal);
+                  setIsFormOpen(true);
+                }}
+                today={today}
+              />
+            </View>
+          ))}
+        </Card>
       )}
 
       {isFormOpen ? (

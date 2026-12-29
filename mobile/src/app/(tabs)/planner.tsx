@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 
 import { EventSection } from '@/components/planner/event-section';
 import { HabitSection } from '@/components/planner/habit-section';
@@ -8,13 +9,32 @@ import { NoteSection } from '@/components/planner/note-section';
 import { PlannerScreen } from '@/components/planner/planner-screen';
 import { Screen } from '@/components/screen';
 
+import { Text } from '@/components/ui/text';
 type PlannerTab = 'tasks' | 'events' | 'notes' | 'habits';
 
-const plannerTabs: { key: PlannerTab; label: string }[] = [
-  { key: 'tasks', label: 'Tugas' },
-  { key: 'events', label: 'Agenda' },
-  { key: 'notes', label: 'Catatan' },
-  { key: 'habits', label: 'Kebiasaan' },
+type IconName = React.ComponentProps<typeof SymbolView>['name'];
+
+const plannerTabs: { key: PlannerTab; label: string; icon: IconName }[] = [
+  {
+    key: 'tasks',
+    label: 'Tugas',
+    icon: { ios: 'checklist', android: 'checklist', web: 'checklist' },
+  },
+  {
+    key: 'events',
+    label: 'Agenda',
+    icon: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
+  },
+  {
+    key: 'notes',
+    label: 'Catatan',
+    icon: { ios: 'note.text', android: 'sticky_note_2', web: 'sticky_note_2' },
+  },
+  {
+    key: 'habits',
+    label: 'Kebiasaan',
+    icon: { ios: 'repeat', android: 'repeat', web: 'repeat' },
+  },
 ];
 
 export default function PlannerRoute() {
@@ -43,13 +63,18 @@ export default function PlannerRoute() {
             <Pressable
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
-              className={`flex-1 items-center justify-center rounded-lg py-2.5 active:opacity-80 ${
+              className={`flex-1 items-center justify-center gap-0.5 rounded-lg py-1.5 active:opacity-80 ${
                 isActive ? 'bg-card' : ''
               }`}
               key={tab.key}
               onPress={() => setActiveTab(tab.key)}>
+              <SymbolView
+                name={tab.icon}
+                size={18}
+                tintColor={isActive ? '#0a0a0a' : '#6b7280'}
+              />
               <Text
-                className={`text-[13px] ${
+                className={`text-[11px] ${
                   isActive
                     ? 'font-semibold text-foreground'
                     : 'font-medium text-muted-foreground'

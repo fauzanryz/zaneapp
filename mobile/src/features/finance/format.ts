@@ -8,6 +8,22 @@ export function formatIDR(value: number) {
   return idrFormatter.format(value);
 }
 
+function compactDecimal(value: number) {
+  return value.toFixed(1).replace('.', ',').replace(/,0$/, '');
+}
+
+export function formatIDRCompact(value: number) {
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '−' : '';
+  if (abs < 1_000_000) {
+    return formatIDR(value);
+  }
+  if (abs < 1_000_000_000) {
+    return `${sign}Rp ${compactDecimal(abs / 1_000_000)} jt`;
+  }
+  return `${sign}Rp ${compactDecimal(abs / 1_000_000_000)} M`;
+}
+
 export function formatFinanceDate(value: string) {
   return new Date(value).toLocaleDateString('id-ID', {
     day: 'numeric',

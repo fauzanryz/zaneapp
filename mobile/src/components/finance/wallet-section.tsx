@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Alert, Platform, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
 import { WalletForm } from '@/components/finance/wallet-form';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { IconButton } from '@/components/ui/icon-button';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
 import { formatIDR } from '@/features/finance/format';
@@ -15,6 +15,7 @@ import {
 } from '@/features/finance/finance-service';
 import type { FinanceWallet, FinanceWalletDraft } from '@/features/finance/types';
 
+import { Text } from '@/components/ui/text';
 type WalletSectionProps = {
   wallets: FinanceWallet[];
   balances: Record<string, number>;
@@ -22,6 +23,8 @@ type WalletSectionProps = {
   onSelectWallet: (walletId: string) => void;
   onChanged: (message: string) => void;
 };
+
+const tabular = { fontVariant: ['tabular-nums'] } as const;
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Dompet gagal diperbarui. Coba lagi.';
@@ -115,81 +118,102 @@ export function WalletSection({
       <SectionHeader
         description="Saldo total mencakup dompet aktif dan yang diarsipkan."
         right={
-          <Button
-            accessibilityLabel="Tambah dompet"
+          <IconButton
+            label="Tambah dompet"
+            name={{ ios: 'plus', android: 'add', web: 'add' }}
             onPress={() => {
               setEditingWallet(undefined);
               setIsFormOpen(true);
             }}
-            size="sm">
-            <Text className="text-primary-foreground">Tambah</Text>
-          </Button>
+            variant="solid"
+          />
         }
         title="Dompet"
       />
 
       {error ? <Notice message={error} tone="error" /> : null}
 
-      {wallets.map((wallet) => {
-        const isBusy = busyWalletId === wallet.id;
-        const isSelected = selectedWalletId === wallet.id;
-        return (
-          <Card className={`gap-3 px-4 py-4 ${isSelected ? 'border-primary/60' : ''}`} key={wallet.id}>
-            <CardHeader className="gap-1.5 px-0">
-              <View className="flex-row items-center gap-2">
-                <Badge
-                  label={wallet.isArchived ? 'Diarsipkan' : isSelected ? 'Dipilih' : 'Aktif'}
-                  tone={isSelected ? 'solid' : 'outline'}
-                />
-                <Text className="text-[11px] text-muted-foreground">{wallet.currency}</Text>
-              </View>
-              <CardTitle className="text-lg">{wallet.name}</CardTitle>
-              <Text
-                className="text-2xl font-semibold tracking-tight text-foreground"
-                style={{ fontVariant: ['tabular-nums'] }}>
-                {formatIDR(balances[wallet.id] ?? wallet.openingBalance)}
-              </Text>
-            </CardHeader>
-            <View className="flex-row flex-wrap justify-end gap-2">
-              {!wallet.isArchived ? (
-                <Button
-                  disabled={isBusy || isSelected}
-                  onPress={() => onSelectWallet(wallet.id)}
-                  size="sm"
-                  variant="outline">
-                  <Text className="text-foreground">{isSelected ? 'Dipilih' : 'Pilih'}</Text>
-                </Button>
-              ) : null}
-              <Button
-                disabled={isBusy}
-                onPress={() => {
-                  setEditingWallet(wallet);
-                  setIsFormOpen(true);
-                }}
-                size="sm"
-                variant="outline">
-                <Text className="text-foreground">Edit</Text>
-              </Button>
-              <Button
-                disabled={isBusy}
-                onPress={() => confirmArchive(wallet, !wallet.isArchived)}
-                size="sm"
-                variant="ghost">
-                <Text className="text-foreground">
-                  {wallet.isArchived ? 'Pulihkan' : 'Arsipkan'}
+      <Card className="gap-0 overflow-hidden px-0 py-0">
+        {wallets.map((wallet, index) => {
+          const isBusy = busyWalletId === wallet.id;
+          const isSelected = selectedWalletId === wallet.id;
+          const statusLabel = wallet.isArchived ? 'Diarsipkan' : isSelected ? 'Dipilih' : 'Aktif';
+          return (
+            <View
+              className={`gap-1 py-3 pl-4 pr-2 ${index > 0 ? 'border-t border-border' : ''}`}
+              key={wallet.id}>
+              <View className="flex-row items-center gap-3">
+                <Pressable
+                  accessibilityLabel={`Pilih dompet ${wallet.name}`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: isSelected, disabled: wallet.isArchived || isBusy }}
+                  disabled={isBusy || wallet.isArchived || isSelected}
+                  hitSlop={6}
+                  onPress={() => onSelectWallet(wallet.id)}>
+                  <SymbolView
+                    name={
+                      isSelected
+                        ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' }
+                        : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }
+                    }
+                    size={22}
+                    tintColor={isSelected ? '#1a56db' : wallet.isArchived ? '#d9dce1' : '#0a0a0a'}
+                  />
+                </Pressable>
+                <View className="min-w-0 flex-1 gap-0.5">
+                  <Text
+                    className={`text-[15px] font-medium ${
+                      wallet.isArchived ? 'text-muted-foreground' : 'text-foreground'
+                    }`}
+                    numberOfLines={1}>
+                    {wallet.name}
+                  </Text>
+                  <Text className="text-xs text-muted-foreground">
+                    {statusLabel} · {wallet.currency}
+                  </Text>
+                </View>
+                <Text
+                  className={`text-[15px] font-semibold ${
+                    wallet.isArchived ? 'text-muted-foreground' : 'text-foreground'
+                  }`}
+                  style={tabular}>
+                  {formatIDR(balances[wallet.id] ?? wallet.openingBalance)}
                 </Text>
-              </Button>
-              <Button
-                disabled={isBusy}
-                onPress={() => confirmDelete(wallet)}
-                size="sm"
-                variant="ghost">
-                <Text className="text-destructive">Hapus jika kosong</Text>
-              </Button>
+              </View>
+              <View className="flex-row justify-end">
+                <IconButton
+                  disabled={isBusy}
+                  label={`Edit dompet ${wallet.name}`}
+                  name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
+                  onPress={() => {
+                    setEditingWallet(wallet);
+                    setIsFormOpen(true);
+                  }}
+                  tone="muted"
+                />
+                <IconButton
+                  disabled={isBusy}
+                  label={`${wallet.isArchived ? 'Pulihkan' : 'Arsipkan'} dompet ${wallet.name}`}
+                  name={
+                    wallet.isArchived
+                      ? { ios: 'arrow.uturn.backward', android: 'restore', web: 'restore' }
+                      : { ios: 'archivebox', android: 'archive', web: 'archive' }
+                  }
+                  onPress={() => confirmArchive(wallet, !wallet.isArchived)}
+                  tone="muted"
+                />
+                <IconButton
+                  disabled={isBusy}
+                  label={`Hapus dompet ${wallet.name}`}
+                  name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+                  onPress={() => confirmDelete(wallet)}
+                  tone="destructive"
+                />
+              </View>
             </View>
-          </Card>
-        );
-      })}
+          );
+        })}
+      </Card>
 
       {isFormOpen ? (
         <WalletForm

@@ -13,10 +13,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Crypto from 'expo-crypto';
 
 import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
 import { toLocalNoonIsoDate } from '@/features/finance/format';
 import type { FinanceTransfer, FinanceTransferDraft, FinanceWallet } from '@/features/finance/types';
 
+import { Text } from '@/components/ui/text';
 type TransferFormProps = {
   wallets: FinanceWallet[];
   defaultWalletId: string;
@@ -165,11 +165,11 @@ export function TransferForm({
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
             className="flex-1"
-            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-8 pt-5"
+            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-6 pt-4"
             keyboardShouldPersistTaps="handled">
             <View className="flex-row items-start justify-between gap-4">
               <View className="flex-1 gap-1">
-                <Text className="text-[26px] font-semibold tracking-tight text-foreground">
+                <Text className="text-[20px] font-semibold tracking-tight text-foreground">
                   {transfer ? 'Edit transfer' : 'Transfer antar-dompet'}
                 </Text>
                 <Text className="text-sm leading-5 text-muted-foreground">
@@ -246,16 +246,21 @@ export function TransferForm({
               </Text>
             ) : null}
 
-            <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
-              {isSaving ? (
-                <ActivityIndicator color="#ffffff" />
-              ) : (
-                <Text className="text-primary-foreground">
-                  {transfer ? 'Simpan perubahan' : 'Simpan transfer'}
-                </Text>
-              )}
-            </Button>
+            
           </ScrollView>
+            <View className="border-t border-border bg-background px-5 pb-3 pt-3">
+              <View className="mx-auto w-full max-w-[680px]">
+    <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
+                  {isSaving ? (
+                    <ActivityIndicator color="#ffffff" />
+                  ) : (
+                    <Text className="text-primary-foreground">
+                      {transfer ? 'Simpan perubahan' : 'Simpan transfer'}
+                    </Text>
+                  )}
+                </Button>
+              </View>
+            </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 
 import { BudgetSection } from '@/components/finance/budget-section';
 import { DebtSection } from '@/components/finance/debt-section';
@@ -12,6 +13,7 @@ import { TransferSection } from '@/components/finance/transfer-section';
 import { WalletSection } from '@/components/finance/wallet-section';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { IconButton } from '@/components/ui/icon-button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -21,7 +23,7 @@ import {
   loadFinanceSnapshot,
   saveFinanceTransaction,
 } from '@/features/finance/finance-service';
-import { formatFinanceDate, formatIDR } from '@/features/finance/format';
+import { formatFinanceDate, formatIDR, formatIDRCompact } from '@/features/finance/format';
 import type {
   FinanceSnapshot,
   FinanceTransaction,
@@ -29,6 +31,7 @@ import type {
   TransactionType,
 } from '@/features/finance/types';
 
+import { Text } from '@/components/ui/text';
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Data keuangan gagal dimuat. Coba lagi.';
 }
@@ -192,31 +195,26 @@ export default function FinanceScreen() {
         ) : snapshot ? (
           <>
             {/* Balance Card */}
-            <Card variant="default" className="gap-0 overflow-hidden p-0">
-              <View className="gap-3 px-5 py-6">
-                <View className="flex-row items-center justify-between gap-3">
-                  <Text className="text-[13px] text-muted-foreground">
-                    Saldo seluruh dompet
-                  </Text>
-                  <Badge label="IDR" tone="outline" />
-                </View>
+            <Card className="gap-0 overflow-hidden border-0 bg-[#0a0a0a] p-0">
+              <View className="gap-1 px-5 pb-4 pt-5">
+                <Text className="text-[13px] text-white/60">Saldo seluruh dompet</Text>
                 <Text
-                  className="text-[40px] font-semibold leading-[46px] tracking-[-0.02em] text-card-foreground"
+                  className="text-[34px] font-semibold leading-10 tracking-[-0.02em] text-white"
                   style={tabular}>
-                  {formatIDR(snapshot.balance)}
+                  {formatIDRCompact(snapshot.balance)}
                 </Text>
               </View>
-              <View className="flex-row border-t border-border">
-                <View className="flex-1 gap-1 px-5 py-4">
-                  <Text className="text-xs text-muted-foreground">Masuk bulan ini</Text>
-                  <Text className="text-base font-semibold text-success" style={tabular}>
+              <View className="flex-row border-t border-white/10">
+                <View className="flex-1 gap-0.5 px-5 py-3">
+                  <Text className="text-[11px] text-white/50">Masuk bulan ini</Text>
+                  <Text className="text-sm font-semibold text-white" style={tabular}>
                     + {formatIDR(snapshot.monthIncome)}
                   </Text>
                 </View>
-                <View className="w-px bg-border" />
-                <View className="flex-1 gap-1 px-5 py-4">
-                  <Text className="text-xs text-muted-foreground">Keluar bulan ini</Text>
-                  <Text className="text-base font-semibold text-destructive" style={tabular}>
+                <View className="w-px bg-white/10" />
+                <View className="flex-1 gap-0.5 px-5 py-3">
+                  <Text className="text-[11px] text-white/50">Keluar bulan ini</Text>
+                  <Text className="text-sm font-semibold text-white" style={tabular}>
                     − {formatIDR(snapshot.monthExpense)}
                   </Text>
                 </View>
@@ -279,72 +277,68 @@ export default function FinanceScreen() {
                 </Card>
               ) : (
                 <>
-                  {visibleTransactions.map((transaction) => {
-                    const isIncome = transaction.type === 'income';
-                    const categoryName = transaction.categoryId
-                      ? categoryNames.get(transaction.categoryId) ?? 'Kategori'
-                      : 'Tanpa kategori';
-                    const signedAmount = (isIncome ? '+' : '−') + ' ' + formatIDR(transaction.amount);
+                  <Card className="gap-0 overflow-hidden px-0 py-0">
+                    {visibleTransactions.map((transaction, index) => {
+                      const isIncome = transaction.type === 'income';
+                      const categoryName = transaction.categoryId
+                        ? categoryNames.get(transaction.categoryId) ?? 'Kategori'
+                        : 'Tanpa kategori';
+                      const signedAmount = (isIncome ? '+' : '−') + ' ' + formatIDR(transaction.amount);
 
-                    return (
-                      <Card variant="subtle" className="gap-3 px-4 py-3" key={transaction.id}>
-                        <Pressable
-                          accessibilityLabel={(isIncome ? 'Pemasukan' : 'Pengeluaran') + ' ' + formatIDR(transaction.amount) + ', ' + categoryName}
-                          accessibilityRole="button"
-                          className="flex-row items-center gap-3"
-                          onPress={() => openEditForm(transaction)}>
-                          <View className="h-10 w-10 items-center justify-center rounded-lg bg-secondary">
-                            <Text className="text-sm font-semibold text-foreground">
-                              {(transaction.description || categoryName).trim().charAt(0).toUpperCase() || '?'}
-                            </Text>
-                          </View>
-                          <View className="flex-1 gap-0.5 min-w-0">
-                            <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
-                              {transaction.description || categoryName}
-                            </Text>
-                            <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-                              {categoryName} · {formatFinanceDate(transaction.occurredAt)}
-                            </Text>
-                          </View>
-                          <View className="items-end gap-1">
+                      return (
+                        <View
+                          className={`flex-row items-center gap-2 pr-2 ${index > 0 ? 'border-t border-border' : ''}`}
+                          key={transaction.id}>
+                          <Pressable
+                            accessibilityLabel={(isIncome ? 'Pemasukan' : 'Pengeluaran') + ' ' + formatIDR(transaction.amount) + ', ' + categoryName}
+                            accessibilityRole="button"
+                            className="min-h-14 flex-1 flex-row items-center gap-3 py-2 pl-4 active:opacity-70"
+                            onPress={() => openEditForm(transaction)}>
+                            <View className="h-9 w-9 items-center justify-center rounded-full bg-secondary">
+                              <SymbolView
+                                name={
+                                  isIncome
+                                    ? { ios: 'arrow.down.left', android: 'south_west', web: 'south_west' }
+                                    : { ios: 'arrow.up.right', android: 'north_east', web: 'north_east' }
+                                }
+                                size={16}
+                                tintColor={isIncome ? '#0a0a0a' : '#b91c1c'}
+                              />
+                            </View>
+                            <View className="min-w-0 flex-1 gap-0.5">
+                              <Text className="text-[15px] font-medium text-foreground" numberOfLines={1}>
+                                {transaction.description || categoryName}
+                              </Text>
+                              <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+                                {categoryName} · {formatFinanceDate(transaction.occurredAt)} ·{' '}
+                                {snapshot.wallets.find((wallet) => wallet.id === transaction.walletId)?.name ?? 'Dompet'}
+                              </Text>
+                            </View>
                             <Text
-                              className={'text-sm font-semibold ' + (isIncome ? 'text-success' : 'text-foreground')}
+                              className="text-[15px] font-semibold text-foreground"
                               style={tabular}>
                               {signedAmount}
                             </Text>
-                            <Text className="text-[11px] text-muted-foreground">
-                              {snapshot.wallets.find((wallet) => wallet.id === transaction.walletId)?.name ?? 'Dompet'}
-                            </Text>
-                          </View>
-                        </Pressable>
-                        <View className="flex-row justify-end gap-2">
-                          <Button
-                            accessibilityLabel="Edit transaksi"
+                          </Pressable>
+                          <IconButton
                             disabled={deletingId === transaction.id}
-                            onPress={() => openEditForm(transaction)}
-                            size="sm"
-                            variant="outline">
-                            <Text className="text-foreground">Edit</Text>
-                          </Button>
-                          <Button
-                            accessibilityLabel="Hapus transaksi"
-                            disabled={deletingId === transaction.id}
+                            label="Hapus transaksi"
+                            name={{ ios: 'trash', android: 'delete', web: 'delete' }}
                             onPress={() => confirmDelete(transaction)}
-                            size="sm"
-                            variant="ghost">
-                            <Text className="text-foreground">
-                              {deletingId === transaction.id ? 'Menghapus...' : 'Hapus'}
-                            </Text>
-                          </Button>
+                            tone="destructive"
+                          />
                         </View>
-                      </Card>
-                    );
-                  })}
-                  {snapshot.transactions.length > visibleCount ? (
-                    <Button className="w-full" onPress={() => setVisibleCount((current) => current + 20)} variant="outline">
-                      <Text className="text-foreground">Muat transaksi lainnya</Text>
-                    </Button>
-                  ) : null}
+                      );
+                    })}
+                    {snapshot.transactions.length > visibleCount ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        className="h-12 items-center justify-center border-t border-border active:bg-secondary"
+                        onPress={() => setVisibleCount((current) => current + 20)}>
+                        <Text className="text-[13px] font-medium text-brand">Muat transaksi lainnya</Text>
+                      </Pressable>
+                    ) : null}
+                  </Card>
                 </>
               )}
             </View>

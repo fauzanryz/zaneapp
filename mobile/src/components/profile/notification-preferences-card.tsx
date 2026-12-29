@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { ListCard, ListRow } from '@/components/list-card';
 import { Notice } from '@/components/ui/notice';
-import { SectionHeader } from '@/components/ui/section-header';
 import {
   getNotificationPermissionStatus,
   openNotificationSettings,
@@ -15,6 +13,7 @@ import {
   setEventRemindersEnabled,
 } from '@/features/notifications/notification-preferences';
 
+import { Text } from '@/components/ui/text';
 const statusLabels: Record<NotificationPermissionStatus, string> = {
   granted: 'Izin notifikasi aktif',
   denied: 'Izin notifikasi ditolak di pengaturan perangkat',
@@ -67,41 +66,41 @@ export function NotificationPreferencesCard() {
   }
 
   return (
-    <Card variant="subtle" className="gap-0 overflow-hidden p-0">
-      <SectionHeader title="Notifikasi" className="px-4 py-4" />
-      <View className="gap-3 px-5 py-4">
-        <Text className="text-sm leading-5 text-muted-foreground">{statusLabels[status]}</Text>
-        {Platform.OS !== 'web' && status !== 'granted' ? (
-          <Button onPress={() => void openNotificationSettings()} variant="outline">
-            <Text className="text-foreground">Buka pengaturan perangkat</Text>
-          </Button>
-        ) : null}
-        {error ? <Notice message={error} tone="error" /> : null}
-      </View>
-      <View className="flex-row items-center justify-between gap-3 border-t border-border px-5 py-4">
-        <View className="flex-1 gap-0.5">
-          <Text className="text-sm font-medium text-foreground">Pengingat agenda</Text>
-          <Text className="text-xs leading-5 text-muted-foreground">
-            Notifikasi lokal untuk acara yang punya pengingat.
-          </Text>
-        </View>
-        <Button
-          accessibilityLabel="Ubah preferensi pengingat agenda"
-          disabled={isBusy || status === 'unsupported'}
-          onPress={() => void toggleEventReminders()}
-          size="sm"
-          variant={eventReminders ? 'outline' : 'default'}>
-          <Text className={eventReminders ? 'text-foreground' : 'text-primary-foreground'}>
-            {eventReminders ? 'Aktif' : 'Mati'}
-          </Text>
-        </Button>
-      </View>
-      <View className="border-t border-border px-5 py-4">
-        <Text className="text-xs leading-5 text-muted-foreground">
-          Pengingat salat diatur di halaman Ibadah. Pengingat tugas memakai push dari server dan
-          diatur per tugas di Planner.
-        </Text>
-      </View>
-    </Card>
+    <View className="gap-2">
+      <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+        Notifikasi
+      </Text>
+      <ListCard>
+        <ListRow
+          divider={false}
+          onPress={
+            Platform.OS !== 'web' && status !== 'granted'
+              ? () => void openNotificationSettings()
+              : undefined
+          }
+          subtitle={Platform.OS === 'web' ? 'Hanya tersedia di aplikasi Android atau iOS' : undefined}
+          title={statusLabels[status]}
+        />
+        <ListRow
+          right={
+            <Switch
+              accessibilityLabel="Pengingat agenda"
+              disabled={isBusy || status === 'unsupported'}
+              onValueChange={() => void toggleEventReminders()}
+              thumbColor="#ffffff"
+              trackColor={{ false: '#d9dce1', true: '#1a56db' }}
+              value={eventReminders}
+            />
+          }
+          subtitle="Notifikasi lokal untuk acara yang punya pengingat"
+          title="Pengingat agenda"
+        />
+        <ListRow
+          subtitle="Pengingat salat diatur di Ibadah; pengingat tugas lewat push server diatur per tugas di Planner"
+          title="Pengingat lain"
+        />
+      </ListCard>
+      {error ? <Notice message={error} tone="error" /> : null}
+    </View>
   );
 }

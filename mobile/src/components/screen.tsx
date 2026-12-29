@@ -1,6 +1,8 @@
-import type { PropsWithChildren } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import type { PropsWithChildren, ReactNode } from 'react';
+import { RefreshControl, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { AppBar } from '@/components/app-bar';
 
 type ScreenProps = PropsWithChildren<{
   title: string;
@@ -8,6 +10,9 @@ type ScreenProps = PropsWithChildren<{
   className?: string;
   contentClassName?: string;
   onBack?: () => void;
+  right?: ReactNode;
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }>;
 
 export function Screen({
@@ -16,36 +21,28 @@ export function Screen({
   className,
   contentClassName,
   onBack,
+  right,
+  onRefresh,
+  refreshing = false,
   children,
 }: ScreenProps) {
   return (
     <SafeAreaView className={`flex-1 bg-background ${className ?? ''}`} edges={['top']}>
       <ScrollView
         className="flex-1"
-        contentContainerClassName={`mx-auto w-full max-w-[720px] gap-6 px-5 pb-24 pt-6 ${contentClassName ?? ''}`}
+        contentContainerClassName={`mx-auto w-full max-w-[720px] gap-5 px-5 pb-24 pt-4 ${contentClassName ?? ''}`}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              colors={['#1a56db']}
+              onRefresh={onRefresh}
+              refreshing={refreshing}
+              tintColor="#1a56db"
+            />
+          ) : undefined
+        }
         showsVerticalScrollIndicator={false}>
-        {onBack ? (
-          <Pressable
-            accessibilityLabel="Kembali"
-            accessibilityRole="button"
-            className="-mb-3 self-start py-1 pr-4 active:opacity-70"
-            onPress={onBack}>
-            <Text className="text-sm font-medium text-muted-foreground">← Kembali</Text>
-          </Pressable>
-        ) : null}
-        <View className="gap-3">
-          <View className="gap-1">
-            <Text
-              accessibilityRole="header"
-              className="text-[26px] font-semibold leading-8 tracking-[-0.02em] text-foreground">
-              {title}
-            </Text>
-            {description ? (
-              <Text className="text-sm leading-5 text-muted-foreground">{description}</Text>
-            ) : null}
-          </View>
-          <View className="h-px bg-border" />
-        </View>
+        <AppBar onBack={onBack} right={right} subtitle={description} title={title} />
         {children}
       </ScrollView>
     </SafeAreaView>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { IconButton } from '@/components/ui/icon-button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { formatIDR } from '@/features/finance/format';
 import { calculateFinanceReport } from '@/features/finance/report-service';
@@ -9,6 +10,10 @@ import type {
   FinanceCategory,
   FinanceTransaction,
 } from '@/features/finance/types';
+
+import { Text } from '@/components/ui/text';
+
+const tabular = { fontVariant: ['tabular-nums'] } as const;
 
 type ReportSectionProps = {
   categories: FinanceCategory[];
@@ -56,123 +61,113 @@ export function ReportSection({ categories, transactions }: ReportSectionProps) 
       />
 
       <View className="flex-row items-center justify-between gap-2">
-        <Pressable
-          accessibilityLabel="Lihat bulan sebelumnya"
-          accessibilityRole="button"
-          className="rounded-full border border-border bg-card px-4 py-2 active:bg-secondary"
-          onPress={() => moveMonth(-1)}>
-          <Text className="text-xs font-medium text-foreground">Sebelumnya</Text>
-        </Pressable>
-        <Text accessibilityRole="header" className="text-sm font-semibold capitalize text-foreground">
+        <IconButton
+          label="Lihat bulan sebelumnya"
+          name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }}
+          onPress={() => moveMonth(-1)}
+          variant="outline"
+        />
+        <Text accessibilityRole="header" className="text-[15px] font-semibold capitalize text-foreground">
           {getMonthTitle(selectedMonth)}
         </Text>
-        <Pressable
-          accessibilityLabel="Lihat bulan berikutnya"
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canGoForward }}
-          className={`rounded-lg border border-border px-3 py-2 ${
-            canGoForward ? 'bg-card' : 'bg-muted opacity-50'
-          }`}
+        <IconButton
           disabled={!canGoForward}
-          onPress={() => moveMonth(1)}>
-          <Text className="text-xs font-medium text-foreground">Berikutnya</Text>
-        </Pressable>
+          label="Lihat bulan berikutnya"
+          name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+          onPress={() => moveMonth(1)}
+          variant="outline"
+        />
       </View>
 
-      <View className="flex-row gap-3">
-        <Card className="min-w-0 flex-1 gap-2 border-0 bg-card py-4">
-          <CardHeader className="px-4">
-            <CardDescription>Pemasukan</CardDescription>
-          </CardHeader>
-          <CardContent className="px-4">
-            <Text className="text-base font-semibold text-card-foreground">
+      <Card className="gap-0 overflow-hidden px-0 py-0">
+        <View className="flex-row">
+          <View className="flex-1 gap-0.5 px-4 py-4">
+            <Text className="text-xs text-muted-foreground">Pemasukan</Text>
+            <Text className="text-[17px] font-semibold text-foreground" style={tabular}>
               {formatIDR(report.income)}
             </Text>
-          </CardContent>
-        </Card>
-        <Card className="min-w-0 flex-1 gap-2 border-0 bg-card py-4">
-          <CardHeader className="px-4">
-            <CardDescription>Pengeluaran</CardDescription>
-          </CardHeader>
-          <CardContent className="px-4">
-            <Text className="text-base font-semibold text-card-foreground">
+          </View>
+          <View className="w-px bg-border" />
+          <View className="flex-1 gap-0.5 px-4 py-4">
+            <Text className="text-xs text-muted-foreground">Pengeluaran</Text>
+            <Text className="text-[17px] font-semibold text-foreground" style={tabular}>
               {formatIDR(report.expense)}
             </Text>
-          </CardContent>
-        </Card>
-      </View>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Tren 6 bulan</CardTitle>
-          <CardDescription>Perbandingan pemasukan dan pengeluaran bulanan.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <View className="mb-4 flex-row gap-4">
-            <View className="flex-row items-center gap-2">
-              <View className="h-3 w-3 rounded-sm bg-primary" />
-              <Text className="text-xs text-muted-foreground">Pemasukan</Text>
-            </View>
-            <View className="flex-row items-center gap-2">
-              <View className="h-3 w-3 rounded-sm bg-destructive" />
-              <Text className="text-xs text-muted-foreground">Pengeluaran</Text>
-            </View>
           </View>
-          <View className="flex-row items-end gap-2">
-            {report.trend.map((month) => (
-              <View
-                accessibilityLabel={`${month.label}: pemasukan ${formatIDR(month.income)}, pengeluaran ${formatIDR(month.expense)}`}
-                className="min-w-0 flex-1 items-center gap-2"
-                key={month.key}>
-                <View className="h-28 w-full flex-row items-end justify-center gap-1">
-                  <View
-                    className="w-3 rounded-t bg-primary"
-                    style={{ height: `${getBarHeight(month.income, maxTrendValue)}%` }}
-                  />
-                  <View
-                    className="w-3 rounded-t bg-destructive"
-                    style={{ height: `${getBarHeight(month.expense, maxTrendValue)}%` }}
-                  />
-                </View>
-                <Text className="text-[10px] capitalize text-muted-foreground">{month.label}</Text>
-              </View>
-            ))}
-          </View>
-        </CardContent>
+        </View>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Pengeluaran per kategori</CardTitle>
-          <CardDescription>
+      <Card className="gap-3 px-4 py-4">
+        <View className="gap-0.5">
+          <Text className="text-[15px] font-semibold text-foreground">Tren 6 bulan</Text>
+          <Text className="text-xs text-muted-foreground">
+            Perbandingan pemasukan dan pengeluaran bulanan.
+          </Text>
+        </View>
+        <View className="flex-row items-center gap-4">
+          <View className="flex-row items-center gap-1.5">
+            <View className="h-2.5 w-2.5 rounded-full bg-primary" />
+            <Text className="text-xs text-muted-foreground">Pemasukan</Text>
+          </View>
+          <View className="flex-row items-center gap-1.5">
+            <View className="h-2.5 w-2.5 rounded-full bg-destructive" />
+            <Text className="text-xs text-muted-foreground">Pengeluaran</Text>
+          </View>
+        </View>
+        <View className="flex-row items-end gap-2">
+          {report.trend.map((month) => (
+            <View
+              accessibilityLabel={`${month.label}: pemasukan ${formatIDR(month.income)}, pengeluaran ${formatIDR(month.expense)}`}
+              className="min-w-0 flex-1 items-center gap-2"
+              key={month.key}>
+              <View className="h-28 w-full flex-row items-end justify-center gap-1">
+                <View
+                  className="w-2 rounded-full bg-primary"
+                  style={{ height: `${getBarHeight(month.income, maxTrendValue)}%` }}
+                />
+                <View
+                  className="w-2 rounded-full bg-destructive"
+                  style={{ height: `${getBarHeight(month.expense, maxTrendValue)}%` }}
+                />
+              </View>
+              <Text className="text-[10px] capitalize text-muted-foreground">{month.label}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      <Card className="gap-3 px-4 py-4">
+        <View className="gap-0.5">
+          <Text className="text-[15px] font-semibold text-foreground">Pengeluaran per kategori</Text>
+          <Text className="text-xs text-muted-foreground">
             {report.expense > 0
               ? `Rincian pengeluaran ${getMonthTitle(selectedMonth)}.`
               : `Belum ada pengeluaran pada ${getMonthTitle(selectedMonth)}.`}
-          </CardDescription>
-        </CardHeader>
+          </Text>
+        </View>
         {report.categories.length > 0 ? (
-          <CardContent>
-            <View className="gap-4">
-              {report.categories.map((category) => (
-                <View className="gap-2" key={category.id ?? 'uncategorized'}>
-                  <View className="flex-row items-center justify-between gap-3">
-                    <Text className="flex-1 text-sm text-foreground">{category.name}</Text>
-                    <Text className="text-xs text-muted-foreground">
-                      {category.percentage}% · {formatIDR(category.amount)}
-                    </Text>
-                  </View>
-                  <View className="h-2 overflow-hidden rounded-full bg-muted">
-                    <View
-                      className="h-full bg-primary"
-                      style={{
-                        width: `${maxCategoryValue > 0 ? (category.amount / maxCategoryValue) * 100 : 0}%`,
-                      }}
-                    />
-                  </View>
+          <View className="gap-3.5">
+            {report.categories.map((category) => (
+              <View className="gap-1.5" key={category.id ?? 'uncategorized'}>
+                <View className="flex-row items-center justify-between gap-3">
+                  <Text className="flex-1 text-sm text-foreground" numberOfLines={1}>
+                    {category.name}
+                  </Text>
+                  <Text className="text-xs text-muted-foreground" style={tabular}>
+                    {category.percentage}% · {formatIDR(category.amount)}
+                  </Text>
                 </View>
-              ))}
-            </View>
-          </CardContent>
+                <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                  <View
+                    className="h-full rounded-full bg-brand"
+                    style={{
+                      width: `${maxCategoryValue > 0 ? (category.amount / maxCategoryValue) * 100 : 0}%`,
+                    }}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
         ) : null}
       </Card>
     </View>
