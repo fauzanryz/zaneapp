@@ -178,7 +178,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
                 accessibilityRole="button"
                 accessibilityState={{ selected: status === option.value }}
                 className={`rounded-full border px-3 py-2 ${
-                  status === option.value ? 'border-primary bg-secondary' : 'border-border bg-card'
+                  status === option.value ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                 }`}
                 key={option.value}
                 onPress={() => setStatus(option.value)}>
@@ -197,7 +197,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
                 accessibilityState={{ selected: priority === option.value }}
                 className={`rounded-full border px-3 py-2 ${
                   priority === option.value
-                    ? 'border-primary bg-secondary'
+                    ? 'border-brand bg-[#eaf1ff]'
                     : 'border-border bg-card'
                 }`}
                 key={option.value}

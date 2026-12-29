@@ -139,7 +139,7 @@ export function DebtForm({ debt, onClose, onSave }: DebtFormProps) {
                   accessibilityRole="button"
                   accessibilityState={{ selected: direction === option.value }}
                   className={`flex-1 gap-1 rounded-xl border px-4 py-3 active:opacity-80 ${
-                    direction === option.value ? 'border-primary bg-secondary' : 'border-border bg-card'
+                    direction === option.value ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                   }`}
                   key={option.value}
                   onPress={() => setDirection(option.value)}>

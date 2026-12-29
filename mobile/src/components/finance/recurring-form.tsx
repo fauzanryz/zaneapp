@@ -202,7 +202,7 @@ export function RecurringForm({
                     accessibilityState={{ selected: walletId === wallet.id }}
                     className={`rounded-full border px-3 py-2 ${
                       walletId === wallet.id
-                        ? 'border-primary bg-secondary'
+                        ? 'border-brand bg-[#eaf1ff]'
                         : 'border-border bg-card'
                     }`}
                     key={wallet.id}
@@ -227,7 +227,7 @@ export function RecurringForm({
                     accessibilityState={{ selected: type === option.value }}
                     className={`flex-1 items-center rounded-lg border px-3 py-3 ${
                       type === option.value
-                        ? 'border-primary bg-secondary'
+                        ? 'border-brand bg-[#eaf1ff]'
                         : 'border-border bg-card'
                     }`}
                     key={option.value}
@@ -259,7 +259,7 @@ export function RecurringForm({
                   accessibilityRole="button"
                   accessibilityState={{ selected: categoryId === null }}
                   className={`rounded-full border px-3 py-2 ${
-                    categoryId === null ? 'border-primary bg-secondary' : 'border-border bg-card'
+                    categoryId === null ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                   }`}
                   onPress={() => setCategoryId(null)}>
                   <Text className="text-sm text-foreground">Tanpa kategori</Text>
@@ -270,7 +270,7 @@ export function RecurringForm({
                     accessibilityState={{ selected: categoryId === category.id }}
                     className={`rounded-full border px-3 py-2 ${
                       categoryId === category.id
-                        ? 'border-primary bg-secondary'
+                        ? 'border-brand bg-[#eaf1ff]'
                         : 'border-border bg-card'
                     }`}
                     key={category.id}
@@ -318,7 +318,7 @@ export function RecurringForm({
                         accessibilityState={{ selected: frequency === option.value }}
                         className={`rounded-full border px-3 py-2 ${
                           frequency === option.value
-                            ? 'border-primary bg-secondary'
+                            ? 'border-brand bg-[#eaf1ff]'
                             : 'border-border bg-card'
                         }`}
                         key={option.value}

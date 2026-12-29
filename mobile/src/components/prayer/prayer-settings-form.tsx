@@ -82,7 +82,7 @@ function SelectionChips<T extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected: selected === option.value }}
             className={`rounded-full border px-3 py-2 ${
-              selected === option.value ? 'border-primary bg-secondary' : 'border-border bg-card'
+              selected === option.value ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
             }`}
             key={option.value}
             onPress={() => onSelect(option.value)}>
@@ -243,7 +243,7 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
                   accessibilityRole="button"
                   accessibilityState={{ selected: isActive }}
                   className={`rounded-full border px-3 py-2 ${
-                    isActive ? 'border-primary bg-secondary' : 'border-border bg-card'
+                    isActive ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                   }`}
                   key={option.value ?? 'device'}
                   onPress={() => setTimeZone(option.value)}>

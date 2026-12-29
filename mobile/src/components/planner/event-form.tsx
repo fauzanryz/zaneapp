@@ -243,13 +243,13 @@ export function EventForm({ event, onClose, onSave }: EventFormProps) {
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
                       className={`rounded-full border px-4 py-2 active:opacity-80 ${
-                        isActive ? 'border-primary bg-primary' : 'border-border bg-card'
+                        isActive ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                       }`}
                       key={option.value}
                       onPress={() => setRecurrence(option.value)}>
                       <Text
                         className={`text-sm font-medium ${
-                          isActive ? 'text-primary-foreground' : 'text-foreground'
+                          isActive ? 'text-brand' : 'text-foreground'
                         }`}>
                         {option.label}
                       </Text>
@@ -287,13 +287,13 @@ export function EventForm({ event, onClose, onSave }: EventFormProps) {
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
                       className={`rounded-full border px-4 py-2 active:opacity-80 ${
-                        isActive ? 'border-primary bg-primary' : 'border-border bg-card'
+                        isActive ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                       }`}
                       key={String(option.value)}
                       onPress={() => setReminderMinutes(option.value)}>
                       <Text
                         className={`text-sm font-medium ${
-                          isActive ? 'text-primary-foreground' : 'text-foreground'
+                          isActive ? 'text-brand' : 'text-foreground'
                         }`}>
                         {option.label}
                       </Text>

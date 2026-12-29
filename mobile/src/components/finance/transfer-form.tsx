@@ -142,7 +142,7 @@ export function TransferForm({
                 accessibilityState={{ selected: selectedId === wallet.id }}
                 className={`rounded-full border px-3 py-2 ${
                   selectedId === wallet.id
-                    ? 'border-primary bg-secondary'
+                    ? 'border-brand bg-[#eaf1ff]'
                     : 'border-border bg-card'
                 }`}
                 key={wallet.id}

@@ -15,7 +15,7 @@ import { savePlannerEvent } from '@/features/planner/event-service';
 import { savePlannerTask } from '@/features/planner/planner-service';
 import type { TransactionDraft, TransactionType } from '@/features/finance/types';
 
-export const AI_DISCLOSURE_VERSION = '2026-12-24';
+export const AI_DISCLOSURE_VERSION = '2026-12-29';
 export const AI_DAILY_LIMIT = 10;
 
 const MAX_IDR_AMOUNT = 999_999_999_999;

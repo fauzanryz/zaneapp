@@ -209,7 +209,7 @@ export function TransactionForm({
                     accessibilityState={{ selected: walletId === wallet.id }}
                     className={`rounded-full border px-3 py-2 ${
                       walletId === wallet.id
-                        ? 'border-primary bg-secondary'
+                        ? 'border-brand bg-[#eaf1ff]'
                         : 'border-border bg-card'
                     }`}
                     key={wallet.id}
@@ -243,7 +243,7 @@ export function TransactionForm({
                   accessibilityRole="button"
                   accessibilityState={{ selected: categoryId === null }}
                   className={`rounded-full border px-3 py-2 ${
-                    categoryId === null ? 'border-primary bg-secondary' : 'border-border bg-card'
+                    categoryId === null ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                   }`}
                   onPress={() => setCategoryId(null)}>
                   <Text className="text-sm text-foreground">Tanpa kategori</Text>
@@ -254,7 +254,7 @@ export function TransactionForm({
                     accessibilityState={{ selected: categoryId === category.id }}
                     className={`rounded-full border px-3 py-2 ${
                       categoryId === category.id
-                        ? 'border-primary bg-secondary'
+                        ? 'border-brand bg-[#eaf1ff]'
                         : 'border-border bg-card'
                     }`}
                     key={category.id}

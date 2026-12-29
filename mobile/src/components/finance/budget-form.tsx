@@ -139,7 +139,7 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
                   accessibilityRole="button"
                   accessibilityState={{ selected: categoryId === null }}
                   className={`rounded-full border px-3 py-2 ${
-                    categoryId === null ? 'border-primary bg-secondary' : 'border-border bg-card'
+                    categoryId === null ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                   }`}
                   onPress={() => setCategoryId(null)}>
                   <Text className="text-sm text-foreground">Tanpa kategori</Text>
@@ -150,7 +150,7 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
                     accessibilityState={{ selected: categoryId === category.id }}
                     className={`rounded-full border px-3 py-2 ${
                       categoryId === category.id
-                        ? 'border-primary bg-secondary'
+                        ? 'border-brand bg-[#eaf1ff]'
                         : 'border-border bg-card'
                     }`}
                     key={category.id}
@@ -215,9 +215,9 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
               onPress={() => setCarryOver((current) => !current)}>
               <View
                 className={`h-5 w-5 items-center justify-center rounded border ${
-                  carryOver ? 'border-primary bg-primary' : 'border-border bg-background'
+                  carryOver ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-background'
                 }`}>
-                {carryOver ? <Text className="text-xs text-primary-foreground">✓</Text> : null}
+                {carryOver ? <Text className="text-xs text-brand">✓</Text> : null}
               </View>
               <Text className="flex-1 text-sm leading-5 text-foreground">
                 Bawa sisa positif ke periode berikutnya

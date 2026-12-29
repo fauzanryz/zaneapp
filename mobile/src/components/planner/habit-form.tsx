@@ -117,13 +117,13 @@ export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
                       className={`flex-1 items-center rounded-xl border px-4 py-3 active:opacity-80 ${
-                        isActive ? 'border-primary bg-primary' : 'border-border bg-card'
+                        isActive ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
                       }`}
                       key={option.value}
                       onPress={() => setFrequency(option.value)}>
                       <Text
                         className={`text-sm font-medium ${
-                          isActive ? 'text-primary-foreground' : 'text-foreground'
+                          isActive ? 'text-brand' : 'text-foreground'
                         }`}>
                         {option.label}
                       </Text>

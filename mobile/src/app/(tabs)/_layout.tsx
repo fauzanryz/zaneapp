@@ -1,59 +1,141 @@
 import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { View, type ColorValue } from 'react-native';
+import { Children, isValidElement, useState } from 'react';
+import { Animated, Pressable, View, type ColorValue } from 'react-native';
 
 import { appColors } from '@/lib/app-theme';
 
 const colors = appColors.light;
+const activeSquare = '#f0f1f4';
 
 type TabIconProps = {
   focused: boolean;
   color: ColorValue;
-  size: number;
   name: React.ComponentProps<typeof SymbolView>['name'];
 };
 
-function TabIcon({ focused, color, name, size }: TabIconProps) {
+function TabIcon({ focused, color, name }: TabIconProps) {
+  return <SymbolView name={name} size={25} tintColor={focused ? colors.brand : color} />;
+}
+
+type TabBarButtonProps = {
+  children?: React.ReactNode;
+  onPress?: React.ComponentProps<typeof Pressable>['onPress'];
+  accessibilityState?: { selected?: boolean };
+  'aria-selected'?: boolean;
+  ariaSelected?: boolean;
+};
+
+function focusedFromChildren(children: React.ReactNode): boolean | undefined {
+  let result: boolean | undefined;
+  Children.forEach(children, (child) => {
+    if (result !== undefined || !isValidElement(child)) return;
+    if (child.type === TabIcon) {
+      const focusedProp = (child.props as { focused?: boolean }).focused;
+      if (typeof focusedProp === 'boolean') result = focusedProp;
+      return;
+    }
+    const iconProps = child.props as { activeOpacity?: number; focused?: boolean };
+    if (typeof iconProps.focused === 'boolean') {
+      result = iconProps.focused;
+      return;
+    }
+    if (typeof iconProps.activeOpacity === 'number') {
+      result = iconProps.activeOpacity > 0.5;
+      return;
+    }
+    const nestedProps = child.props as { children?: React.ReactNode };
+    if (nestedProps && typeof nestedProps === 'object' && 'children' in nestedProps) {
+      const nested = focusedFromChildren(nestedProps.children);
+      if (nested !== undefined) result = nested;
+    }
+  });
+  return result;
+}
+
+function TabBarButton(props: TabBarButtonProps) {
+  const { children, onPress } = props;
+  const [scale] = useState(() => new Animated.Value(1));
+  const [pressed, setPressed] = useState(false);
+  const focused =
+    focusedFromChildren(children) ??
+    props.accessibilityState?.selected ??
+    props['aria-selected'] ??
+    props.ariaSelected ??
+    false;
+
+  function animate(toValue: number, duration: number) {
+    Animated.timing(scale, {
+      toValue,
+      duration,
+      useNativeDriver: true,
+    }).start();
+  }
+
   return (
-    <View
-      className={`h-8 w-12 items-center justify-center rounded-full ${
-        focused ? 'bg-brand' : ''
-      }`}>
-      <SymbolView
-        name={name}
-        size={size}
-        tintColor={focused ? colors.brandForeground : color}
-      />
-    </View>
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={props.accessibilityState}
+      className="flex-1 items-center justify-center"
+      onPress={onPress}
+      style={{ flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}
+      onPressIn={() => {
+        setPressed(true);
+        animate(0.94, 90);
+      }}
+      onPressOut={() => {
+        setPressed(false);
+        animate(1, 120);
+      }}>
+      <Animated.View
+        style={{
+          transform: [{ scale }],
+          opacity: pressed ? 0.85 : 1,
+          width: '100%',
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: focused ? activeSquare : 'transparent',
+        }}>
+        {children}
+      </Animated.View>
+      {focused || pressed ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 4,
+            backgroundColor: colors.brand,
+          }}
+        />
+      ) : null}
+    </Pressable>
   );
 }
 
 export default function TabsLayout() {
+  const barHeight = 62;
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarShowLabel: true,
+        tabBarInactiveTintColor: '#6b7280',
+        tabBarShowLabel: false,
         tabBarHideOnKeyboard: true,
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          marginTop: 2,
-        },
-        tabBarItemStyle: {
-          paddingVertical: 4,
-        },
+        tabBarButton: (props) => <TabBarButton {...props} />,
         tabBarStyle: {
-          backgroundColor: colors.background,
+          backgroundColor: colors.card,
           borderTopColor: colors.border,
           borderTopWidth: 1,
           elevation: 0,
-          height: 64,
-          paddingHorizontal: 6,
-          paddingTop: 6,
-          paddingBottom: 6,
+          height: barHeight,
+          paddingHorizontal: 0,
+          paddingTop: 0,
+          paddingBottom: 0,
           shadowOpacity: 0,
         },
       }}>
@@ -62,12 +144,11 @@ export default function TabsLayout() {
         options={{
           title: 'Beranda',
           tabBarAccessibilityLabel: 'Beranda',
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ color, focused }) => (
             <TabIcon
               color={color}
               focused={focused}
               name={{ ios: 'house', android: 'home', web: 'home' }}
-              size={size}
             />
           ),
         }}
@@ -77,7 +158,7 @@ export default function TabsLayout() {
         options={{
           title: 'Keuangan',
           tabBarAccessibilityLabel: 'Keuangan',
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ color, focused }) => (
             <TabIcon
               color={color}
               focused={focused}
@@ -86,7 +167,6 @@ export default function TabsLayout() {
                 android: 'account_balance_wallet',
                 web: 'account_balance_wallet',
               }}
-              size={size}
             />
           ),
         }}
@@ -96,16 +176,11 @@ export default function TabsLayout() {
         options={{
           title: 'Asisten',
           tabBarAccessibilityLabel: 'Asisten AI',
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ color, focused }) => (
             <TabIcon
               color={color}
               focused={focused}
-              name={{
-                ios: 'bubble.left.and.bubble.right',
-                android: 'chat_bubble',
-                web: 'chat_bubble',
-              }}
-              size={size}
+              name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
             />
           ),
         }}
@@ -115,12 +190,11 @@ export default function TabsLayout() {
         options={{
           title: 'Planner',
           tabBarAccessibilityLabel: 'Planner',
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ color, focused }) => (
             <TabIcon
               color={color}
               focused={focused}
-              name={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
-              size={size}
+              name={{ ios: 'list.bullet.clipboard', android: 'assignment', web: 'assignment' }}
             />
           ),
         }}
@@ -130,12 +204,11 @@ export default function TabsLayout() {
         options={{
           title: 'Profil',
           tabBarAccessibilityLabel: 'Profil',
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ color, focused }) => (
             <TabIcon
               color={color}
               focused={focused}
               name={{ ios: 'person', android: 'person', web: 'person' }}
-              size={size}
             />
           ),
         }}

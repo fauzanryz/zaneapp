@@ -1,5 +1,13 @@
 # Documentation Changelog
 
+## 2026-12-29 - UI design system, typography and tab bar polish
+
+- Amended D-26: light theme with white cards on a soft neutral page (`#f5f6f8`), thin borders, subtle elevation and one blue accent (`#1a56db`) for active/selected states (tab bar line, chips, links, progress); destructive stays dark red.
+- Adopted Inter (400/500/600/700) via `@expo-google-fonts/inter` with a weight-mapped `Text` component, and shared components: `AppBar`, `ListCard`/`ListRow`, `IconButton`, `Skeleton`, `Button` press-scale animation.
+- Reworked every screen to list-row layouts with skeletons, pull-to-refresh on Home, sticky save footers on modal forms, compact IDR formatting (`formatIDRCompact`), and new app icon/adaptive icon/splash assets.
+- Bottom navigation (D-16) refined: icons only (sparkles for Assistant, clipboard list for Planner), square pressed/active surface with no radius, blue 4px line only on the active tab, no bottom padding; active state read from the tab icon's `activeOpacity` because `aria-selected` is not forwarded to custom `tabBarButton`.
+- AI disclosure version bumped to `2026-12-29` when the Assistant disclosure was collapsed into an expandable info row.
+
 ## 2026-12-24 - Import from ZaneApp export
 
 - Recorded D-32: append-only import from the JSON export with name/type matching for wallets and categories, id remapping for relations, skipped budgets/recurring/AI chat, and prayer-settings replacement.
