@@ -250,7 +250,7 @@ export function BudgetSection({ categories, transactions }: BudgetSectionProps) 
         </Card>
       ) : isLoading ? (
         <Card variant="subtle" className="items-center gap-2 px-4 py-6">
-          <ActivityIndicator />
+          <ActivityIndicator color="#1a56db" />
           <Text className="text-xs text-muted-foreground">Memuat anggaran...</Text>
         </Card>
       ) : budgets.length === 0 ? (

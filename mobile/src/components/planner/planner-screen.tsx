@@ -255,7 +255,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
             hitSlop={6}
             onPress={() => void updateStatus(task)}>
             {isBusy ? (
-              <ActivityIndicator size="small" />
+              <ActivityIndicator size="small" color="#1a56db" />
             ) : (
               <SymbolView
                 name={

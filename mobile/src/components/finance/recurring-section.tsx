@@ -346,7 +346,7 @@ export function RecurringSection({
         </Card>
       ) : isLoading ? (
         <View className="items-center gap-2 py-5">
-          <ActivityIndicator />
+          <ActivityIndicator color="#1a56db" />
           <Text className="text-xs text-muted-foreground">Memuat jadwal berulang...</Text>
         </View>
       ) : sortedSchedules.length === 0 ? (

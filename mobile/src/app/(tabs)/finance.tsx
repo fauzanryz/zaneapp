@@ -182,7 +182,7 @@ export default function FinanceScreen() {
 
         {isLoading ? (
           <View className="items-center gap-3 py-12">
-            <ActivityIndicator />
+            <ActivityIndicator color="#1a56db" />
             <Text className="text-sm text-muted-foreground">Memuat...</Text>
           </View>
         ) : error ? (

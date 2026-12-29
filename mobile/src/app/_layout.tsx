@@ -26,7 +26,7 @@ function RootNavigator() {
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center gap-3 bg-background">
-        <ActivityIndicator />
+        <ActivityIndicator color="#1a56db" />
         <Text className="text-sm text-muted-foreground">Memulihkan sesi...</Text>
       </View>
     );

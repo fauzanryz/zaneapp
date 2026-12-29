@@ -151,7 +151,7 @@ export default function ProfileScreen() {
             onPress={() => void handleExport()}
             right={
               isExporting ? (
-                <ActivityIndicator size="small" />
+                <ActivityIndicator size="small" color="#1a56db" />
               ) : (
                 <Text className="text-xs text-muted-foreground">JSON</Text>
               )
@@ -205,7 +205,7 @@ export default function ProfileScreen() {
             }
             right={
               isUsageLoading ? (
-                <ActivityIndicator size="small" />
+                <ActivityIndicator size="small" color="#1a56db" />
               ) : aiUsageError ? (
                 <Text className="text-xs text-destructive">Gagal dimuat</Text>
               ) : (

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, View } from 'react-native';
 
 import { PlannerScreen } from '@/components/planner/planner-screen';
 import { Screen } from '@/components/screen';
@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
+import { useAuth } from '@/contexts/use-auth';
 import { loadFinanceSnapshot } from '@/features/finance/finance-service';
 import { loadFinanceBudgets } from '@/features/finance/budget-service';
 import { loadFinanceSavingsGoals } from '@/features/finance/savings-goal-service';
@@ -21,6 +22,7 @@ import type {
   FinanceSavingsGoal,
   FinanceSnapshot,
 } from '@/features/finance/types';
+import { subscribeUserRealtime } from '@/lib/realtime';
 import { formatPlannerDate, getPlannerHomePreview } from '@/features/planner/planner-domain';
 import { loadPlannerTasks, setPlannerTaskStatus } from '@/features/planner/planner-service';
 import type { PlannerTask } from '@/features/planner/types';
@@ -72,6 +74,8 @@ function getPlannerErrorMessage(error: unknown) {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { session } = useAuth();
+  const userId = session?.user.id;
   const [snapshot, setSnapshot] = useState<FinanceSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -250,6 +254,36 @@ export default function HomeScreen() {
     const timer = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeUserRealtime(userId, () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      timer = setTimeout(() => {
+        void loadAll(() => true).then(() => setLastUpdated(new Date()));
+      }, 800);
+    });
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      unsubscribe();
+    };
+  }, [loadAll, userId]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void loadAll(() => true).then(() => setLastUpdated(new Date()));
+      }
+    });
+    return () => subscription.remove();
+  }, [loadAll]);
 
   let prayerSchedule: PrayerSchedule | null = null;
   let prayerScheduleError: string | null = null;
@@ -722,7 +756,7 @@ export default function HomeScreen() {
                   key={task.id}
                   leading={
                     togglingTaskId === task.id ? (
-                      <ActivityIndicator size="small" />
+                      <ActivityIndicator size="small" color="#1a56db" />
                     ) : (
                       <Pressable
                         accessibilityLabel={`Ubah status ${task.title}`}

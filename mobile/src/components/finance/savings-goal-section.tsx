@@ -227,7 +227,7 @@ export function SavingsGoalSection() {
         </Card>
       ) : isLoading ? (
         <View className="items-center gap-2 py-5">
-          <ActivityIndicator />
+          <ActivityIndicator color="#1a56db" />
           <Text className="text-xs text-muted-foreground">Memuat target tabungan...</Text>
         </View>
       ) : goals.length === 0 ? (

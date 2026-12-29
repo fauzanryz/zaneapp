@@ -164,7 +164,7 @@ export function DebtSection() {
         </Card>
       ) : isLoading ? (
         <View className="items-center gap-2 py-5">
-          <ActivityIndicator />
+          <ActivityIndicator color="#1a56db" />
           <Text className="text-xs text-muted-foreground">Memuat catatan utang...</Text>
         </View>
       ) : (
@@ -226,7 +226,7 @@ export function DebtSection() {
                         hitSlop={6}
                         onPress={() => void toggleSettled(debt)}>
                         {isBusy ? (
-                          <ActivityIndicator size="small" />
+                          <ActivityIndicator size="small" color="#1a56db" />
                         ) : (
                           <SymbolView
                             name={

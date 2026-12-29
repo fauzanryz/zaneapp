@@ -486,7 +486,7 @@ export default function AssistantScreen() {
           <View className="flex-1 overflow-hidden">
             {isLoading ? (
               <View className="flex-1 items-center justify-center gap-3">
-                <ActivityIndicator />
+                <ActivityIndicator color="#1a56db" />
                 <Text className="text-sm text-muted-foreground">
                   Memuat riwayat Asisten AI...
                 </Text>
