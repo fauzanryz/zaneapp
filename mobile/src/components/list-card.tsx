@@ -77,7 +77,7 @@ export function ListRow({
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
-      className={className + ' active:opacity-70'}
+      className={className + ' active:scale-[0.97] active:opacity-75'}
       onPress={onPress}>
       {content}
     </Pressable>

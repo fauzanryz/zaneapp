@@ -256,7 +256,7 @@ export function HabitSection() {
                     accessibilityLabel="Kurangi satu kali hari ini"
                     accessibilityRole="button"
                     className={`h-9 w-9 items-center justify-center rounded-full border border-border ${
-                      isBusy || countToday === 0 ? 'opacity-40' : 'bg-card active:opacity-70'
+                      isBusy || countToday === 0 ? 'opacity-40' : 'bg-card active:scale-[0.97] active:opacity-75'
                     }`}
                     disabled={isBusy || countToday === 0}
                     hitSlop={4}

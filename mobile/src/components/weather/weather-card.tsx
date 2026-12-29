@@ -80,7 +80,7 @@ export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
         <Pressable
           accessibilityLabel={error ? 'Coba muat cuaca lagi' : 'Cuaca saat ini'}
           accessibilityRole={error ? 'button' : undefined}
-          className="flex-1 flex-row items-center gap-2.5 px-4 py-3 active:opacity-70"
+          className="flex-1 flex-row items-center gap-2.5 px-4 py-3 active:scale-[0.97] active:opacity-75"
           disabled={!error}
           onPress={retry}>
           <SymbolView
@@ -109,7 +109,7 @@ export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
           <Pressable
             accessibilityLabel={`Jadwal salat: ${prayer.title}`}
             accessibilityRole="button"
-            className="flex-1 flex-row items-center justify-end gap-2 border-l border-border px-4 py-3 active:opacity-70"
+            className="flex-1 flex-row items-center justify-end gap-2 border-l border-border px-4 py-3 active:scale-[0.97] active:opacity-75"
             onPress={prayer.onPress}>
             <SymbolView
               name={{ ios: 'moon.stars', android: 'dark_mode', web: 'dark_mode' }}
@@ -121,7 +121,7 @@ export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
                 {prayer.title}
               </Text>
               {prayer.subtitle ? (
-                <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
+                <Text className="text-[12px] text-muted-foreground" numberOfLines={1}>
                   {prayer.subtitle}
                 </Text>
               ) : null}

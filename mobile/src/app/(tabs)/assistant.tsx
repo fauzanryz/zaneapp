@@ -18,6 +18,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { AmbientBackground } from '@/components/ui/ambient-background';
+import { useAuth } from '@/contexts/use-auth';
+import { subscribeUserRealtime } from '@/lib/realtime';
 import {
   confirmAssistantEventProposal,
   confirmAssistantTaskProposal,
@@ -48,12 +50,22 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Asisten AI gagal memproses permintaan.';
 }
 
+function formatMessageTime(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  return `${String(date.getHours()).padStart(2, '0')}.${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
 function formatProposalDate(dateKey: string) {
   const [year, month, day] = dateKey.split('-');
   return `${day}/${month}/${year}`;
 }
 
 export default function AssistantScreen() {
+  const { session } = useAuth();
+  const userId = session?.user.id;
   const insets = useSafeAreaInsets();
   const [showDisclosure, setShowDisclosure] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -71,6 +83,32 @@ export default function AssistantScreen() {
     draft: TransactionDraft;
   } | null>(null);
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
+
+  useEffect(() => {
+    if (!userId || !conversationId) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeUserRealtime(userId, () => {
+      if (isSending) {
+        return;
+      }
+      if (timer) {
+        clearTimeout(timer);
+      }
+      timer = setTimeout(() => {
+        void loadAssistantMessages(conversationId)
+          .then((loaded) => setMessages(loaded))
+          .catch(() => undefined);
+      }, 800);
+    });
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      unsubscribe();
+    };
+  }, [conversationId, isSending, userId]);
 
   useEffect(() => {
     let isMounted = true;
@@ -287,7 +325,12 @@ export default function AssistantScreen() {
         className={`gap-2 ${isUser ? 'max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-2.5' : 'w-full self-start'}`}
         key={message.id}>
         {isUser ? (
-          <Text className="text-[15px] leading-6 text-primary-foreground">{message.content}</Text>
+          <View className="gap-1">
+            <Text className="text-[15px] leading-6 text-primary-foreground">{message.content}</Text>
+            <Text className="self-end text-[10px] text-primary-foreground/70">
+              {formatMessageTime(message.createdAt)}
+            </Text>
+          </View>
         ) : (
           <View className="flex-row items-start gap-2.5">
             <View className="mt-1 h-8 w-8 items-center justify-center rounded-full border border-border bg-card">
@@ -307,6 +350,9 @@ export default function AssistantScreen() {
                 shadowRadius: 8,
               }}>
               <Text className="text-[15px] leading-6 text-foreground">{message.content}</Text>
+              <Text className="text-[10px] text-[#94A3B8]">
+                {formatMessageTime(message.createdAt)}
+              </Text>
             </View>
           </View>
         )}
@@ -461,7 +507,7 @@ export default function AssistantScreen() {
                 <Pressable
                   accessibilityLabel="Hapus seluruh riwayat Asisten AI"
                   accessibilityRole="button"
-                  className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70"
+                  className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:scale-[0.97] active:opacity-75"
                   disabled={isDeleting || isSending}
                   hitSlop={8}
                   onPress={confirmRemoveHistory}>
@@ -475,7 +521,7 @@ export default function AssistantScreen() {
             </View>
             <Pressable
               accessibilityRole="button"
-              className="flex-row items-center gap-1.5 self-start py-1 pr-2 active:opacity-70"
+              className="flex-row items-center gap-1.5 self-start py-1 pr-2 active:scale-[0.97] active:opacity-75"
               onPress={() => setShowDisclosure((current) => !current)}>
               <SymbolView
                 name={{ ios: 'lock.shield', android: 'privacy_tip', web: 'privacy_tip' }}
@@ -541,7 +587,7 @@ export default function AssistantScreen() {
                     {SUGGESTIONS.map((suggestion) => (
                       <Pressable
                         accessibilityRole="button"
-                        className="flex-row items-center justify-between gap-3 rounded-xl border border-border bg-secondary px-4 py-3 active:opacity-70"
+                        className="flex-row items-center justify-between gap-3 rounded-xl border border-border bg-secondary px-4 py-3 active:scale-[0.97] active:opacity-75"
                         key={suggestion}
                         onPress={() => setPrompt(suggestion)}>
                         <Text className="flex-1 text-[13px] font-medium text-foreground">

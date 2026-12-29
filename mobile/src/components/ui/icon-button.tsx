@@ -40,7 +40,7 @@ export function IconButton({
     <AnimatedPressable
       accessibilityLabel={label}
       accessibilityRole="button"
-      className={`h-10 w-10 items-center justify-center rounded-full active:opacity-70 ${container}`}
+      className={`h-10 w-10 items-center justify-center rounded-full active:scale-[0.97] active:opacity-75 ${container}`}
       disabled={disabled}
       hitSlop={4}
       onPress={onPress}

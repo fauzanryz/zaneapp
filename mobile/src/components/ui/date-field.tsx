@@ -153,7 +153,7 @@ export function DateField({
             <View className="flex-row">
               {WEEKDAYS.map((day) => (
                 <Text
-                  className="flex-1 text-center text-[11px] font-medium text-muted-foreground"
+                  className="flex-1 text-center text-[12px] font-medium text-muted-foreground"
                   key={day}>
                   {day}
                 </Text>
@@ -175,7 +175,7 @@ export function DateField({
                       accessibilityState={{ selected: isSelected }}
                       className={`h-10 w-10 items-center justify-center rounded-full ${
                         isSelected ? 'bg-brand' : isToday ? 'border border-brand' : ''
-                      } active:opacity-70`}
+                      } active:scale-[0.97] active:opacity-75`}
                       onPress={() => choose(cell)}>
                       <Text
                         className={`text-[14px] ${

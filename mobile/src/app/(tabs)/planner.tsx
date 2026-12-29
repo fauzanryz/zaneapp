@@ -97,7 +97,7 @@ export default function PlannerRoute() {
                 tintColor={isActive ? '#0F172A' : '#64748B'}
               />
               <Text
-                className={`text-[11px] ${
+                className={`text-[12px] ${
                   isActive
                     ? 'font-semibold text-foreground'
                     : 'font-medium text-muted-foreground'

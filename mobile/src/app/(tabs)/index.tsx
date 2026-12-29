@@ -425,7 +425,7 @@ export default function HomeScreen() {
             <Pressable
               accessibilityLabel="Pusat notifikasi"
               accessibilityRole="button"
-              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:opacity-70"
+              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:scale-[0.97] active:opacity-75"
               hitSlop={8}
               onPress={() => router.push('/notifications')}>
               <SymbolView
@@ -482,7 +482,7 @@ export default function HomeScreen() {
                 style={tabular}>
                 {hideBalance ? 'Rp ••••••' : formatIDRCompact(snapshot.balance)}
               </Text>
-              <Text className="text-[11px] text-[#64748B]">
+              <Text className="text-[12px] text-[#64748B]">
                 {snapshot.wallets.filter((wallet) => !wallet.isArchived).length} dompet aktif
               </Text>
             </>
@@ -503,7 +503,7 @@ export default function HomeScreen() {
         {snapshot && cashFlow7.length > 0 ? (
           <View className="gap-1.5 border-t border-border px-4 py-3">
             <View className="gap-1.5 rounded-2xl px-3 py-2.5" style={{ backgroundColor: '#EAEEF2' }}>
-              <Text className="px-1 text-[11px] text-[#64748B]">Arus kas 7 hari</Text>
+              <Text className="px-1 text-[12px] text-[#64748B]">Arus kas 7 hari</Text>
               <View className="flex-row items-end gap-2">
                 {cashFlow7.map((day) => {
                   const height = Math.max(3, Math.round((Math.abs(day.net) / cashFlowMax) * 28));
@@ -534,14 +534,14 @@ export default function HomeScreen() {
         {snapshot ? (
           <View className="flex-row border-t border-border">
             <View className="flex-1 gap-0.5 px-5 py-3">
-              <Text className="text-[11px] text-[#64748B]">Masuk bulan ini</Text>
+              <Text className="text-[12px] text-[#64748B]">Masuk bulan ini</Text>
               <Text className="text-sm font-semibold text-foreground" style={tabular}>
                 {hideBalance ? '+ Rp ••••••' : `+ ${formatIDR(snapshot.monthIncome)}`}
               </Text>
             </View>
             <View className="w-px bg-border" />
             <View className="flex-1 gap-0.5 px-5 py-3">
-              <Text className="text-[11px] text-[#64748B]">Keluar bulan ini</Text>
+              <Text className="text-[12px] text-[#64748B]">Keluar bulan ini</Text>
               <Text className="text-sm font-semibold text-foreground" style={tabular}>
                 {hideBalance ? '− Rp ••••••' : `− ${formatIDR(snapshot.monthExpense)}`}
               </Text>
@@ -560,7 +560,7 @@ export default function HomeScreen() {
           <Pressable
             accessibilityLabel={action.label}
             accessibilityRole="button"
-            className="flex-1 items-center gap-1.5 rounded-xl py-1 active:opacity-70"
+            className="flex-1 items-center gap-1.5 rounded-xl py-1 active:scale-[0.97] active:opacity-75"
             key={action.key}
             onPress={() => runQuickAction(action.key)}>
             <View
@@ -568,7 +568,7 @@ export default function HomeScreen() {
               style={{ backgroundColor: action.surface, borderColor: action.edge }}>
               <SymbolView name={action.icon} size={20} tintColor={action.tint} />
             </View>
-            <Text className="text-[11px] font-medium text-foreground">{action.label}</Text>
+            <Text className="text-[12px] font-medium text-foreground">{action.label}</Text>
           </Pressable>
         ))}
       </View>
@@ -653,7 +653,7 @@ export default function HomeScreen() {
                         {percent}%
                       </Text>
                     </View>
-                    <Text className="text-[11px] text-muted-foreground" style={tabular}>
+                    <Text className="text-[12px] text-muted-foreground" style={tabular}>
                       {formatIDR(totalSpent)} dari {formatIDR(totalLimit)}
                     </Text>
                     <View className="gap-2 pt-1">
@@ -672,7 +672,7 @@ export default function HomeScreen() {
                                 {budget.categoryName}
                               </Text>
                               <Text
-                                className={`text-[11px] ${
+                                className={`text-[12px] ${
                                   over ? 'text-destructive' : 'text-muted-foreground'
                                 }`}
                                 style={tabular}>
@@ -691,7 +691,7 @@ export default function HomeScreen() {
                         );
                       })}
                       {runningBudgets.length > topBudgets.length ? (
-                        <Text className="text-[11px] text-muted-foreground">
+                        <Text className="text-[12px] text-muted-foreground">
                           +{runningBudgets.length - topBudgets.length} anggaran lain
                         </Text>
                       ) : null}
@@ -745,7 +745,7 @@ export default function HomeScreen() {
                 <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
                   <View className="h-full rounded-full bg-[#233D4D]" style={{ width: `${percent}%` }} />
                 </View>
-                <Text className="text-[11px] text-muted-foreground" style={tabular}>
+                <Text className="text-[12px] text-muted-foreground" style={tabular}>
                   {formatIDR(activeGoal.currentAmount)} dari {formatIDR(activeGoal.targetAmount)}
                 </Text>
               </Card>
@@ -773,13 +773,13 @@ export default function HomeScreen() {
               <Text className="text-[13px] font-medium text-foreground">
                 {debtsSummary.unsettledCount} catatan belum lunas
               </Text>
-              <Text className="text-[11px] text-muted-foreground" style={tabular}>
+              <Text className="text-[12px] text-muted-foreground" style={tabular}>
                 Utang {formatIDR(debtsSummary.payableTotal)} · Piutang{' '}
                 {formatIDR(debtsSummary.receivableTotal)}
               </Text>
             </View>
             {debtsSummary.overdueCount > 0 ? (
-              <Text className="text-[11px] font-medium text-destructive">
+              <Text className="text-[12px] font-medium text-destructive">
                 {debtsSummary.overdueCount} lewat jatuh tempo
               </Text>
             ) : null}

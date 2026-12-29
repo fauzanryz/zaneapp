@@ -211,10 +211,10 @@ export default function PrayerScreen() {
               </Text>
             </View>
             <View className="gap-0.5 border-t border-border px-5 py-3">
-              <Text className="text-[11px] leading-4 text-[#64748B]">
+              <Text className="text-[12px] leading-4 text-[#64748B]">
                 {settings.latitude.toFixed(3)}, {settings.longitude.toFixed(3)} · {schedule.timeZone}
               </Text>
-              <Text className="text-[11px] leading-4 text-[#64748B]">
+              <Text className="text-[12px] leading-4 text-[#64748B]">
                 {calculationMethod} · Mazhab {madhab}
               </Text>
             </View>

@@ -17,7 +17,7 @@ export function AppBar({ title, subtitle, onBack, right }: AppBarProps) {
         <Pressable
           accessibilityLabel="Kembali"
           accessibilityRole="button"
-          className="h-10 w-10 items-center justify-center rounded-full bg-secondary active:opacity-70"
+          className="h-10 w-10 items-center justify-center rounded-full bg-secondary active:scale-[0.97] active:opacity-75"
           hitSlop={8}
           onPress={onBack}>
           <SymbolView

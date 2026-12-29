@@ -231,14 +231,14 @@ export default function FinanceScreen() {
               </View>
               <View className="flex-row border-t border-border">
                 <View className="flex-1 gap-0.5 px-5 py-3">
-                  <Text className="text-[11px] text-[#64748B]">Masuk bulan ini</Text>
+                  <Text className="text-[12px] text-[#64748B]">Masuk bulan ini</Text>
                   <Text className="text-sm font-semibold text-foreground" style={tabular}>
                     + {formatIDR(snapshot.monthIncome)}
                   </Text>
                 </View>
                 <View className="w-px bg-border" />
                 <View className="flex-1 gap-0.5 px-5 py-3">
-                  <Text className="text-[11px] text-[#64748B]">Keluar bulan ini</Text>
+                  <Text className="text-[12px] text-[#64748B]">Keluar bulan ini</Text>
                   <Text className="text-sm font-semibold text-foreground" style={tabular}>
                     − {formatIDR(snapshot.monthExpense)}
                   </Text>
@@ -373,7 +373,7 @@ export default function FinanceScreen() {
                           <Pressable
                             accessibilityLabel={(isIncome ? 'Pemasukan' : 'Pengeluaran') + ' ' + formatIDR(transaction.amount) + ', ' + categoryName}
                             accessibilityRole="button"
-                            className="min-h-14 flex-1 flex-row items-center gap-3 py-2 pl-4 active:opacity-70"
+                            className="min-h-14 flex-1 flex-row items-center gap-3 py-2 pl-4 active:scale-[0.97] active:opacity-75"
                             onPress={() => openEditForm(transaction)}>
                             <View className="h-9 w-9 items-center justify-center rounded-full bg-secondary">
                               <SymbolView

@@ -24,7 +24,7 @@ export function Badge({ label, tone = 'subtle', className }: BadgeProps) {
   const toneClass = toneClasses[tone];
   return (
     <View className={cn('self-start rounded-md border px-2 py-0.5', toneClass.container, className)}>
-      <Text className={cn('text-[11px] font-medium leading-4', toneClass.text)}>{label}</Text>
+      <Text className={cn('text-[12px] font-medium leading-4', toneClass.text)}>{label}</Text>
     </View>
   );
 }

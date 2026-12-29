@@ -87,7 +87,7 @@ export function TimeField({
             </Text>
             <View className="flex-row gap-3">
               <View className="flex-1 gap-1">
-                <Text className="text-center text-[11px] font-medium text-muted-foreground">
+                <Text className="text-center text-[12px] font-medium text-muted-foreground">
                   Jam
                 </Text>
                 <ScrollView className="h-44" showsVerticalScrollIndicator={false}>
@@ -115,7 +115,7 @@ export function TimeField({
                 </ScrollView>
               </View>
               <View className="flex-1 gap-1">
-                <Text className="text-center text-[11px] font-medium text-muted-foreground">
+                <Text className="text-center text-[12px] font-medium text-muted-foreground">
                   Menit
                 </Text>
                 <ScrollView className="h-44" showsVerticalScrollIndicator={false}>

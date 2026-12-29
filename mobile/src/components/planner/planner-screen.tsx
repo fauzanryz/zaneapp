@@ -325,7 +325,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
           <Pressable
             accessibilityLabel="Tutup"
             accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full bg-card active:opacity-70"
+            className="h-10 w-10 items-center justify-center rounded-full bg-card active:scale-[0.97] active:opacity-75"
             hitSlop={8}
             onPress={onClose}>
             <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={18} tintColor="#0F172A" />
@@ -354,7 +354,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
                   }`}>
                   {option.label}
                 </Text>
-                <Text className="text-[11px] text-muted-foreground">{filterCounts[option.value]}</Text>
+                <Text className="text-[12px] text-muted-foreground">{filterCounts[option.value]}</Text>
               </Pressable>
             );
           })}
