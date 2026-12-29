@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 
 import { TransferForm } from '@/components/finance/transfer-form';
@@ -23,6 +23,8 @@ type TransferSectionProps = {
   transfers: FinanceTransfer[];
   defaultWalletId: string;
   onChanged: (message: string) => void;
+  openFormOnMount?: boolean;
+  onFormOpened?: () => void;
 };
 
 const tabular = { fontVariant: ['tabular-nums'] } as const;
@@ -36,11 +38,28 @@ export function TransferSection({
   transfers,
   defaultWalletId,
   onChanged,
+  openFormOnMount = false,
+  onFormOpened,
 }: TransferSectionProps) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTransfer, setEditingTransfer] = useState<FinanceTransfer>();
   const [busyTransferId, setBusyTransferId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openFormOnMount) {
+      return;
+    }
+    const canOpen = wallets.filter((wallet) => !wallet.isArchived).length >= 2;
+    const timer = setTimeout(() => {
+      if (canOpen) {
+        setEditingTransfer(undefined);
+        setIsFormOpen(true);
+      }
+      onFormOpened?.();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [onFormOpened, openFormOnMount, wallets]);
 
   async function saveTransfer(
     draft: FinanceTransferDraft,

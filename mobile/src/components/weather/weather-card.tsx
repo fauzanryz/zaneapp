@@ -1,19 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 
-import { ListCard, ListRow } from '@/components/list-card';
+import { ListCard } from '@/components/list-card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { formatTemperature, type WeatherKind } from '@/features/weather/weather-domain';
 import { loadWeatherNow, type WeatherNow } from '@/features/weather/weather-service';
 
-import { Text } from '@/components/ui/text';
+type SymbolName = React.ComponentProps<typeof SymbolView>['name'];
+
 type WeatherCardProps = {
   latitude: number;
   longitude: number;
+  prayer?: {
+    title: string;
+    subtitle?: string;
+    onPress: () => void;
+  };
 };
-
-type SymbolName = React.ComponentProps<typeof SymbolView>['name'];
 
 const weatherIcons: Record<WeatherKind, SymbolName> = {
   clear: { ios: 'sun.max', android: 'wb_sunny', web: 'wb_sunny' },
@@ -26,7 +31,7 @@ const weatherIcons: Record<WeatherKind, SymbolName> = {
   storm: { ios: 'cloud.bolt.rain', android: 'thunderstorm', web: 'thunderstorm' },
 };
 
-export function WeatherCard({ latitude, longitude }: WeatherCardProps) {
+export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
   const [weather, setWeather] = useState<WeatherNow | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,42 +76,59 @@ export function WeatherCard({ latitude, longitude }: WeatherCardProps) {
 
   return (
     <ListCard>
-      {isLoading ? (
-        <View className="flex-row items-center gap-3 px-4 py-3">
-          <Skeleton height={36} width={36} />
-          <View className="flex-1 gap-1.5">
-            <Skeleton width="30%" height={10} />
-            <Skeleton width="55%" />
-          </View>
-        </View>
-      ) : error ? (
-        <ListRow
-          accessibilityLabel="Coba muat cuaca lagi"
-          divider={false}
-          leading={
-            <SymbolView
-              name={{ ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' }}
-              size={18}
-              tintColor="#b91c1c"
-            />
-          }
-          onPress={retry}
-          subtitle={`${error} Ketuk untuk coba lagi.`}
-          title="Cuaca"
-        />
-      ) : weather ? (
-        <ListRow
-          divider={false}
-          leading={<SymbolView name={weatherIcons[weather.kind]} size={18} tintColor="#0a0a0a" />}
-          right={
-            <Text className="text-xs text-muted-foreground">
-              {Math.round(weather.humidityPercent)}% · {Math.round(weather.windKph)} km/j
+      <View className="flex-row items-center">
+        <Pressable
+          accessibilityLabel={error ? 'Coba muat cuaca lagi' : 'Cuaca saat ini'}
+          accessibilityRole={error ? 'button' : undefined}
+          className="flex-1 flex-row items-center gap-2.5 px-4 py-3 active:opacity-70"
+          disabled={!error}
+          onPress={retry}>
+          <SymbolView
+            name={
+              isLoading
+                ? { ios: 'cloud', android: 'cloud', web: 'cloud' }
+                : error
+                  ? { ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' }
+                  : weatherIcons[weather?.kind ?? 'cloud']
+            }
+            size={20}
+            tintColor={error ? '#b91c1c' : '#0a0a0a'}
+          />
+          {isLoading ? (
+            <Skeleton height={14} width={84} />
+          ) : error ? (
+            <Text className="text-[13px] text-destructive">Cuaca gagal · ketuk</Text>
+          ) : weather ? (
+            <Text className="text-[13px] font-medium text-foreground" numberOfLines={1}>
+              {formatTemperature(weather.temperatureC)} · {weather.label}
             </Text>
-          }
-          subtitle="Cuaca"
-          title={`${formatTemperature(weather.temperatureC)} · ${weather.label}`}
-        />
-      ) : null}
+          ) : null}
+        </Pressable>
+
+        {prayer ? (
+          <Pressable
+            accessibilityLabel={`Jadwal salat: ${prayer.title}`}
+            accessibilityRole="button"
+            className="flex-1 flex-row items-center justify-end gap-2 border-l border-border px-4 py-3 active:opacity-70"
+            onPress={prayer.onPress}>
+            <SymbolView
+              name={{ ios: 'moon.stars', android: 'dark_mode', web: 'dark_mode' }}
+              size={18}
+              tintColor="#0a0a0a"
+            />
+            <View className="min-w-0 items-end">
+              <Text className="text-[13px] font-medium text-foreground" numberOfLines={1}>
+                {prayer.title}
+              </Text>
+              {prayer.subtitle ? (
+                <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
+                  {prayer.subtitle}
+                </Text>
+              ) : null}
+            </View>
+          </Pressable>
+        ) : null}
+      </View>
     </ListCard>
   );
 }

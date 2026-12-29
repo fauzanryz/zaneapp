@@ -54,6 +54,7 @@ export default function FinanceScreen() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const routeTransactionType =
     addType === 'income' || addType === 'expense' ? addType : undefined;
+  const routeTransferOpen = addType === 'transfer';
   const isTransactionFormOpen = isFormOpen || routeTransactionType !== undefined;
 
   useEffect(() => {
@@ -233,6 +234,8 @@ export default function FinanceScreen() {
             <TransferSection
               defaultWalletId={defaultWalletId}
               onChanged={handleFinanceChanged}
+              onFormOpened={() => router.setParams({ addType: undefined })}
+              openFormOnMount={routeTransferOpen}
               transfers={snapshot.transfers}
               wallets={snapshot.wallets}
             />
