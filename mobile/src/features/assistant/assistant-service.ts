@@ -167,6 +167,47 @@ function parseUnifiedExchange(value: unknown): AssistantExchange {
   return { userMessage, assistantMessage };
 }
 
+function parseMessageLenient(value: unknown): AssistantMessage | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const role = value.role;
+  const content = value.content;
+  if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') {
+    return null;
+  }
+  const proposalStatus = value.proposal_status ?? value.proposalStatus;
+  const transactionId = value.transaction_id ?? value.transactionId;
+  const createdAt = value.created_at ?? value.createdAt;
+  let proposal: AssistantProposal | null = null;
+  try {
+    proposal = parseProposal(value.proposal);
+  } catch {
+    proposal = null;
+  }
+  return {
+    id: typeof value.id === 'string' ? value.id : `${role}-${String(createdAt ?? Date.now())}`,
+    requestId:
+      typeof (value.request_id ?? value.requestId) === 'string'
+        ? String(value.request_id ?? value.requestId)
+        : 'unknown',
+    role,
+    content: content.slice(0, 4000),
+    proposal,
+    proposalStatus:
+      proposalStatus === 'pending' ||
+      proposalStatus === 'confirmed' ||
+      proposalStatus === 'declined'
+        ? proposalStatus
+        : 'not_applicable',
+    transactionId: typeof transactionId === 'string' ? transactionId : null,
+    createdAt:
+      typeof createdAt === 'string' && Number.isFinite(Date.parse(createdAt))
+        ? createdAt
+        : new Date().toISOString(),
+  };
+}
+
 async function getFunctionError(error: unknown) {
   if (error instanceof FunctionsHttpError && error.context instanceof Response) {
     try {
@@ -240,8 +281,13 @@ export async function loadAssistantMessages(conversationId: string) {
   for (const row of data) {
     try {
       messages.push(parseMessage(row));
-    } catch {
-      // skip corrupted message, don't fail entire load
+    } catch (parseError) {
+      // Tampilkan pesan yang tersimpan walau metadata usulan tidak valid.
+      console.warn('Pesan Asisten AI dilewati:', parseError);
+      const fallback = parseMessageLenient(row);
+      if (fallback) {
+        messages.push(fallback);
+      }
     }
   }
   return messages;

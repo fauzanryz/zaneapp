@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -20,6 +11,9 @@ import type {
 } from '@/features/planner/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
+import { TimeField } from '@/components/ui/time-field';
 type EventFormProps = {
   event?: PlannerEvent;
   onClose: () => void;
@@ -178,63 +172,48 @@ export function EventForm({ event, onClose, onSave }: EventFormProps) {
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Judul</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Judul</Text>
+              <TextField
                 accessibilityLabel="Judul agenda"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={80}
                 onChangeText={setTitle}
                 placeholder="Contoh: Kontrol dokter"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={title}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Tanggal</Text>
-              <TextInput
-                accessibilityLabel="Tanggal agenda"
-                autoCapitalize="none"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                maxLength={10}
-                onChangeText={setEventDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor="#8a8a8a"
-                value={eventDate}
-              />
+              <Text className="text-[13px] font-medium text-foreground">Tanggal</Text>
+              <DateField accessibilityLabel="Tanggal agenda" onChange={setEventDate} value={eventDate} />
             </View>
 
             <View className="flex-row gap-3">
               <View className="flex-1 gap-2">
-                <Text className="text-sm font-medium text-foreground">Jam mulai</Text>
-                <TextInput
+                <Text className="text-[13px] font-medium text-foreground">Jam mulai</Text>
+                <TimeField
                   accessibilityLabel="Jam mulai agenda"
-                  autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                  maxLength={5}
-                  onChangeText={setStartTime}
+                  allowClear
+                  onChange={setStartTime}
                   placeholder="09:00"
-                  placeholderTextColor="#8a8a8a"
                   value={startTime}
                 />
               </View>
               <View className="flex-1 gap-2">
-                <Text className="text-sm font-medium text-foreground">Jam selesai</Text>
-                <TextInput
+                <Text className="text-[13px] font-medium text-foreground">Jam selesai</Text>
+                <TimeField
                   accessibilityLabel="Jam selesai agenda"
-                  autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                  maxLength={5}
-                  onChangeText={setEndTime}
+                  allowClear
+                  onChange={setEndTime}
                   placeholder="10:30"
-                  placeholderTextColor="#8a8a8a"
                   value={endTime}
                 />
               </View>
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Pengulangan</Text>
+              <Text className="text-[13px] font-medium text-foreground">Pengulangan</Text>
               <View className="flex-row flex-wrap gap-2">
                 {recurrenceOptions.map((option) => {
                   const isActive = recurrence === option.value;
@@ -242,8 +221,8 @@ export function EventForm({ event, onClose, onSave }: EventFormProps) {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
-                      className={`rounded-full border px-4 py-2 active:opacity-80 ${
-                        isActive ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                      className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 active:scale-95 active:opacity-90 ${
+                        isActive ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                       }`}
                       key={option.value}
                       onPress={() => setRecurrence(option.value)}>
@@ -261,24 +240,15 @@ export function EventForm({ event, onClose, onSave }: EventFormProps) {
 
             {recurrence !== 'none' ? (
               <View className="gap-2">
-                <Text className="text-sm font-medium text-foreground">
+                <Text className="text-[13px] font-medium text-foreground">
                   Berulang sampai (opsional)
                 </Text>
-                <TextInput
-                  accessibilityLabel="Tanggal akhir pengulangan"
-                  autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                  maxLength={10}
-                  onChangeText={setRecurrenceUntil}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#8a8a8a"
-                  value={recurrenceUntil}
-                />
+                <DateField accessibilityLabel="Tanggal akhir pengulangan" allowClear onChange={setRecurrenceUntil} value={recurrenceUntil} />
               </View>
             ) : null}
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Pengingat</Text>
+              <Text className="text-[13px] font-medium text-foreground">Pengingat</Text>
               <View className="flex-row flex-wrap gap-2">
                 {reminderOptions.map((option) => {
                   const isActive = reminderMinutes === option.value;
@@ -286,8 +256,8 @@ export function EventForm({ event, onClose, onSave }: EventFormProps) {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
-                      className={`rounded-full border px-4 py-2 active:opacity-80 ${
-                        isActive ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                      className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 active:scale-95 active:opacity-90 ${
+                        isActive ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                       }`}
                       key={String(option.value)}
                       onPress={() => setReminderMinutes(option.value)}>
@@ -308,15 +278,15 @@ export function EventForm({ event, onClose, onSave }: EventFormProps) {
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Catatan (opsional)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Catatan (opsional)</Text>
+              <TextField
                 accessibilityLabel="Catatan agenda"
                 className="rounded-xl border border-border bg-card px-3 py-3 text-base text-foreground"
                 maxLength={200}
                 multiline
                 onChangeText={setNote}
                 placeholder="Contoh: bawa hasil lab"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={note}
               />
             </View>

@@ -20,8 +20,8 @@ Never trust a client-supplied `user_id`, role, amount calculation, model decisio
 
 ## Secrets and configuration
 
-- Never commit, paste into chat, log, or embed Gemini API keys, Supabase service-role keys, OAuth client secrets, signing credentials, or access tokens.
-- Gemini key is stored as a Supabase Edge Function secret and accessed only server-side.
+- Never commit, paste into chat, log, or embed provider AI API keys (e.g. OpenRouter), Supabase service-role keys, OAuth client secrets, signing credentials, or access tokens.
+- The AI provider key (`OPENROUTER_API_KEY`) is stored as a Supabase Edge Function secret and accessed only server-side; model selection uses `OPENROUTER_MODEL`.
 - Supabase service-role key is server-only and must not be used by the mobile app or a public Edge Function request without careful authorization.
 - Supabase project URL and publishable/anon key may be bundled in the client only when RLS is enabled and tested.
 - `.env.example` contains placeholders only; local env files and credentials are ignored by version control.

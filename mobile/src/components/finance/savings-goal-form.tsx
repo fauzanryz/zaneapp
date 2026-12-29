@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -18,6 +9,8 @@ import type {
 } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
 type SavingsGoalFormProps = {
   goal?: FinanceSavingsGoal;
   onClose: () => void;
@@ -140,60 +133,51 @@ export function SavingsGoalForm({ goal, onClose, onSave }: SavingsGoalFormProps)
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Nama target</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Nama target</Text>
+              <TextField
                 accessibilityLabel="Nama target tabungan"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={80}
                 onChangeText={setTitle}
                 placeholder="Contoh: Dana darurat"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={title}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Nominal target (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Nominal target (IDR)</Text>
+              <TextField
                 accessibilityLabel="Nominal target rupiah"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setTargetAmount}
                 placeholder="Contoh: 10000000"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={targetAmount}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Sudah terkumpul (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Sudah terkumpul (IDR)</Text>
+              <TextField
                 accessibilityLabel="Jumlah tabungan yang sudah terkumpul"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setCurrentAmount}
                 placeholder="0"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={currentAmount}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">
+              <Text className="text-[13px] font-medium text-foreground">
                 Tanggal target (opsional)
               </Text>
-              <TextInput
-                accessibilityLabel="Tanggal target tabungan"
-                autoCapitalize="none"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                maxLength={10}
-                onChangeText={setTargetDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor="#8a8a8a"
-                value={targetDate}
-              />
+              <DateField accessibilityLabel="Tanggal target tabungan" allowClear onChange={setTargetDate} value={targetDate} />
             </View>
 
             {error ? (

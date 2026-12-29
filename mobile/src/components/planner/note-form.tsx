@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -16,6 +7,8 @@ import { getLocalDateKey } from '@/features/finance/format';
 import type { PlannerNote, PlannerNoteDraft } from '@/features/planner/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
 type NoteFormProps = {
   note?: PlannerNote;
   onClose: () => void;
@@ -112,42 +105,33 @@ export function NoteForm({ note, onClose, onSave }: NoteFormProps) {
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Judul (opsional)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Judul (opsional)</Text>
+              <TextField
                 accessibilityLabel="Judul catatan"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={80}
                 onChangeText={setTitle}
                 placeholder="Contoh: Refleksi hari ini"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={title}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Tanggal</Text>
-              <TextInput
-                accessibilityLabel="Tanggal catatan"
-                autoCapitalize="none"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                maxLength={10}
-                onChangeText={setNoteDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor="#8a8a8a"
-                value={noteDate}
-              />
+              <Text className="text-[13px] font-medium text-foreground">Tanggal</Text>
+              <DateField accessibilityLabel="Tanggal catatan" onChange={setNoteDate} value={noteDate} />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Isi catatan</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Isi catatan</Text>
+              <TextField
                 accessibilityLabel="Isi catatan"
                 className="min-h-40 rounded-xl border border-border bg-card px-3 py-3 text-base text-foreground"
                 maxLength={2000}
                 multiline
                 onChangeText={setBody}
                 placeholder="Tulis apa saja..."
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 textAlignVertical="top"
                 value={body}
               />

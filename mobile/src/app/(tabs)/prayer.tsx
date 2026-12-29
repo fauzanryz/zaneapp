@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Switch, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 import { useFocusEffect } from 'expo-router';
 
 import { PrayerSettingsForm } from '@/components/prayer/prayer-settings-form';
@@ -195,26 +195,26 @@ export default function PrayerScreen() {
       {schedule && settings ? (
         <>
           {/* Next prayer hero */}
-          <Card className="gap-0 overflow-hidden border-0 bg-[#0a0a0a] p-0">
+          <Card className="gap-0 overflow-hidden p-0">
             <View className="gap-1 px-5 pb-4 pt-5">
-              <Text className="text-[13px] text-white/60">Salat berikutnya</Text>
-              <Text className="text-[20px] font-medium text-white/80">
+              <Text className="text-[12px] text-[#64748B]">Salat berikutnya</Text>
+              <Text className="text-[20px] font-medium text-foreground">
                 {schedule.nextPrayer.label}
               </Text>
               <Text
-                className="text-[40px] font-semibold leading-[46px] tracking-[-0.02em] text-white"
+                className="text-[40px] font-semibold leading-[46px] tracking-[-0.03em] text-[#233D4D]"
                 style={tabular}>
                 {formatPrayerTime(schedule.nextPrayer.time, schedule.timeZone)}
               </Text>
-              <Text className="text-sm text-white/60">
+              <Text className="text-sm text-[#64748B]">
                 {formatPrayerCountdown(schedule.nextPrayer.time, now)}
               </Text>
             </View>
-            <View className="gap-0.5 border-t border-white/10 px-5 py-3">
-              <Text className="text-[11px] leading-4 text-white/50">
+            <View className="gap-0.5 border-t border-border px-5 py-3">
+              <Text className="text-[11px] leading-4 text-[#64748B]">
                 {settings.latitude.toFixed(3)}, {settings.longitude.toFixed(3)} · {schedule.timeZone}
               </Text>
-              <Text className="text-[11px] leading-4 text-white/50">
+              <Text className="text-[11px] leading-4 text-[#64748B]">
                 {calculationMethod} · Mazhab {madhab}
               </Text>
             </View>
@@ -238,7 +238,7 @@ export default function PrayerScreen() {
                       divider={false}
                       leading={
                         <View
-                          className={`h-2 w-2 rounded-full ${isNext ? 'bg-brand' : 'bg-muted-foreground/40'}`}
+                          className={`h-2 w-2 rounded-full ${isNext ? 'bg-highlight' : 'bg-muted-foreground/40'}`}
                         />
                       }
                       right={
@@ -264,7 +264,7 @@ export default function PrayerScreen() {
             <SymbolView
               name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }}
               size={22}
-              tintColor="#6b7280"
+              tintColor="#64748B"
             />
           </View>
           <Text className="text-[15px] font-semibold text-foreground">Atur lokasi terlebih dahulu</Text>
@@ -293,7 +293,7 @@ export default function PrayerScreen() {
                 <SymbolView
                   name={{ ios: 'bell.badge', android: 'notifications_active', web: 'notifications_active' }}
                   size={18}
-                  tintColor="#0a0a0a"
+                  tintColor="#0F172A"
                 />
               </View>
               <View className="min-w-0 flex-1 gap-0.5">
@@ -309,7 +309,7 @@ export default function PrayerScreen() {
                 disabled={isTogglingNotifications}
                 onValueChange={() => void toggleNotifications()}
                 thumbColor="#ffffff"
-                trackColor={{ false: '#d9dce1', true: '#1a56db' }}
+                trackColor={{ false: '#DCE3E9', true: '#233D4D' }}
                 value={notificationsEnabled}
               />
             </View>

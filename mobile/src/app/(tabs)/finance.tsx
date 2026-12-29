@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 import { BudgetSection } from '@/components/finance/budget-section';
 import { DebtSection } from '@/components/finance/debt-section';
@@ -18,6 +18,8 @@ import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Screen } from '@/components/screen';
+import { useAuth } from '@/contexts/use-auth';
+import { subscribeUserRealtime } from '@/lib/realtime';
 import {
   deleteFinanceTransaction,
   loadFinanceSnapshot,
@@ -40,6 +42,8 @@ const tabular = { fontVariant: ['tabular-nums'] } as const;
 
 export default function FinanceScreen() {
   const router = useRouter();
+  const { session } = useAuth();
+  const userId = session?.user.id;
   const { addType } = useLocalSearchParams<{ addType?: string }>();
   const [snapshot, setSnapshot] = useState<FinanceSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -55,6 +59,7 @@ export default function FinanceScreen() {
   const routeTransactionType =
     addType === 'income' || addType === 'expense' ? addType : undefined;
   const routeTransferOpen = addType === 'transfer';
+  const [activeTab, setActiveTab] = useState<'transactions' | 'wallets' | 'budgets' | 'debts' | 'reports'>('transactions');
   const isTransactionFormOpen = isFormOpen || routeTransactionType !== undefined;
 
   useEffect(() => {
@@ -99,6 +104,25 @@ export default function FinanceScreen() {
     setError(null);
     setReloadKey((current) => current + 1);
   }, []);
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeUserRealtime(userId, () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      timer = setTimeout(() => setReloadKey((current) => current + 1), 800);
+    });
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      unsubscribe();
+    };
+  }, [userId]);
 
   function handleRecurringTransactionCreated() {
     setNotice('Transaksi berulang berhasil dicatat.');
@@ -182,7 +206,7 @@ export default function FinanceScreen() {
 
         {isLoading ? (
           <View className="items-center gap-3 py-12">
-            <ActivityIndicator color="#1a56db" />
+            <ActivityIndicator color="#233D4D" />
             <Text className="text-sm text-muted-foreground">Memuat...</Text>
           </View>
         ) : error ? (
@@ -196,74 +220,128 @@ export default function FinanceScreen() {
         ) : snapshot ? (
           <>
             {/* Balance Card */}
-            <Card className="gap-0 overflow-hidden border-0 bg-[#0a0a0a] p-0">
+            <View className="overflow-hidden rounded-3xl border border-border bg-card">
               <View className="gap-1 px-5 pb-4 pt-5">
-                <Text className="text-[13px] text-white/60">Saldo seluruh dompet</Text>
+                <Text className="text-[12px] text-[#64748B]">Saldo seluruh dompet</Text>
                 <Text
-                  className="text-[34px] font-semibold leading-10 tracking-[-0.02em] text-white"
+                  className="text-[34px] font-semibold leading-10 tracking-[-0.03em] text-foreground"
                   style={tabular}>
                   {formatIDRCompact(snapshot.balance)}
                 </Text>
               </View>
-              <View className="flex-row border-t border-white/10">
+              <View className="flex-row border-t border-border">
                 <View className="flex-1 gap-0.5 px-5 py-3">
-                  <Text className="text-[11px] text-white/50">Masuk bulan ini</Text>
-                  <Text className="text-sm font-semibold text-white" style={tabular}>
+                  <Text className="text-[11px] text-[#64748B]">Masuk bulan ini</Text>
+                  <Text className="text-sm font-semibold text-foreground" style={tabular}>
                     + {formatIDR(snapshot.monthIncome)}
                   </Text>
                 </View>
-                <View className="w-px bg-white/10" />
+                <View className="w-px bg-border" />
                 <View className="flex-1 gap-0.5 px-5 py-3">
-                  <Text className="text-[11px] text-white/50">Keluar bulan ini</Text>
-                  <Text className="text-sm font-semibold text-white" style={tabular}>
+                  <Text className="text-[11px] text-[#64748B]">Keluar bulan ini</Text>
+                  <Text className="text-sm font-semibold text-foreground" style={tabular}>
                     − {formatIDR(snapshot.monthExpense)}
                   </Text>
                 </View>
               </View>
-            </Card>
+            </View>
 
-            {/* Sections */}
-            <WalletSection
-              balances={snapshot.walletBalances}
-              onChanged={handleFinanceChanged}
-              onSelectWallet={setSelectedWalletId}
-              selectedWalletId={defaultWalletId}
-              wallets={snapshot.wallets}
-            />
+            {/* Section tabs */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-2">
+              {(
+                [
+                  { key: 'transactions', label: 'Transaksi' },
+                  { key: 'wallets', label: 'Dompet' },
+                  { key: 'budgets', label: 'Anggaran' },
+                  { key: 'debts', label: 'Utang' },
+                  { key: 'reports', label: 'Laporan' },
+                ] as const
+              ).map((tab) => {
+                const isActive =
+                  (routeTransferOpen ? 'wallets' : activeTab) === tab.key;
+                return (
+                  <Pressable
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
+                    className={`rounded-full border px-4 py-2 active:opacity-80 ${
+                      isActive ? 'border-brand bg-brand' : 'border-border bg-card'
+                    }`}
+                    key={tab.key}
+                    onPress={() => {
+                      if (addType) {
+                        router.setParams({ addType: undefined });
+                      }
+                      setActiveTab(tab.key);
+                    }}>
+                    <Text
+                      className={`text-[13px] font-medium ${
+                        isActive ? 'text-primary-foreground' : 'text-foreground'
+                      }`}>
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
 
-            <TransferSection
-              defaultWalletId={defaultWalletId}
-              onChanged={handleFinanceChanged}
-              onFormOpened={() => router.setParams({ addType: undefined })}
-              openFormOnMount={routeTransferOpen}
-              transfers={snapshot.transfers}
-              wallets={snapshot.wallets}
-            />
+            {(routeTransferOpen ? 'wallets' : routeTransactionType ? 'transactions' : activeTab) === 'wallets' ? (
+              <>
+                <WalletSection
+                  balances={snapshot.walletBalances}
+                  onChanged={handleFinanceChanged}
+                  onSelectWallet={setSelectedWalletId}
+                  selectedWalletId={defaultWalletId}
+                  wallets={snapshot.wallets}
+                />
 
-            <ReportSection
-              categories={snapshot.categories}
-              transactions={snapshot.transactions}
-            />
+                <TransferSection
+                  defaultWalletId={defaultWalletId}
+                  onChanged={handleFinanceChanged}
+                  onFormOpened={() => router.setParams({ addType: undefined })}
+                  openFormOnMount={routeTransferOpen}
+                  transfers={snapshot.transfers}
+                  wallets={snapshot.wallets}
+                />
+              </>
+            ) : null}
 
-            <BudgetSection
-              categories={snapshot.categories}
-              transactions={snapshot.transactions}
-            />
+            {(routeTransferOpen ? 'wallets' : routeTransactionType ? 'transactions' : activeTab) === 'budgets' ? (
+              <>
+                <BudgetSection
+                  categories={snapshot.categories}
+                  transactions={snapshot.transactions}
+                />
 
-            <SavingsGoalSection />
+                <SavingsGoalSection />
 
-            <DebtSection />
+                <RecurringSection
+                  categories={snapshot.categories}
+                  defaultWalletId={defaultWalletId}
+                  onTransactionCreated={handleRecurringTransactionCreated}
+                  wallets={snapshot.wallets}
+                />
+              </>
+            ) : null}
 
-            <RecurringSection
-              categories={snapshot.categories}
-              defaultWalletId={defaultWalletId}
-              onTransactionCreated={handleRecurringTransactionCreated}
-              wallets={snapshot.wallets}
-            />
+            {(routeTransferOpen ? 'wallets' : routeTransactionType ? 'transactions' : activeTab) === 'debts' ? (
+              <DebtSection />
+            ) : null}
 
-            <Button className="w-full h-12 mt-4" onPress={() => openCreateForm()}>
-              <Text className="text-primary-foreground">Tambah transaksi</Text>
-            </Button>
+            {(routeTransferOpen ? 'wallets' : routeTransactionType ? 'transactions' : activeTab) === 'reports' ? (
+              <ReportSection
+                categories={snapshot.categories}
+                transactions={snapshot.transactions}
+              />
+            ) : null}
+
+            {(routeTransferOpen ? 'wallets' : routeTransactionType ? 'transactions' : activeTab) === 'transactions' ? (
+              <>
+                <Button className="h-12 w-full" onPress={() => openCreateForm()}>
+                  <Text className="text-primary-foreground">Tambah transaksi</Text>
+                </Button>
 
             {/* Transactions List */}
             <View className="gap-4">
@@ -305,7 +383,7 @@ export default function FinanceScreen() {
                                     : { ios: 'arrow.up.right', android: 'north_east', web: 'north_east' }
                                 }
                                 size={16}
-                                tintColor={isIncome ? '#0a0a0a' : '#b91c1c'}
+                                tintColor={isIncome ? '#0F172A' : '#B91C1C'}
                               />
                             </View>
                             <View className="min-w-0 flex-1 gap-0.5">
@@ -345,6 +423,8 @@ export default function FinanceScreen() {
                 </>
               )}
             </View>
+              </>
+            ) : null}
           </>
         ) : null}
       </Screen>

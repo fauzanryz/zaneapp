@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 
 import { Text } from '@/components/ui/text';
@@ -23,7 +23,7 @@ export function AppBar({ title, subtitle, onBack, right }: AppBarProps) {
           <SymbolView
             name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
             size={20}
-            tintColor="#0a0a0a"
+            tintColor="#0F172A"
           />
         </Pressable>
       ) : null}

@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Crypto from 'expo-crypto';
 
@@ -17,6 +8,8 @@ import { toLocalNoonIsoDate } from '@/features/finance/format';
 import type { FinanceTransfer, FinanceTransferDraft, FinanceWallet } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
 type TransferFormProps = {
   wallets: FinanceWallet[];
   defaultWalletId: string;
@@ -132,7 +125,7 @@ export function TransferForm({
   ) {
     return (
       <View className="gap-2">
-        <Text className="text-sm font-medium text-foreground">{label}</Text>
+        <Text className="text-[13px] font-medium text-foreground">{label}</Text>
         <View className="flex-row flex-wrap gap-2">
           {availableWallets
             .filter((wallet) => wallet.id !== otherId)
@@ -140,9 +133,9 @@ export function TransferForm({
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: selectedId === wallet.id }}
-                className={`rounded-full border px-3 py-2 ${
+                className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
                   selectedId === wallet.id
-                    ? 'border-brand bg-[#eaf1ff]'
+                    ? 'border-brand bg-[#E9EEF3]'
                     : 'border-border bg-card'
                 }`}
                 key={wallet.id}
@@ -200,42 +193,33 @@ export function TransferForm({
             )}
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Jumlah (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Jumlah (IDR)</Text>
+              <TextField
                 accessibilityLabel="Jumlah transfer"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 100000"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={amount}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Tanggal</Text>
-              <TextInput
-                accessibilityLabel="Tanggal transfer"
-                autoCapitalize="none"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                maxLength={10}
-                onChangeText={setDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor="#8a8a8a"
-                value={date}
-              />
+              <Text className="text-[13px] font-medium text-foreground">Tanggal</Text>
+              <DateField accessibilityLabel="Tanggal transfer" onChange={setDate} value={date} />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Catatan (opsional)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Catatan (opsional)</Text>
+              <TextField
                 accessibilityLabel="Catatan transfer"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={500}
                 onChangeText={setDescription}
                 placeholder="Contoh: Pindah dana ke tabungan"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={description}
               />
             </View>

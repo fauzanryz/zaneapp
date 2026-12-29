@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -19,6 +10,8 @@ import type {
 } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
 type DebtFormProps = {
   debt?: FinanceDebt;
   onClose: () => void;
@@ -138,8 +131,8 @@ export function DebtForm({ debt, onClose, onSave }: DebtFormProps) {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: direction === option.value }}
-                  className={`flex-1 gap-1 rounded-xl border px-4 py-3 active:opacity-80 ${
-                    direction === option.value ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                  className={`flex-1 gap-1 rounded-xl border px-4 py-3 active:scale-95 active:opacity-90 ${
+                    direction === option.value ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                   }`}
                   key={option.value}
                   onPress={() => setDirection(option.value)}>
@@ -155,56 +148,47 @@ export function DebtForm({ debt, onClose, onSave }: DebtFormProps) {
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Nama pihak</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Nama pihak</Text>
+              <TextField
                 accessibilityLabel="Nama pihak yang berutang atau diberi utang"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={80}
                 onChangeText={setCounterparty}
                 placeholder="Contoh: Andi"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={counterparty}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Nominal (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Nominal (IDR)</Text>
+              <TextField
                 accessibilityLabel="Nominal utang rupiah"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 50000"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={amount}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Jatuh tempo (opsional)</Text>
-              <TextInput
-                accessibilityLabel="Tanggal jatuh tempo utang"
-                autoCapitalize="none"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                maxLength={10}
-                onChangeText={setDueDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor="#8a8a8a"
-                value={dueDate}
-              />
+              <Text className="text-[13px] font-medium text-foreground">Jatuh tempo (opsional)</Text>
+              <DateField accessibilityLabel="Tanggal jatuh tempo utang" allowClear onChange={setDueDate} value={dueDate} />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Catatan (opsional)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Catatan (opsional)</Text>
+              <TextField
                 accessibilityLabel="Catatan utang"
                 className="rounded-xl border border-border bg-card px-3 py-3 text-base text-foreground"
                 maxLength={200}
                 multiline
                 onChangeText={setNote}
                 placeholder="Contoh: Talangan servis motor"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={note}
               />
             </View>

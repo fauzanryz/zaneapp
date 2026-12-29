@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -19,6 +10,7 @@ import type {
 } from '@/features/planner/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
 type HabitFormProps = {
   habit?: PlannerHabit;
   onClose: () => void;
@@ -95,20 +87,20 @@ export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Nama kebiasaan</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Nama kebiasaan</Text>
+              <TextField
                 accessibilityLabel="Nama kebiasaan"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={80}
                 onChangeText={setName}
                 placeholder="Contoh: Baca 10 menit"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={name}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Periode</Text>
+              <Text className="text-[13px] font-medium text-foreground">Periode</Text>
               <View className="flex-row gap-2">
                 {frequencyOptions.map((option) => {
                   const isActive = frequency === option.value;
@@ -116,8 +108,8 @@ export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
-                      className={`flex-1 items-center rounded-xl border px-4 py-3 active:opacity-80 ${
-                        isActive ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                      className={`flex-1 items-center rounded-xl border px-4 py-3 active:scale-95 active:opacity-90 ${
+                        isActive ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                       }`}
                       key={option.value}
                       onPress={() => setFrequency(option.value)}>
@@ -134,7 +126,7 @@ export function HabitForm({ habit, onClose, onSave }: HabitFormProps) {
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">
+              <Text className="text-[13px] font-medium text-foreground">
                 Target per {frequency === 'weekly' ? 'minggu' : 'hari'}
               </Text>
               <View className="flex-row items-center gap-3">

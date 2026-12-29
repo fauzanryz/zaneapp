@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 
 import { RecurringForm } from '@/components/finance/recurring-form';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ import type {
 } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { Skeleton } from '@/components/ui/skeleton';
 type RecurringSectionProps = {
   categories: FinanceCategory[];
   wallets: FinanceWallet[];
@@ -345,10 +346,17 @@ export function RecurringSection({
           </CardContent>
         </Card>
       ) : isLoading ? (
-        <View className="items-center gap-2 py-5">
-          <ActivityIndicator color="#1a56db" />
-          <Text className="text-xs text-muted-foreground">Memuat jadwal berulang...</Text>
-        </View>
+        <Card variant="subtle" className="gap-3 px-4 py-4">
+          {[0, 1].map((row) => (
+            <View className="flex-row items-center gap-3" key={row}>
+              <Skeleton height={36} width={36} />
+              <View className="flex-1 gap-1.5">
+                <Skeleton width={row === 0 ? '55%' : '42%'} />
+                <Skeleton height={10} width="30%" />
+              </View>
+            </View>
+          ))}
+        </Card>
       ) : sortedSchedules.length === 0 ? (
         <Card>
           <CardHeader>

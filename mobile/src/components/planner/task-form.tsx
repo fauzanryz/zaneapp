@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,6 +18,9 @@ import type {
 } from '@/features/planner/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
+import { TimeField } from '@/components/ui/time-field';
 type TaskFormProps = {
   task?: PlannerTask;
   onClose: () => void;
@@ -116,16 +120,18 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
   }
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-background"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-8 pt-5"
-        keyboardShouldPersistTaps="handled">
+    <Modal animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet" visible>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+        <KeyboardAvoidingView
+          className="flex-1"
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-6 pt-4"
+            keyboardShouldPersistTaps="handled">
         <View className="flex-row items-start justify-between gap-4">
           <View className="flex-1 gap-1">
-            <Text className="text-[26px] font-semibold tracking-tight text-foreground">
+            <Text className="text-[20px] font-semibold tracking-tight text-foreground">
               {task ? 'Edit tugas' : 'Tugas baru'}
             </Text>
             <Text className="text-sm leading-5 text-muted-foreground">
@@ -143,42 +149,42 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">Judul tugas</Text>
-          <TextInput
+          <Text className="text-[13px] font-medium text-foreground">Judul tugas</Text>
+          <TextField
             accessibilityLabel="Judul tugas"
             className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
             maxLength={PLANNER_TITLE_MAX_LENGTH}
             onChangeText={setTitle}
             placeholder="Contoh: Rapikan meja kerja"
-            placeholderTextColor="#8a8a8a"
+            placeholderTextColor="#94A3B8"
             value={title}
           />
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">Deskripsi (opsional)</Text>
-          <TextInput
+          <Text className="text-[13px] font-medium text-foreground">Deskripsi (opsional)</Text>
+          <TextField
             accessibilityLabel="Deskripsi tugas"
             className="min-h-24 rounded-xl border border-border bg-card px-3 py-3 text-base text-foreground"
             maxLength={PLANNER_DESCRIPTION_MAX_LENGTH}
             multiline
             onChangeText={setDescription}
             placeholder="Tambahkan catatan singkat"
-            placeholderTextColor="#8a8a8a"
+            placeholderTextColor="#94A3B8"
             textAlignVertical="top"
             value={description}
           />
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">Status</Text>
+          <Text className="text-[13px] font-medium text-foreground">Status</Text>
           <View className="flex-row flex-wrap gap-2">
             {statuses.map((option) => (
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: status === option.value }}
-                className={`rounded-full border px-3 py-2 ${
-                  status === option.value ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
+                  status === option.value ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                 }`}
                 key={option.value}
                 onPress={() => setStatus(option.value)}>
@@ -189,15 +195,15 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">Prioritas</Text>
+          <Text className="text-[13px] font-medium text-foreground">Prioritas</Text>
           <View className="flex-row flex-wrap gap-2">
             {priorities.map((option) => (
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: priority === option.value }}
-                className={`rounded-full border px-3 py-2 ${
+                className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
                   priority === option.value
-                    ? 'border-brand bg-[#eaf1ff]'
+                    ? 'border-brand bg-[#E9EEF3]'
                     : 'border-border bg-card'
                 }`}
                 key={option.value}
@@ -209,15 +215,12 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">Tenggat (opsional)</Text>
-          <TextInput
+          <Text className="text-[13px] font-medium text-foreground">Tenggat (opsional)</Text>
+          <DateField
             accessibilityLabel="Tanggal tenggat tugas"
-            autoCapitalize="none"
-            className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-            maxLength={10}
-            onChangeText={setDueDate}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor="#8a8a8a"
+            allowClear
+            onChange={setDueDate}
+            placeholder="Tanpa tenggat"
             value={dueDate}
           />
           <Text className="text-xs leading-5 text-muted-foreground">
@@ -226,7 +229,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
         </View>
 
         <View className="gap-2 rounded-xl border border-border bg-card p-4">
-          <Text className="text-sm font-medium text-foreground">Pengingat harian (opsional)</Text>
+          <Text className="text-[13px] font-medium text-foreground">Pengingat harian (opsional)</Text>
           {Platform.OS === 'web' ? (
             <Text className="text-xs leading-5 text-muted-foreground">
               Pengingat push hanya tersedia di aplikasi Android/iOS.
@@ -237,28 +240,22 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
           ) : (
             <>
               <View className="gap-2">
-                <Text className="text-xs text-muted-foreground">Tanggal pertama · YYYY-MM-DD</Text>
-                <TextInput
+                <Text className="text-xs text-muted-foreground">Tanggal pertama</Text>
+                <DateField
                   accessibilityLabel="Tanggal pertama pengingat"
-                  autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                  maxLength={10}
-                  onChangeText={setReminderDate}
-                  placeholder="2026-12-25"
-                  placeholderTextColor="#8a8a8a"
+                  allowClear
+                  onChange={setReminderDate}
+                  placeholder="Pilih tanggal"
                   value={reminderDate}
                 />
               </View>
               <View className="gap-2">
-                <Text className="text-xs text-muted-foreground">Jam · format 24 jam</Text>
-                <TextInput
+                <Text className="text-xs text-muted-foreground">Jam pengingat</Text>
+                <TimeField
                   accessibilityLabel="Jam pengingat"
-                  autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                  maxLength={5}
-                  onChangeText={setReminderTime}
+                  allowClear
+                  onChange={setReminderTime}
                   placeholder="09:00"
-                  placeholderTextColor="#8a8a8a"
                   value={reminderTime}
                 />
               </View>
@@ -276,16 +273,22 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
             {error}
           </Text>
         ) : null}
-        <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
-          {isSaving ? (
-            <ActivityIndicator color="#ffffff" />
-          ) : (
-            <Text className="text-primary-foreground">
-              {task ? 'Simpan perubahan' : 'Simpan tugas'}
-            </Text>
-          )}
-        </Button>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          </ScrollView>
+          <View className="border-t border-border bg-background px-5 pb-3 pt-3">
+            <View className="mx-auto w-full max-w-[680px]">
+              <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
+                {isSaving ? (
+                  <ActivityIndicator color="#ffffff" />
+                ) : (
+                  <Text className="text-primary-foreground">
+                    {task ? 'Simpan perubahan' : 'Simpan tugas'}
+                  </Text>
+                )}
+              </Button>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </Modal>
   );
 }

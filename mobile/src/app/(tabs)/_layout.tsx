@@ -1,12 +1,12 @@
 import { Tabs } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 import { Children, isValidElement, useState } from 'react';
 import { Animated, Pressable, View, type ColorValue } from 'react-native';
 
 import { appColors } from '@/lib/app-theme';
 
 const colors = appColors.light;
-const activeSquare = '#f0f1f4';
+const activeSquare = '#E9EEF3';
 
 type TabIconProps = {
   focused: boolean;
@@ -106,8 +106,8 @@ function TabBarButton(props: TabBarButtonProps) {
             top: 0,
             left: 0,
             right: 0,
-            height: 4,
-            backgroundColor: colors.brand,
+            height: focused ? 3 : 2,
+            backgroundColor: focused ? '#E08A3C' : colors.brand,
           }}
         />
       ) : null}
@@ -123,7 +123,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: '#6b7280',
+        tabBarInactiveTintColor: '#64748B',
         tabBarShowLabel: false,
         tabBarHideOnKeyboard: true,
         tabBarButton: (props) => <TabBarButton {...props} />,

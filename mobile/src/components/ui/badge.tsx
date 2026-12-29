@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { cn } from '@/lib/utils';
 
 import { Text } from '@/components/ui/text';
-type BadgeTone = 'solid' | 'outline' | 'subtle' | 'danger' | 'positive';
+type BadgeTone = 'solid' | 'outline' | 'subtle' | 'danger' | 'positive' | 'brand';
 
 const toneClasses: Record<BadgeTone, { container: string; text: string }> = {
   solid: { container: 'border-transparent bg-primary', text: 'text-primary-foreground' },
@@ -11,6 +11,7 @@ const toneClasses: Record<BadgeTone, { container: string; text: string }> = {
   subtle: { container: 'border-transparent bg-secondary', text: 'text-secondary-foreground' },
   danger: { container: 'border-transparent bg-destructive/15', text: 'text-destructive' },
   positive: { container: 'border-transparent bg-success/15', text: 'text-success' },
+  brand: { container: 'border-transparent bg-brand/10', text: 'text-brand' },
 };
 
 type BadgeProps = {

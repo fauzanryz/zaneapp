@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Platform, Pressable, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 import { WalletForm } from '@/components/finance/wallet-form';
 import { Card } from '@/components/ui/card';
@@ -157,7 +157,7 @@ export function WalletSection({
                         : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }
                     }
                     size={22}
-                    tintColor={isSelected ? '#1a56db' : wallet.isArchived ? '#d9dce1' : '#0a0a0a'}
+                    tintColor={isSelected ? '#233D4D' : wallet.isArchived ? '#DCE3E9' : '#0F172A'}
                   />
                 </Pressable>
                 <View className="min-w-0 flex-1 gap-0.5">

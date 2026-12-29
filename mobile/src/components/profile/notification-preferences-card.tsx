@@ -88,7 +88,7 @@ export function NotificationPreferencesCard() {
               disabled={isBusy || status === 'unsupported'}
               onValueChange={() => void toggleEventReminders()}
               thumbColor="#ffffff"
-              trackColor={{ false: '#d9dce1', true: '#1a56db' }}
+              trackColor={{ false: '#DCE3E9', true: '#233D4D' }}
               value={eventReminders}
             />
           }

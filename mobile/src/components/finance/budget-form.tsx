@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -19,6 +10,8 @@ import type {
 } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
 type BudgetFormProps = {
   categories: FinanceCategory[];
   budget?: FinanceBudget;
@@ -133,13 +126,13 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Kategori</Text>
+              <Text className="text-[13px] font-medium text-foreground">Kategori</Text>
               <View className="flex-row flex-wrap gap-2">
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: categoryId === null }}
-                  className={`rounded-full border px-3 py-2 ${
-                    categoryId === null ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                  className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
+                    categoryId === null ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                   }`}
                   onPress={() => setCategoryId(null)}>
                   <Text className="text-sm text-foreground">Tanpa kategori</Text>
@@ -148,9 +141,9 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ selected: categoryId === category.id }}
-                    className={`rounded-full border px-3 py-2 ${
+                    className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
                       categoryId === category.id
-                        ? 'border-brand bg-[#eaf1ff]'
+                        ? 'border-brand bg-[#E9EEF3]'
                         : 'border-border bg-card'
                     }`}
                     key={category.id}
@@ -162,45 +155,27 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Batas anggaran (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Batas anggaran (IDR)</Text>
+              <TextField
                 accessibilityLabel="Batas anggaran rupiah"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 500000"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={amount}
               />
             </View>
 
             <View className="flex-row gap-3">
               <View className="min-w-0 flex-1 gap-2">
-                <Text className="text-sm font-medium text-foreground">Tanggal mulai</Text>
-                <TextInput
-                  accessibilityLabel="Tanggal mulai anggaran"
-                  autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                  maxLength={10}
-                  onChangeText={setPeriodStart}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#8a8a8a"
-                  value={periodStart}
-                />
+                <Text className="text-[13px] font-medium text-foreground">Tanggal mulai</Text>
+                <DateField accessibilityLabel="Tanggal mulai anggaran" onChange={setPeriodStart} value={periodStart} />
               </View>
               <View className="min-w-0 flex-1 gap-2">
-                <Text className="text-sm font-medium text-foreground">Tanggal akhir</Text>
-                <TextInput
-                  accessibilityLabel="Tanggal akhir anggaran"
-                  autoCapitalize="none"
-                  className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                  maxLength={10}
-                  onChangeText={setPeriodEnd}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#8a8a8a"
-                  value={periodEnd}
-                />
+                <Text className="text-[13px] font-medium text-foreground">Tanggal akhir</Text>
+                <DateField accessibilityLabel="Tanggal akhir anggaran" onChange={setPeriodEnd} value={periodEnd} />
               </View>
             </View>
             <Text className="text-xs leading-5 text-muted-foreground">
@@ -215,7 +190,7 @@ export function BudgetForm({ categories, budget, onClose, onSave }: BudgetFormPr
               onPress={() => setCarryOver((current) => !current)}>
               <View
                 className={`h-5 w-5 items-center justify-center rounded border ${
-                  carryOver ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-background'
+                  carryOver ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-background'
                 }`}>
                 {carryOver ? <Text className="text-xs text-brand">✓</Text> : null}
               </View>

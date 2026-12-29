@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 import { Card } from '@/components/ui/card';
 
@@ -57,7 +57,7 @@ export function ListRow({
         <SymbolView
           name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
           size={16}
-          tintColor="#6b7280"
+          tintColor="#64748B"
         />
       ) : null}
     </>

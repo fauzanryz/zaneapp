@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TaskForm } from '@/components/planner/task-form';
@@ -255,7 +255,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
             hitSlop={6}
             onPress={() => void updateStatus(task)}>
             {isBusy ? (
-              <ActivityIndicator size="small" color="#1a56db" />
+              <ActivityIndicator size="small" color="#233D4D" />
             ) : (
               <SymbolView
                 name={
@@ -266,7 +266,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
                       : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }
                 }
                 size={22}
-                tintColor={isDone ? '#1a56db' : '#0a0a0a'}
+                tintColor={isDone ? '#233D4D' : '#0F172A'}
               />
             )}
           </Pressable>
@@ -286,7 +286,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
               <SymbolView
                 name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
                 size={18}
-                tintColor="#6b7280"
+                tintColor="#64748B"
               />
             </Pressable>
             <Pressable
@@ -299,7 +299,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
               <SymbolView
                 name={{ ios: 'trash', android: 'delete', web: 'delete' }}
                 size={18}
-                tintColor="#b91c1c"
+                tintColor="#B91C1C"
               />
             </Pressable>
           </View>
@@ -328,7 +328,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
             className="h-10 w-10 items-center justify-center rounded-full bg-card active:opacity-70"
             hitSlop={8}
             onPress={onClose}>
-            <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={18} tintColor="#0a0a0a" />
+            <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={18} tintColor="#0F172A" />
           </Pressable>
         </View>
       ) : null}
@@ -419,7 +419,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
             <SymbolView
               name={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
               size={22}
-              tintColor="#6b7280"
+              tintColor="#64748B"
             />
           </View>
           <Text className="text-[15px] font-semibold text-foreground">

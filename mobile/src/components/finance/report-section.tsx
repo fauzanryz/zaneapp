@@ -159,7 +159,7 @@ export function ReportSection({ categories, transactions }: ReportSectionProps) 
                 </View>
                 <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
                   <View
-                    className="h-full rounded-full bg-brand"
+                    className="h-full rounded-full bg-highlight"
                     style={{
                       width: `${maxCategoryValue > 0 ? (category.amount / maxCategoryValue) * 100 : 0}%`,
                     }}

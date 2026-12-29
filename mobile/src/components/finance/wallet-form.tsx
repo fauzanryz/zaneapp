@@ -1,20 +1,12 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import type { FinanceWallet, FinanceWalletDraft } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
 type WalletFormProps = {
   wallet?: FinanceWallet;
   onClose: () => void;
@@ -91,28 +83,28 @@ export function WalletForm({ wallet, onClose, onSave }: WalletFormProps) {
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Nama dompet</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Nama dompet</Text>
+              <TextField
                 accessibilityLabel="Nama dompet"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={80}
                 onChangeText={setName}
                 placeholder="Contoh: Tunai, Bank utama"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={name}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Saldo awal (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Saldo awal (IDR)</Text>
+              <TextField
                 accessibilityLabel="Saldo awal dompet"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setOpeningBalance}
                 placeholder="0"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={openingBalance}
               />
             </View>

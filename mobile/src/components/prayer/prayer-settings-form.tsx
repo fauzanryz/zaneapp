@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,6 +23,7 @@ import type {
 } from '@/features/prayer/prayer-service';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
 type PrayerSettingsFormProps = {
   settings: PrayerSettings | null;
   onSave: (draft: PrayerSettingsDraft) => Promise<PrayerSettings>;
@@ -75,14 +76,14 @@ function SelectionChips<T extends string>({
 }) {
   return (
     <View className="gap-2">
-      <Text className="text-sm font-medium text-foreground">{label}</Text>
+      <Text className="text-[13px] font-medium text-foreground">{label}</Text>
       <View className="flex-row flex-wrap gap-2">
         {options.map((option) => (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected: selected === option.value }}
-            className={`rounded-full border px-3 py-2 ${
-              selected === option.value ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+            className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
+              selected === option.value ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
             }`}
             key={option.value}
             onPress={() => onSelect(option.value)}>
@@ -187,28 +188,28 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
 
         <View className="flex-row gap-3">
           <View className="min-w-0 flex-1 gap-2">
-            <Text className="text-sm font-medium text-foreground">Lintang</Text>
-            <TextInput
+            <Text className="text-[13px] font-medium text-foreground">Lintang</Text>
+            <TextField
               accessibilityLabel="Koordinat lintang"
               autoCapitalize="none"
               className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
               keyboardType="numbers-and-punctuation"
               onChangeText={setLatitude}
               placeholder="-6.208"
-              placeholderTextColor="#8a8a8a"
+              placeholderTextColor="#94A3B8"
               value={latitude}
             />
           </View>
           <View className="min-w-0 flex-1 gap-2">
-            <Text className="text-sm font-medium text-foreground">Bujur</Text>
-            <TextInput
+            <Text className="text-[13px] font-medium text-foreground">Bujur</Text>
+            <TextField
               accessibilityLabel="Koordinat bujur"
               autoCapitalize="none"
               className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
               keyboardType="numbers-and-punctuation"
               onChangeText={setLongitude}
               placeholder="106.845"
-              placeholderTextColor="#8a8a8a"
+              placeholderTextColor="#94A3B8"
               value={longitude}
             />
           </View>
@@ -234,7 +235,7 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
         />
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">Zona waktu tampilan</Text>
+          <Text className="text-[13px] font-medium text-foreground">Zona waktu tampilan</Text>
           <View className="flex-row flex-wrap gap-2">
             {PRAYER_TIMEZONE_OPTIONS.map((option) => {
               const isActive = timeZone === option.value;
@@ -242,8 +243,8 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: isActive }}
-                  className={`rounded-full border px-3 py-2 ${
-                    isActive ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                  className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
+                    isActive ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                   }`}
                   key={option.value ?? 'device'}
                   onPress={() => setTimeZone(option.value)}>
@@ -259,7 +260,7 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">Penyesuaian menit per salat</Text>
+          <Text className="text-[13px] font-medium text-foreground">Penyesuaian menit per salat</Text>
           <Text className="text-xs leading-5 text-muted-foreground">
             Positif memperlambat, negatif mempercepat. Dipakai untuk menyesuaikan dengan jadwal
             masjid setempat; rentang -60 sampai 60 menit.

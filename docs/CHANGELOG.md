@@ -1,5 +1,11 @@
 # Documentation Changelog
 
+## 2026-12-29 - AI provider moved to OpenRouter
+
+- Edge function `ai-unified` now calls OpenRouter chat completions (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, default `openai/gpt-4o-mini`) with JSON-object output instead of Gemini; user-facing copy and disclosure no longer mention Gemini.
+- Disclosure text updated; the client disclosure version stays `2026-12-29` and the edge function now checks the same constant.
+- Added `TextField` (focus border) and `DateField` (calendar modal) form components; date inputs across finance/planner forms switched from typed YYYY-MM-DD to the calendar picker, and option chips reshaped to rounded tiles.
+
 ## 2026-12-29 - UI design system, typography and tab bar polish
 
 - Amended D-26: light theme with white cards on a soft neutral page (`#f5f6f8`), thin borders, subtle elevation and one blue accent (`#1a56db`) for active/selected states (tab bar line, chips, links, progress); destructive stays dark red.

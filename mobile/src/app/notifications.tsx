@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 
 import { Screen } from '@/components/screen';
@@ -172,7 +172,7 @@ export default function NotificationsScreen() {
                   <SymbolView
                     name={{ ios: 'moon.stars', android: 'dark_mode', web: 'dark_mode' }}
                     size={18}
-                    tintColor="#0a0a0a"
+                    tintColor="#0F172A"
                   />
                 }
                 onPress={() => router.push('/prayer')}
@@ -202,7 +202,7 @@ export default function NotificationsScreen() {
                       <SymbolView
                         name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
                         size={18}
-                        tintColor="#0a0a0a"
+                        tintColor="#0F172A"
                       />
                     }
                     subtitle={row.detail}
@@ -233,7 +233,7 @@ export default function NotificationsScreen() {
                       <SymbolView
                         name={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
                         size={18}
-                        tintColor="#0a0a0a"
+                        tintColor="#0F172A"
                       />
                     }
                     subtitle={row.detail}

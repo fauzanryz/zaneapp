@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 export const Colors = {
   light: {
     text: '#F7F7F7',
-    background: '#000000',
+    background: '#0F172A',
     backgroundElement: '#121212',
     backgroundSelected: '#262626',
     textSecondary: '#A8A8A8',
@@ -12,7 +12,7 @@ export const Colors = {
   },
   dark: {
     text: '#F7F7F7',
-    background: '#000000',
+    background: '#0F172A',
     backgroundElement: '#121212',
     backgroundSelected: '#262626',
     textSecondary: '#A8A8A8',

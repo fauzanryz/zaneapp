@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Animated, Pressable } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 type IconButtonProps = {
   name: React.ComponentProps<typeof SymbolView>['name'];
@@ -29,7 +29,7 @@ export function IconButton({
       : variant === 'outline'
         ? 'bg-card border border-border'
         : '';
-  const tint = tone === 'destructive' ? '#b91c1c' : tone === 'muted' ? '#6b7280' : variant === 'solid' ? '#ffffff' : '#0a0a0a';
+  const tint = tone === 'destructive' ? '#B91C1C' : tone === 'muted' ? '#64748B' : variant === 'solid' ? '#ffffff' : '#0F172A';
   const [scale] = useState(() => new Animated.Value(1));
 
   function animate(toValue: number, duration: number) {

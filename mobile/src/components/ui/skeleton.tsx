@@ -30,7 +30,7 @@ export function Skeleton({ className, width = '100%', height = 14, dark = false 
           height,
           opacity,
           borderRadius: height / 2,
-          backgroundColor: dark ? 'rgba(255,255,255,0.18)' : '#e6e8ec',
+          backgroundColor: dark ? 'rgba(255,255,255,0.18)' : '#DCE3E9',
         },
       ]}
       className={className}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Share, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 import { DeleteAccountForm } from '@/components/profile/delete-account-form';
 import { ImportDataForm } from '@/components/profile/import-data-form';
@@ -124,7 +124,7 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }}
                 size={18}
-                tintColor="#b91c1c"
+                tintColor="#B91C1C"
               />
             }
             onPress={() => void signOut()}
@@ -145,13 +145,13 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'square.and.arrow.up', android: 'upload', web: 'upload' }}
                 size={18}
-                tintColor="#0a0a0a"
+                tintColor="#0F172A"
               />
             }
             onPress={() => void handleExport()}
             right={
               isExporting ? (
-                <ActivityIndicator size="small" color="#1a56db" />
+                <ActivityIndicator size="small" color="#233D4D" />
               ) : (
                 <Text className="text-xs text-muted-foreground">JSON</Text>
               )
@@ -163,7 +163,7 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'square.and.arrow.down', android: 'download', web: 'download' }}
                 size={18}
-                tintColor="#0a0a0a"
+                tintColor="#0F172A"
               />
             }
             onPress={() => setIsImportOpen(true)}
@@ -175,7 +175,7 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'trash', android: 'delete', web: 'delete' }}
                 size={18}
-                tintColor="#b91c1c"
+                tintColor="#B91C1C"
               />
             }
             onPress={() => setIsDeleteOpen(true)}
@@ -200,12 +200,12 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
                 size={18}
-                tintColor="#0a0a0a"
+                tintColor="#0F172A"
               />
             }
             right={
               isUsageLoading ? (
-                <ActivityIndicator size="small" color="#1a56db" />
+                <ActivityIndicator size="small" color="#233D4D" />
               ) : aiUsageError ? (
                 <Text className="text-xs text-destructive">Gagal dimuat</Text>
               ) : (

@@ -2,15 +2,19 @@ import '@supabase/functions-js/edge-runtime.d.ts';
 import { withSupabase } from '@supabase/server';
 
 import {
-  getModelResponseMetadata,
   getUserIdFromClaims,
   isRecordValue,
   parseAssistantRequest,
   parseUnifiedModelResult,
 } from '../_shared/ai-unified.ts';
 
-const DISCLOSURE_VERSION = '2026-12-24';
-const GEMINI_MODEL_DEFAULT = 'gemini-helium';
+const DISCLOSURE_VERSION = '2026-12-29';
+const OPENROUTER_MODEL_FALLBACKS = [
+  'z-ai/glm-5.3:free',
+  'google/gemma-4-31b-it:free',
+  'nvidia/nemotron-3.5-super-vl:free',
+];
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const MAX_REQUEST_BODY_LENGTH = 8192;
 const MAX_PROVIDER_RESPONSE_LENGTH = 64_000;
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -88,23 +92,48 @@ function toClientMessage(value: Record<string, unknown>) {
 }
 
 function extractModelText(value: unknown) {
-  if (!isRecordValue(value) || !Array.isArray(value.candidates)) {
+  if (!isRecordValue(value) || !Array.isArray(value.choices)) {
     return null;
   }
-  const candidate = value.candidates[0];
-  if (!isRecordValue(candidate) || !isRecordValue(candidate.content)) {
+  const choice = value.choices[0];
+  if (!isRecordValue(choice) || !isRecordValue(choice.message)) {
     return null;
   }
-  const parts = candidate.content.parts;
-  if (!Array.isArray(parts)) {
+  const content = choice.message.content;
+  if (typeof content === 'string') {
+    return content.trim().length > 0 ? content : null;
+  }
+  if (Array.isArray(content)) {
+    const text = content
+      .filter(isRecordValue)
+      .map((part) => part.text)
+      .filter((part): part is string => typeof part === 'string')
+      .join('');
+    return text.trim().length > 0 ? text : null;
+  }
+  return null;
+}
+
+function extractJsonObject(text: string) {
+  let cleaned = text.trim();
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/```$/i, '').trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start !== -1 && end > start) {
+    cleaned = cleaned.slice(start, end + 1);
+  }
+  return cleaned;
+}
+
+function getProviderFinishReason(value: unknown) {
+  if (!isRecordValue(value) || !Array.isArray(value.choices)) {
     return null;
   }
-  const text = parts
-    .filter(isRecordValue)
-    .map((part) => part.text)
-    .filter((part): part is string => typeof part === 'string')
-    .join('');
-  return text.length > 0 ? text : null;
+  const choice = value.choices[0];
+  if (!isRecordValue(choice)) {
+    return null;
+  }
+  return typeof choice.finish_reason === 'string' ? choice.finish_reason : null;
 }
 
 async function findSavedExchange(
@@ -302,7 +331,7 @@ const authenticatedHandler = withSupabase(
 
     if (!isRecordValue(body) || body.disclosureVersion !== DISCLOSURE_VERSION) {
       return jsonResponse(
-        { error: 'Pemberitahuan penggunaan Gemini sudah diperbarui. Muat ulang aplikasi.' },
+        { error: 'Pemberitahuan penggunaan AI sudah diperbarui. Muat ulang aplikasi.' },
         403
       );
     }
@@ -327,7 +356,7 @@ const authenticatedHandler = withSupabase(
       return jsonResponse({ error: 'Percakapan tidak ditemukan.' }, 404);
     }
 
-    const apiKey = Deno.env.get('GEMINI_API_KEY');
+    const apiKey = Deno.env.get('OPENROUTER_API_KEY')?.trim();
     if (!apiKey) {
       return jsonResponse(
         { error: 'Asisten AI belum dikonfigurasi oleh pengelola aplikasi.' },
@@ -356,8 +385,13 @@ const authenticatedHandler = withSupabase(
       return jsonResponse(existing.exchange);
     }
 
-    const model = Deno.env.get('GEMINI_MODEL')?.trim() || GEMINI_MODEL_DEFAULT;
-    if (!/^[a-zA-Z0-9._-]+$/.test(model)) {
+    const configuredModels = (Deno.env.get('OPENROUTER_MODEL') ?? '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .slice(0, 3);
+    const models = Array.from(new Set([...configuredModels, ...OPENROUTER_MODEL_FALLBACKS])).slice(0, 4);
+    if (models.some((model) => !/^[a-zA-Z0-9._:/-]+$/.test(model))) {
       return jsonResponse({ error: 'Model AI belum dikonfigurasi dengan benar.' }, 503);
     }
 
@@ -409,103 +443,143 @@ const authenticatedHandler = withSupabase(
       `Tanggal hari ini di zona waktu Asia/Jakarta adalah ${today}. Gunakan tanggal ini jika pengguna tidak menyebut tanggal, dan tafsirkan tanggal relatif terhadap tanggal tersebut.`,
       'Isi occurredDate dengan tanggal kalender YYYY-MM-DD yang valid.',
       'Balas dalam Bahasa Indonesia secara singkat.',
+      'Balas HANYA satu objek JSON valid tanpa markdown/teks lain dengan key: intent ("transaction"|"chat"|"task"|"event"), reply (string jawaban), transactionType ("income"|"expense"|"unknown"), amount (integer rupiah, 0 jika tidak ada), description (string atau ""), occurredDate ("YYYY-MM-DD" atau ""), categoryHint (string atau ""), taskTitle (string atau ""), taskDueDate ("YYYY-MM-DD" atau ""), eventTitle (string atau ""), eventDate ("YYYY-MM-DD" atau ""), eventStartTime ("HH:MM" atau "").',
       snapshotText,
     ].join(' ');
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-    const requestStartedAt = Date.now();
-    let providerResponse: Response;
-    try {
-      providerResponse = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
+    let successBody: unknown = null;
+    let sawRateLimit = false;
+    let sawTimeout = false;
+    let sawFiltered = false;
+    let sawTruncated = false;
+
+    for (const model of models) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      const requestStartedAt = Date.now();
+      let providerResponse: Response;
+      try {
+        providerResponse = await fetch(OPENROUTER_URL, {
           method: 'POST',
           headers: {
+            Authorization: `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
+            'X-Title': 'ZaneApp',
           },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents: [{ role: 'user', parts: [{ text: input.prompt }] }],
-            generationConfig: {
-              maxOutputTokens: 1024,
-              thinkingConfig: { thinkingLevel: 'MINIMAL' },
-              responseMimeType: 'application/json',
-              responseSchema,
-            },
+            model,
+            messages: [
+              { role: 'system', content: systemInstruction },
+              { role: 'user', content: input.prompt },
+            ],
+            response_format: { type: 'json_object' },
+            max_tokens: 2048,
+            temperature: 0.2,
           }),
           signal: controller.signal,
-        }
-      );
-    } catch (error) {
-      const timedOut = controller.signal.aborted;
-      console.warn('Gemini fetch failed', {
-        model,
-        failureType: timedOut ? 'timeout' : 'network',
-        errorName: error instanceof Error ? error.name : 'UnknownError',
-        elapsedMs: Date.now() - requestStartedAt,
-      });
-      return jsonResponse(
-        {
-          error: timedOut
-            ? 'Gemini belum merespons dalam 20 detik. Coba lagi nanti.'
-            : 'Server Asisten AI gagal terhubung ke Gemini. Coba lagi nanti.',
-        },
-        503
-      );
-    } finally {
-      clearTimeout(timeout);
-    }
+        });
+      } catch (error) {
+        sawTimeout = controller.signal.aborted;
+        console.warn('AI provider fetch failed', {
+          model,
+          failureType: sawTimeout ? 'timeout' : 'network',
+          errorName: error instanceof Error ? error.name : 'UnknownError',
+          elapsedMs: Date.now() - requestStartedAt,
+        });
+        continue;
+      } finally {
+        clearTimeout(timeout);
+      }
 
-    if (providerResponse.status === 429) {
-      return jsonResponse(
-        { error: 'Gemini sedang membatasi permintaan. Coba lagi nanti.' },
-        503
-      );
-    }
-    if (!providerResponse.ok) {
-      console.error('Gemini request failed', providerResponse.status);
-      return jsonResponse({ error: 'Gemini gagal memproses pesan. Coba lagi nanti.' }, 502);
-    }
-
-    const providerText = await providerResponse.text();
-    if (providerText.length > MAX_PROVIDER_RESPONSE_LENGTH) {
-      return jsonResponse({ error: 'Jawaban Gemini terlalu besar untuk diproses.' }, 502);
-    }
-
-    let providerBody: unknown;
-    try {
-      providerBody = JSON.parse(providerText);
-    } catch {
-      return jsonResponse({ error: 'Jawaban Gemini tidak dapat dibaca. Coba lagi.' }, 502);
-    }
-    const modelText = extractModelText(providerBody);
-    if (!modelText) {
-      const metadata = getModelResponseMetadata(providerBody);
-      console.warn('Gemini returned no usable text', { model, ...metadata });
-      const wasBlocked = Boolean(metadata.promptBlockReason) ||
-        ['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'].includes(
-          metadata.finishReason ?? ''
+      if (providerResponse.status === 429) {
+        sawRateLimit = true;
+        continue;
+      }
+      if (!providerResponse.ok) {
+        const failureText = await providerResponse.text().catch(() => '');
+        console.error(
+          'AI provider request failed',
+          providerResponse.status,
+          model,
+          failureText.slice(0, 200)
         );
-      let errorMessage = 'Gemini memberi respons kosong. Coba ulangi sebentar lagi.';
-      if (wasBlocked) {
-        errorMessage = 'Gemini tidak dapat memproses pesan ini. Coba ubah kalimatnya.';
-      } else if (metadata.finishReason === 'MAX_TOKENS') {
-        errorMessage = 'Gemini kehabisan batas token sebelum selesai menjawab. Coba lagi.';
+        continue;
+      }
+
+      const providerText = await providerResponse.text();
+      if (providerText.length > MAX_PROVIDER_RESPONSE_LENGTH) {
+        continue;
+      }
+
+      let providerBody: unknown;
+      try {
+        providerBody = JSON.parse(providerText);
+      } catch {
+        continue;
+      }
+
+      const modelText = extractModelText(providerBody);
+      if (!modelText) {
+        const finishReason = getProviderFinishReason(providerBody);
+        console.warn('AI provider returned no usable text', { model, finishReason });
+        if (finishReason === 'content_filter') {
+          sawFiltered = true;
+        } else if (finishReason === 'length') {
+          sawTruncated = true;
+        }
+        continue;
+      }
+
+      successBody = providerBody;
+      break;
+    }
+
+    if (!successBody) {
+      if (sawFiltered) {
+        return jsonResponse(
+          { error: 'Layanan AI tidak dapat memproses pesan ini. Coba ubah kalimatnya.' },
+          422
+        );
+      }
+      if (sawRateLimit) {
+        return jsonResponse(
+          {
+            error:
+              'Model AI gratis sedang dibatasi penyedia. Coba lagi beberapa saat atau besok.',
+          },
+          503
+        );
+      }
+      if (sawTimeout) {
+        return jsonResponse(
+          { error: 'Layanan AI belum merespons dalam 20 detik. Coba lagi nanti.' },
+          503
+        );
+      }
+      if (sawTruncated) {
+        return jsonResponse(
+          { error: 'Jawaban AI terpotong sebelum selesai. Coba lagi.' },
+          502
+        );
       }
       return jsonResponse(
-        { error: errorMessage },
-        wasBlocked ? 422 : 502
+        { error: 'Layanan AI gagal memproses pesan. Coba lagi nanti.' },
+        502
       );
+    }
+
+    const rawText = extractModelText(successBody);
+    const cleanedText = rawText ? extractJsonObject(rawText) : '';
+    if (!cleanedText) {
+      return jsonResponse({ error: 'Jawaban AI tidak dapat dibaca. Coba lagi.' }, 502);
     }
 
     let assistantResult;
     try {
-      assistantResult = parseUnifiedModelResult(JSON.parse(modelText), today);
+      assistantResult = parseUnifiedModelResult(JSON.parse(cleanedText), today);
     } catch {
       return jsonResponse(
-        { error: 'Jawaban Gemini tidak lolos validasi. Coba kirim pesan yang lebih jelas.' },
+        { error: 'Jawaban AI tidak lolos validasi. Coba kirim pesan yang lebih jelas.' },
         502
       );
     }

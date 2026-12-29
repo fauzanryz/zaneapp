@@ -96,7 +96,7 @@ Expo mobile client
            +--> PostgreSQL with RLS
            +--> Supabase Edge Functions
                     |
-                    +--> Gemini API (server-side secret only)
+                    +--> OpenRouter API (server-side secret only)
 
 Device capabilities
   - location permission

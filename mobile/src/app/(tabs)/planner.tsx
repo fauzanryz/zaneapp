@@ -1,13 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 import { EventSection } from '@/components/planner/event-section';
 import { HabitSection } from '@/components/planner/habit-section';
 import { NoteSection } from '@/components/planner/note-section';
 import { PlannerScreen } from '@/components/planner/planner-screen';
 import { Screen } from '@/components/screen';
+import { useAuth } from '@/contexts/use-auth';
+import { subscribeUserRealtime } from '@/lib/realtime';
 
 import { Text } from '@/components/ui/text';
 type PlannerTab = 'tasks' | 'events' | 'notes' | 'habits';
@@ -39,12 +41,33 @@ const plannerTabs: { key: PlannerTab; label: string; icon: IconName }[] = [
 
 export default function PlannerRoute() {
   const router = useRouter();
+  const { session } = useAuth();
+  const userId = session?.user.id;
   const [reloadKey, setReloadKey] = useState(0);
   const [activeTab, setActiveTab] = useState<PlannerTab>('tasks');
 
   const onTasksChanged = useCallback(() => {
     setReloadKey((current) => current + 1);
   }, []);
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeUserRealtime(userId, () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      timer = setTimeout(() => setReloadKey((current) => current + 1), 800);
+    });
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      unsubscribe();
+    };
+  }, [userId]);
 
   const onClose = useCallback(() => {
     if (router.canGoBack()) {
@@ -71,7 +94,7 @@ export default function PlannerRoute() {
               <SymbolView
                 name={tab.icon}
                 size={18}
-                tintColor={isActive ? '#0a0a0a' : '#6b7280'}
+                tintColor={isActive ? '#0F172A' : '#64748B'}
               />
               <Text
                 className={`text-[11px] ${

@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -23,6 +14,8 @@ import type {
 } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
 type RecurringFormProps = {
   categories: FinanceCategory[];
   wallets: FinanceWallet[];
@@ -194,15 +187,15 @@ export function RecurringForm({
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Dompet</Text>
+              <Text className="text-[13px] font-medium text-foreground">Dompet</Text>
               <View className="flex-row flex-wrap gap-2">
                 {availableWallets.map((wallet) => (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ selected: walletId === wallet.id }}
-                    className={`rounded-full border px-3 py-2 ${
+                    className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
                       walletId === wallet.id
-                        ? 'border-brand bg-[#eaf1ff]'
+                        ? 'border-brand bg-[#E9EEF3]'
                         : 'border-border bg-card'
                     }`}
                     key={wallet.id}
@@ -216,7 +209,7 @@ export function RecurringForm({
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Jenis transaksi</Text>
+              <Text className="text-[13px] font-medium text-foreground">Jenis transaksi</Text>
               <View className="flex-row gap-2">
                 {([
                   { value: 'expense', label: 'Pengeluaran' },
@@ -227,39 +220,39 @@ export function RecurringForm({
                     accessibilityState={{ selected: type === option.value }}
                     className={`flex-1 items-center rounded-lg border px-3 py-3 ${
                       type === option.value
-                        ? 'border-brand bg-[#eaf1ff]'
+                        ? 'border-brand bg-[#E9EEF3]'
                         : 'border-border bg-card'
                     }`}
                     key={option.value}
                     onPress={() => changeType(option.value)}>
-                    <Text className="text-sm font-medium text-foreground">{option.label}</Text>
+                    <Text className="text-[13px] font-medium text-foreground">{option.label}</Text>
                   </Pressable>
                 ))}
               </View>
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Nominal (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Nominal (IDR)</Text>
+              <TextField
                 accessibilityLabel="Nominal transaksi berulang"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 500000"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={amount}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Kategori</Text>
+              <Text className="text-[13px] font-medium text-foreground">Kategori</Text>
               <View className="flex-row flex-wrap gap-2">
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: categoryId === null }}
-                  className={`rounded-full border px-3 py-2 ${
-                    categoryId === null ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                  className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
+                    categoryId === null ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                   }`}
                   onPress={() => setCategoryId(null)}>
                   <Text className="text-sm text-foreground">Tanpa kategori</Text>
@@ -268,9 +261,9 @@ export function RecurringForm({
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ selected: categoryId === category.id }}
-                    className={`rounded-full border px-3 py-2 ${
+                    className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
                       categoryId === category.id
-                        ? 'border-brand bg-[#eaf1ff]'
+                        ? 'border-brand bg-[#E9EEF3]'
                         : 'border-border bg-card'
                     }`}
                     key={category.id}
@@ -282,21 +275,21 @@ export function RecurringForm({
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Catatan (opsional)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Catatan (opsional)</Text>
+              <TextField
                 accessibilityLabel="Catatan transaksi berulang"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={500}
                 onChangeText={setDescription}
                 placeholder="Contoh: Langganan internet"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={description}
               />
             </View>
 
             {schedule ? (
               <View className="gap-2 rounded-xl border border-border bg-card px-3 py-3">
-                <Text className="text-sm font-medium text-foreground">Aturan jadwal</Text>
+                <Text className="text-[13px] font-medium text-foreground">Aturan jadwal</Text>
                 <Text className="text-sm leading-5 text-muted-foreground">
                   {FREQUENCIES.find((item) => item.value === schedule.frequency)?.label} mulai{' '}
                   {formatDateKey(schedule.startDate)}
@@ -310,15 +303,15 @@ export function RecurringForm({
             ) : (
               <>
                 <View className="gap-2">
-                  <Text className="text-sm font-medium text-foreground">Frekuensi</Text>
+                  <Text className="text-[13px] font-medium text-foreground">Frekuensi</Text>
                   <View className="flex-row flex-wrap gap-2">
                     {FREQUENCIES.map((option) => (
                       <Pressable
                         accessibilityRole="button"
                         accessibilityState={{ selected: frequency === option.value }}
-                        className={`rounded-full border px-3 py-2 ${
+                        className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
                           frequency === option.value
-                            ? 'border-brand bg-[#eaf1ff]'
+                            ? 'border-brand bg-[#E9EEF3]'
                             : 'border-border bg-card'
                         }`}
                         key={option.value}
@@ -331,30 +324,22 @@ export function RecurringForm({
 
                 <View className="flex-row gap-3">
                   <View className="min-w-0 flex-1 gap-2">
-                    <Text className="text-sm font-medium text-foreground">Tanggal mulai</Text>
-                    <TextInput
+                    <Text className="text-[13px] font-medium text-foreground">Tanggal mulai</Text>
+                    <DateField
                       accessibilityLabel="Tanggal mulai transaksi berulang"
-                      autoCapitalize="none"
-                      className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                      maxLength={10}
-                      onChangeText={setStartDate}
-                      placeholder="YYYY-MM-DD"
-                      placeholderTextColor="#8a8a8a"
+                      onChange={setStartDate}
                       value={startDate}
                     />
                   </View>
                   <View className="min-w-0 flex-1 gap-2">
-                    <Text className="text-sm font-medium text-foreground">
+                    <Text className="text-[13px] font-medium text-foreground">
                       Tanggal akhir
                     </Text>
-                    <TextInput
+                    <DateField
                       accessibilityLabel="Tanggal akhir transaksi berulang"
-                      autoCapitalize="none"
-                      className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                      maxLength={10}
-                      onChangeText={setEndDate}
+                      allowClear
+                      onChange={setEndDate}
                       placeholder="Opsional"
-                      placeholderTextColor="#8a8a8a"
                       value={endDate}
                     />
                   </View>

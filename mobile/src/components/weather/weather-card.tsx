@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 import { ListCard } from '@/components/list-card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -92,7 +92,7 @@ export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
                   : weatherIcons[weather?.kind ?? 'cloud']
             }
             size={20}
-            tintColor={error ? '#b91c1c' : '#0a0a0a'}
+            tintColor={error ? '#B91C1C' : '#0F172A'}
           />
           {isLoading ? (
             <Skeleton height={14} width={84} />
@@ -114,7 +114,7 @@ export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
             <SymbolView
               name={{ ios: 'moon.stars', android: 'dark_mode', web: 'dark_mode' }}
               size={18}
-              tintColor="#0a0a0a"
+              tintColor="#0F172A"
             />
             <View className="min-w-0 items-end">
               <Text className="text-[13px] font-medium text-foreground" numberOfLines={1}>

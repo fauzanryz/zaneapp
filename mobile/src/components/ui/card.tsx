@@ -4,10 +4,21 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 const cardElevation = Platform.select({
   ios: {
-    shadowColor: '#0a0a0a',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+  },
+  android: { elevation: 2 },
+  default: {},
+});
+
+const subtleElevation = Platform.select({
+  ios: {
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
   },
   android: { elevation: 1 },
   default: {},
@@ -28,7 +39,7 @@ function Card({
     <TextClassContext.Provider value="text-card-foreground">
       <View
         className={cn(variants[variant], className)}
-        style={[variant === 'default' ? styles.elevation : undefined, style]}
+        style={[variant === 'default' ? styles.elevation : styles.subtleElevation, style]}
         {...props}
       />
     </TextClassContext.Provider>
@@ -37,6 +48,7 @@ function Card({
 
 const styles = StyleSheet.create({
   elevation: cardElevation ?? {},
+  subtleElevation: subtleElevation ?? {},
 });
 
 function CardHeader({ className, ...props }: React.ComponentProps<typeof View> & React.RefAttributes<View>) {

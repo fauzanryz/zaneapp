@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -22,6 +13,8 @@ import type {
 } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
+import { DateField } from '@/components/ui/date-field';
 type TransactionFormProps = {
   categories: FinanceCategory[];
   wallets: FinanceWallet[];
@@ -201,15 +194,15 @@ export function TransactionForm({
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Dompet</Text>
+              <Text className="text-[13px] font-medium text-foreground">Dompet</Text>
               <View className="flex-row flex-wrap gap-2">
                 {availableWallets.map((wallet) => (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ selected: walletId === wallet.id }}
-                    className={`rounded-full border px-3 py-2 ${
+                    className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
                       walletId === wallet.id
-                        ? 'border-brand bg-[#eaf1ff]'
+                        ? 'border-brand bg-[#E9EEF3]'
                         : 'border-border bg-card'
                     }`}
                     key={wallet.id}
@@ -223,27 +216,27 @@ export function TransactionForm({
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Jumlah (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Jumlah (IDR)</Text>
+              <TextField
                 accessibilityLabel="Jumlah transaksi dalam rupiah"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 50000"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={amount}
               />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Kategori (opsional)</Text>
+              <Text className="text-[13px] font-medium text-foreground">Kategori (opsional)</Text>
               <View className="flex-row flex-wrap gap-2">
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: categoryId === null }}
-                  className={`rounded-full border px-3 py-2 ${
-                    categoryId === null ? 'border-brand bg-[#eaf1ff]' : 'border-border bg-card'
+                  className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
+                    categoryId === null ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
                   }`}
                   onPress={() => setCategoryId(null)}>
                   <Text className="text-sm text-foreground">Tanpa kategori</Text>
@@ -252,9 +245,9 @@ export function TransactionForm({
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ selected: categoryId === category.id }}
-                    className={`rounded-full border px-3 py-2 ${
+                    className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
                       categoryId === category.id
-                        ? 'border-brand bg-[#eaf1ff]'
+                        ? 'border-brand bg-[#E9EEF3]'
                         : 'border-border bg-card'
                     }`}
                     key={category.id}
@@ -266,29 +259,20 @@ export function TransactionForm({
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Tanggal</Text>
-              <TextInput
-                accessibilityLabel="Tanggal transaksi"
-                autoCapitalize="none"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
-                maxLength={10}
-                onChangeText={setDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor="#8a8a8a"
-                value={date}
-              />
+              <Text className="text-[13px] font-medium text-foreground">Tanggal</Text>
+              <DateField accessibilityLabel="Tanggal transaksi" onChange={setDate} value={date} />
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Catatan (opsional)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Catatan (opsional)</Text>
+              <TextField
                 accessibilityLabel="Catatan transaksi"
                 className="min-h-24 rounded-xl border border-border bg-card px-3 py-3 text-base text-foreground"
                 maxLength={500}
                 multiline
                 onChangeText={setDescription}
                 placeholder="Contoh: Belanja kebutuhan rumah"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 textAlignVertical="top"
                 value={description}
               />

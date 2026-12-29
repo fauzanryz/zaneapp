@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/icon';
 
 import { DebtForm } from '@/components/finance/debt-form';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ import { formatIDR, getLocalDateKey } from '@/features/finance/format';
 import type { FinanceDebt, FinanceDebtDraft } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { Skeleton } from '@/components/ui/skeleton';
 function formatDateKey(value: string) {
   const [year, month, day] = value.split('-').map(Number);
   return new Intl.DateTimeFormat('id-ID', {
@@ -163,10 +164,17 @@ export function DebtSection() {
           </Button>
         </Card>
       ) : isLoading ? (
-        <View className="items-center gap-2 py-5">
-          <ActivityIndicator color="#1a56db" />
-          <Text className="text-xs text-muted-foreground">Memuat catatan utang...</Text>
-        </View>
+        <Card variant="subtle" className="gap-3 px-4 py-4">
+          {[0, 1].map((row) => (
+            <View className="flex-row items-center gap-3" key={row}>
+              <Skeleton height={36} width={36} />
+              <View className="flex-1 gap-1.5">
+                <Skeleton width={row === 0 ? '55%' : '42%'} />
+                <Skeleton height={10} width="30%" />
+              </View>
+            </View>
+          ))}
+        </Card>
       ) : (
         <>
           <Card variant="subtle" className="gap-0 px-0 py-0">
@@ -226,7 +234,7 @@ export function DebtSection() {
                         hitSlop={6}
                         onPress={() => void toggleSettled(debt)}>
                         {isBusy ? (
-                          <ActivityIndicator size="small" color="#1a56db" />
+                          <ActivityIndicator size="small" color="#233D4D" />
                         ) : (
                           <SymbolView
                             name={
@@ -243,7 +251,7 @@ export function DebtSection() {
                                   }
                             }
                             size={22}
-                            tintColor={debt.isSettled ? '#1a56db' : '#0a0a0a'}
+                            tintColor={debt.isSettled ? '#233D4D' : '#0F172A'}
                           />
                         )}
                       </Pressable>

@@ -1,19 +1,11 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
 type OpeningBalanceFormProps = {
   currentAmount: number;
   onClose: () => void;
@@ -81,15 +73,15 @@ export function OpeningBalanceForm({ currentAmount, onClose, onSave }: OpeningBa
             </View>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Jumlah (IDR)</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Jumlah (IDR)</Text>
+              <TextField
                 accessibilityLabel="Saldo awal dalam rupiah"
                 className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setAmount}
                 placeholder="Contoh: 500000"
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 value={amount}
               />
             </View>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { Alert, Platform, Pressable, View } from 'react-native';
+import { SymbolView } from '@/components/ui/icon';
 
 import { HabitForm } from '@/components/planner/habit-form';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import {
 import type { PlannerHabit, PlannerHabitDraft } from '@/features/planner/types';
 
 import { Text } from '@/components/ui/text';
+import { Skeleton } from '@/components/ui/skeleton';
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Kebiasaan gagal dimuat. Coba lagi.';
 }
@@ -152,15 +153,33 @@ export function HabitSection() {
           </Button>
         </Card>
       ) : isLoading ? (
-        <Card variant="subtle" className="items-center gap-2 px-4 py-6">
-          <ActivityIndicator color="#1a56db" />
-          <Text className="text-xs text-muted-foreground">Memuat kebiasaan...</Text>
-        </Card>
+        <Card variant="subtle" className="gap-3 px-4 py-4">
+            <View className="flex-row items-center gap-3">
+              <Skeleton height={36} width={36} />
+              <View className="flex-1 gap-1.5">
+                <Skeleton width="55%" />
+                <Skeleton height={10} width="35%" />
+              </View>
+            </View>
+            <View className="flex-row items-center gap-3">
+              <Skeleton height={36} width={36} />
+              <View className="flex-1 gap-1.5">
+                <Skeleton width="45%" />
+                <Skeleton height={10} width="30%" />
+              </View>
+            </View>
+          </Card>
       ) : habits.length === 0 ? (
-        <Card variant="subtle" className="px-4 py-4">
-          <Text className="text-sm leading-5 text-muted-foreground">
-            Belum ada kebiasaan. Tambahkan satu yang ingin kamu jaga lewat tombol +.
-          </Text>
+        <Card variant="subtle" className="flex-row items-center gap-3 px-4 py-4">
+          <View className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card">
+            <SymbolView name={{ ios: 'repeat', android: 'repeat', web: 'repeat' }} size={18} tintColor="#233D4D" />
+          </View>
+          <View className="flex-1 gap-0.5">
+            <Text className="text-sm font-semibold text-foreground">Belum ada kebiasaan</Text>
+            <Text className="text-[13px] leading-5 text-muted-foreground">
+              Belum ada kebiasaan. Tambahkan satu yang ingin kamu jaga lewat tombol +.
+            </Text>
+          </View>
         </Card>
       ) : (
         <Card className="gap-0 overflow-hidden px-0 py-0">
@@ -212,7 +231,7 @@ export function HabitSection() {
                 <View className="gap-1.5">
                   <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
                     <View
-                      className={`h-full rounded-full ${isMet ? 'bg-brand' : 'bg-primary'}`}
+                      className={`h-full rounded-full ${isMet ? 'bg-highlight' : 'bg-primary'}`}
                       style={{ width: `${barPercent}%` }}
                     />
                   </View>
@@ -245,7 +264,7 @@ export function HabitSection() {
                     <SymbolView
                       name={{ ios: 'minus', android: 'remove', web: 'remove' }}
                       size={16}
-                      tintColor="#0a0a0a"
+                      tintColor="#0F172A"
                     />
                   </Pressable>
                   <Pressable

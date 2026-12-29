@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -16,6 +7,7 @@ import { Notice } from '@/components/ui/notice';
 import { importAccountData, type ImportSummary } from '@/features/account/account-import-service';
 
 import { Text } from '@/components/ui/text';
+import { TextField } from '@/components/ui/text-field';
 type ImportDataFormProps = {
   onClose: () => void;
 };
@@ -61,11 +53,11 @@ export function ImportDataForm({ onClose }: ImportDataFormProps) {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
             className="flex-1"
-            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-8 pt-5"
+            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-6 pt-4"
             keyboardShouldPersistTaps="handled">
             <View className="flex-row items-start justify-between gap-4">
               <View className="flex-1 gap-1">
-                <Text className="text-[26px] font-semibold tracking-[-0.02em] text-foreground">
+                <Text className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">
                   Impor data
                 </Text>
                 <Text className="text-sm leading-5 text-muted-foreground">
@@ -90,17 +82,17 @@ export function ImportDataForm({ onClose }: ImportDataFormProps) {
             </Text>
 
             <View className="gap-2">
-              <Text className="text-sm font-medium text-foreground">Isi JSON ekspor</Text>
-              <TextInput
+              <Text className="text-[13px] font-medium text-foreground">Isi JSON ekspor</Text>
+              <TextField
                 accessibilityLabel="Isi JSON ekspor"
                 autoCapitalize="none"
                 autoCorrect={false}
-                className="min-h-52 rounded-xl border border-border bg-card px-3 py-3 text-sm text-foreground"
+                style={{ minHeight: 208 }}
                 editable={!isImporting}
                 multiline
                 onChangeText={setRaw}
                 placeholder='{"app":"ZaneApp","formatVersion":1,"tables":{...}}'
-                placeholderTextColor="#8a8a8a"
+                placeholderTextColor="#94A3B8"
                 textAlignVertical="top"
                 value={raw}
               />
@@ -109,7 +101,7 @@ export function ImportDataForm({ onClose }: ImportDataFormProps) {
             {error ? <Notice message={error} tone="error" /> : null}
             {summary ? (
               <View className="gap-1">
-                <Text className="text-sm font-medium text-foreground">Selesai diimpor</Text>
+                <Text className="text-[13px] font-medium text-foreground">Selesai diimpor</Text>
                 {summaryLines(summary).length === 0 ? (
                   <Text className="text-sm text-muted-foreground">Tidak ada baris baru.</Text>
                 ) : (
@@ -127,17 +119,22 @@ export function ImportDataForm({ onClose }: ImportDataFormProps) {
               </View>
             ) : null}
 
-            <Button
-              className="h-12"
-              disabled={isImporting}
-              onPress={() => void submit()}>
-              {isImporting ? (
-                <ActivityIndicator color="#ffffff" />
-              ) : (
-                <Text className="text-primary-foreground">Impor sekarang</Text>
-              )}
-            </Button>
+            
           </ScrollView>
+          <View className="border-t border-border bg-background px-5 pb-3 pt-3">
+            <View className="mx-auto w-full max-w-[680px]">
+    <Button
+                  className="h-12"
+                  disabled={isImporting}
+                  onPress={() => void submit()}>
+                  {isImporting ? (
+                    <ActivityIndicator color="#ffffff" />
+                  ) : (
+                    <Text className="text-primary-foreground">Impor sekarang</Text>
+                  )}
+                </Button>
+            </View>
+          </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>

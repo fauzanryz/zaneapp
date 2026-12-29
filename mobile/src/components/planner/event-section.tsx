@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 
 import { EventForm } from '@/components/planner/event-form';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,8 @@ import type {
 } from '@/features/planner/types';
 
 import { Text } from '@/components/ui/text';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SymbolView } from '@/components/ui/icon';
 const recurrenceLabels: Record<PlannerEventRecurrence, string> = {
   none: '',
   weekly: 'Mingguan',
@@ -237,15 +239,33 @@ export function EventSection() {
           </Button>
         </Card>
       ) : isLoading ? (
-        <Card variant="subtle" className="items-center gap-2 px-4 py-6">
-          <ActivityIndicator color="#1a56db" />
-          <Text className="text-xs text-muted-foreground">Memuat agenda...</Text>
-        </Card>
+        <Card variant="subtle" className="gap-3 px-4 py-4">
+            <View className="flex-row items-center gap-3">
+              <Skeleton height={36} width={36} />
+              <View className="flex-1 gap-1.5">
+                <Skeleton width="55%" />
+                <Skeleton height={10} width="35%" />
+              </View>
+            </View>
+            <View className="flex-row items-center gap-3">
+              <Skeleton height={36} width={36} />
+              <View className="flex-1 gap-1.5">
+                <Skeleton width="45%" />
+                <Skeleton height={10} width="30%" />
+              </View>
+            </View>
+          </Card>
       ) : events.length === 0 ? (
-        <Card variant="subtle" className="px-4 py-4">
-          <Text className="text-sm leading-5 text-muted-foreground">
-            Belum ada agenda. Tambahkan acara yang ingin diingat lewat tombol +.
-          </Text>
+        <Card variant="subtle" className="flex-row items-center gap-3 px-4 py-4">
+          <View className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card">
+            <SymbolView name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }} size={18} tintColor="#233D4D" />
+          </View>
+          <View className="flex-1 gap-0.5">
+            <Text className="text-sm font-semibold text-foreground">Belum ada agenda</Text>
+            <Text className="text-[13px] leading-5 text-muted-foreground">
+              Belum ada agenda. Tambahkan acara yang ingin diingat lewat tombol +.
+            </Text>
+          </View>
         </Card>
       ) : (
         <>

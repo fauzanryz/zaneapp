@@ -5,7 +5,8 @@ import {
   Inter_700Bold,
   useFonts,
 } from '@expo-google-fonts/inter';
-import { Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import '@/global.css';
 import { ActivityIndicator, View } from 'react-native';
 import { PortalHost } from '@rn-primitives/portal';
@@ -26,7 +27,7 @@ function RootNavigator() {
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center gap-3 bg-background">
-        <ActivityIndicator color="#1a56db" />
+        <ActivityIndicator color="#233D4D" />
         <Text className="text-sm text-muted-foreground">Memulihkan sesi...</Text>
       </View>
     );
@@ -48,20 +49,40 @@ function RootNavigator() {
   );
 }
 
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <View className="flex-1 items-center justify-center gap-3 bg-background px-6">
+      <Text className="text-base font-semibold text-foreground">Terjadi kesalahan</Text>
+      <Text className="text-center text-sm text-muted-foreground">{error.message}</Text>
+      <Text
+        accessibilityRole="button"
+        className="mt-2 text-sm font-semibold text-brand"
+        onPress={() => void retry()}>
+        Coba lagi
+      </Text>
+    </View>
+  );
+}
+
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
   });
 
-  if (!fontsLoaded) {
-    return <View className="flex-1 bg-background" />;
+  if (!fontsLoaded && !fontError) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background">
+        <ActivityIndicator color="#233D4D" />
+      </View>
+    );
   }
 
   return (
     <AppThemeProvider>
+      <StatusBar style="dark" />
       <AuthProvider>
         <RootNavigator />
       </AuthProvider>
