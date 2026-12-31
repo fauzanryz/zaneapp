@@ -1,5 +1,6 @@
+import { KeyboardAvoidingView } from '@/components/ui/keyboard-avoid';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -50,10 +51,10 @@ export function ImportDataForm({ onClose }: ImportDataFormProps) {
       <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         <KeyboardAvoidingView
           className="flex-1"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          behavior="padding">
           <ScrollView
             className="flex-1"
-            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-6 pt-4"
+            contentContainerClassName="mx-auto w-full max-w-[680px] gap-3.5 px-5 pb-5 pt-3"
             keyboardShouldPersistTaps="handled">
             <View className="flex-row items-start justify-between gap-4">
               <View className="flex-1 gap-1">
@@ -81,7 +82,7 @@ export function ImportDataForm({ onClose }: ImportDataFormProps) {
               anggaran, transaksi berulang, dan riwayat Asisten AI.
             </Text>
 
-            <View className="gap-2">
+            <View className="gap-1.5">
               <Text className="text-[13px] font-medium text-foreground">Isi JSON ekspor</Text>
               <TextField
                 accessibilityLabel="Isi JSON ekspor"
@@ -92,7 +93,7 @@ export function ImportDataForm({ onClose }: ImportDataFormProps) {
                 multiline
                 onChangeText={setRaw}
                 placeholder='{"app":"ZaneApp","formatVersion":1,"tables":{...}}'
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#9AA4AE"
                 textAlignVertical="top"
                 value={raw}
               />
@@ -119,7 +120,6 @@ export function ImportDataForm({ onClose }: ImportDataFormProps) {
               </View>
             ) : null}
 
-            
           </ScrollView>
           <View className="border-t border-border bg-background px-5 pb-3 pt-3">
             <View className="mx-auto w-full max-w-[680px]">

@@ -5,3 +5,7 @@ export async function getNotificationPermissionStatus(): Promise<NotificationPer
 }
 
 export async function openNotificationSettings(): Promise<void> {}
+
+export async function requestNotificationPermission(): Promise<NotificationPermissionStatus> {
+  return 'unsupported';
+}

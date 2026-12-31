@@ -3,30 +3,30 @@
 @tailwind utilities;
 
 :root {
-  --background: 210 25% 97%;
-  --foreground: 222 47% 11%;
+  --background: 216 22% 95%;
+  --foreground: 210 24% 16%;
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --card-foreground: 210 24% 16%;
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --primary: 204 37% 22%;
+  --popover-foreground: 210 24% 16%;
+  --primary: 211 69% 19%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 210 24% 93%;
-  --secondary-foreground: 204 37% 22%;
-  --muted: 210 24% 93%;
-  --muted-foreground: 215 16% 47%;
-  --accent: 210 24% 93%;
-  --accent-foreground: 204 37% 22%;
-  --destructive: 0 74% 42%;
+  --secondary: 210 21% 95%;
+  --secondary-foreground: 211 69% 19%;
+  --muted: 210 21% 95%;
+  --muted-foreground: 212 11% 44%;
+  --accent: 210 40% 94%;
+  --accent-foreground: 211 69% 19%;
+  --destructive: 351 60% 35%;
   --destructive-foreground: 0 0% 100%;
-  --border: 208 23% 89%;
-  --input: 210 23% 87%;
-  --ring: 204 37% 22%;
-  --success: 142 70% 29%;
+  --border: 214 14% 90%;
+  --input: 213 17% 87%;
+  --ring: 208 46% 32%;
+  --success: 203 60% 29%;
   --success-foreground: 0 0% 100%;
-  --brand: 204 37% 22%;
+  --brand: 211 69% 19%;
   --brand-foreground: 0 0% 100%;
-  --highlight: 29 73% 56%;
+  --highlight: 208 46% 32%;
   --highlight-foreground: 0 0% 100%;
   --radius: 0.75rem;
 }

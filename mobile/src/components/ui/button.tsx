@@ -6,7 +6,7 @@ import { Animated, Platform, Pressable } from 'react-native';
 
 const buttonVariants = cva(
   cn(
-    'group shrink-0 flex-row items-center justify-center gap-2 rounded-lg shadow-none min-h-[44px]',
+    'group shrink-0 flex-row items-center justify-center gap-2 rounded-xl shadow-none min-h-[44px]',
     Platform.select({
       web: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive whitespace-nowrap outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     })
@@ -22,7 +22,7 @@ const buttonVariants = cva(
           })
         ),
         outline: cn(
-          'border border-border bg-background active:bg-secondary',
+          'border border-border bg-card active:bg-secondary',
           Platform.select({
             web: 'hover:bg-secondary',
           })
@@ -36,8 +36,8 @@ const buttonVariants = cva(
       },
       size: {
         default: cn('h-12 px-5 py-2', Platform.select({ web: 'has-[>svg]:px-4' })),
-        sm: cn('h-11 gap-2 rounded-md px-3.5', Platform.select({ web: 'has-[>svg]:px-3' })),
-        lg: cn('h-13 rounded-xl px-6', Platform.select({ web: 'has-[>svg]:px-5' })),
+        sm: cn('h-11 gap-2 rounded-lg px-4', Platform.select({ web: 'has-[>svg]:px-3' })),
+        lg: cn('h-13 rounded-2xl px-6', Platform.select({ web: 'has-[>svg]:px-5' })),
         icon: 'h-12 w-12',
       },
     },
@@ -50,7 +50,7 @@ const buttonVariants = cva(
 
 const buttonTextVariants = cva(
   cn(
-    'text-sm font-semibold',
+    'text-[15px] font-semibold',
     Platform.select({ web: 'pointer-events-none transition-colors' })
   ),
   {

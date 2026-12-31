@@ -20,7 +20,7 @@ export default function AuthCallback() {
 
   return (
     <View className="flex-1 items-center justify-center bg-background">
-      <ActivityIndicator color="#233D4D" />
+      <ActivityIndicator color="#0F2F52" />
     </View>
   );
 }

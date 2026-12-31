@@ -94,7 +94,7 @@ function Text({
       role={variant ? ROLE[variant] : undefined}
       aria-level={variant ? ARIA_LEVEL[variant] : undefined}
       {...props}
-      style={[{ fontFamily }, props.style]}
+      style={[{ fontFamily, fontVariant: ['tabular-nums'] }, props.style]}
     />
   );
 }

@@ -5,6 +5,7 @@ import { SymbolView } from '@/components/ui/icon';
 import { DebtForm } from '@/components/finance/debt-form';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { IconButton } from '@/components/ui/icon-button';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -203,11 +204,11 @@ export function DebtSection() {
           </Card>
 
           {debts.length === 0 ? (
-            <Card variant="subtle" className="px-4 py-4">
-              <Text className="text-sm leading-5 text-muted-foreground">
-                Belum ada catatan. Tambahkan utang atau piutang agar mudah diingat.
-              </Text>
-            </Card>
+            <EmptyState
+              description="Tambahkan utang atau piutang agar mudah diingat."
+              icon={{ ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' }}
+              title="Belum ada catatan"
+            />
           ) : (
             <Card className="gap-0 overflow-hidden px-0 py-0">
               {debts.map((debt, index) => {
@@ -234,7 +235,7 @@ export function DebtSection() {
                         hitSlop={6}
                         onPress={() => void toggleSettled(debt)}>
                         {isBusy ? (
-                          <ActivityIndicator size="small" color="#233D4D" />
+                          <ActivityIndicator size="small" color="#0F2F52" />
                         ) : (
                           <SymbolView
                             name={
@@ -251,7 +252,7 @@ export function DebtSection() {
                                   }
                             }
                             size={22}
-                            tintColor={debt.isSettled ? '#233D4D' : '#0F172A'}
+                            tintColor={debt.isSettled ? '#0F2F52' : '#1F2933'}
                           />
                         )}
                       </Pressable>

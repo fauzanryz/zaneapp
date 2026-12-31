@@ -1,5 +1,6 @@
+import { KeyboardAvoidingView } from '@/components/ui/keyboard-avoid';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -108,10 +109,10 @@ export function SavingsGoalForm({ goal, onClose, onSave }: SavingsGoalFormProps)
       <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         <KeyboardAvoidingView
           className="flex-1"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          behavior="padding">
           <ScrollView
             className="flex-1"
-            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-6 pt-4"
+            contentContainerClassName="mx-auto w-full max-w-[680px] gap-3.5 px-5 pb-5 pt-3"
             keyboardShouldPersistTaps="handled">
             <View className="flex-row items-start justify-between gap-4">
               <View className="flex-1 gap-1">
@@ -132,64 +133,62 @@ export function SavingsGoalForm({ goal, onClose, onSave }: SavingsGoalFormProps)
               </Pressable>
             </View>
 
-            <View className="gap-2">
+            <View className="gap-1.5">
               <Text className="text-[13px] font-medium text-foreground">Nama target</Text>
               <TextField
                 accessibilityLabel="Nama target tabungan"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 maxLength={80}
                 onChangeText={setTitle}
                 placeholder="Contoh: Dana darurat"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#9AA4AE"
                 value={title}
               />
             </View>
 
-            <View className="gap-2">
+            <View className="gap-1.5">
               <Text className="text-[13px] font-medium text-foreground">Nominal target (IDR)</Text>
               <TextField
                 accessibilityLabel="Nominal target rupiah"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setTargetAmount}
                 placeholder="Contoh: 10000000"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#9AA4AE"
                 value={targetAmount}
               />
             </View>
 
-            <View className="gap-2">
+            <View className="gap-1.5">
               <Text className="text-[13px] font-medium text-foreground">Sudah terkumpul (IDR)</Text>
               <TextField
                 accessibilityLabel="Jumlah tabungan yang sudah terkumpul"
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 keyboardType="number-pad"
                 maxLength={12}
                 onChangeText={setCurrentAmount}
                 placeholder="0"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#9AA4AE"
                 value={currentAmount}
               />
             </View>
 
-            <View className="gap-2">
+            <View className="gap-1.5">
               <Text className="text-[13px] font-medium text-foreground">
                 Tanggal target (opsional)
               </Text>
               <DateField accessibilityLabel="Tanggal target tabungan" allowClear onChange={setTargetDate} value={targetDate} />
             </View>
 
-            {error ? (
-              <Text accessibilityRole="alert" className="text-sm leading-5 text-destructive">
+          </ScrollView>
+            <View className="border-t border-border bg-background px-5 pb-3 pt-3">
+              <View className="mx-auto w-full max-w-[680px] gap-2">
+    {error ? (
+              <Text
+                accessibilityRole="alert"
+                className="rounded-xl border border-destructive/25 bg-destructive/10 px-3 py-2 text-[13px] leading-5 text-destructive">
                 {error}
               </Text>
             ) : null}
-            
-          </ScrollView>
-            <View className="border-t border-border bg-background px-5 pb-3 pt-3">
-              <View className="mx-auto w-full max-w-[680px]">
-    <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
+            <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
                   {isSaving ? (
                     <ActivityIndicator color="#ffffff" />
                   ) : (

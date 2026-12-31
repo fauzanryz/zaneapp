@@ -1,5 +1,6 @@
+import { KeyboardAvoidingView } from '@/components/ui/keyboard-avoid';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -45,10 +46,10 @@ export function DeleteAccountForm({ email, onClose, onDeleted }: DeleteAccountFo
       <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         <KeyboardAvoidingView
           className="flex-1"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          behavior="padding">
           <ScrollView
             className="flex-1"
-            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-6 pt-4"
+            contentContainerClassName="mx-auto w-full max-w-[680px] gap-3.5 px-5 pb-5 pt-3"
             keyboardShouldPersistTaps="handled">
             <View className="flex-row items-start justify-between gap-4">
               <View className="flex-1 gap-1">
@@ -83,7 +84,7 @@ export function DeleteAccountForm({ email, onClose, onDeleted }: DeleteAccountFo
               </Text>
             </View>
 
-            <View className="gap-2">
+            <View className="gap-1.5">
               <Text className="text-[13px] font-medium text-foreground">
                 Ketik email akun untuk konfirmasi
               </Text>
@@ -92,13 +93,12 @@ export function DeleteAccountForm({ email, onClose, onDeleted }: DeleteAccountFo
                 accessibilityLabel="Email konfirmasi hapus akun"
                 autoCapitalize="none"
                 autoCorrect={false}
-                className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
                 editable={!isDeleting}
                 keyboardType="email-address"
                 maxLength={254}
                 onChangeText={setConfirmEmail}
                 placeholder="email@contoh.com"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#9AA4AE"
                 value={confirmEmail}
               />
             </View>
@@ -109,7 +109,6 @@ export function DeleteAccountForm({ email, onClose, onDeleted }: DeleteAccountFo
               </Text>
             ) : null}
 
-            
           </ScrollView>
           <View className="border-t border-border bg-background px-5 pb-3 pt-3">
             <View className="mx-auto w-full max-w-[680px]">

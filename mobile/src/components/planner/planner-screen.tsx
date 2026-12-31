@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SymbolView } from '@/components/ui/icon';
+import { SectionHeader } from '@/components/ui/section-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TaskForm } from '@/components/planner/task-form';
 import { ListCard, ListRow } from '@/components/list-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { registerTaskReminderDevice } from '@/features/planner/reminder-device';
 import {
@@ -255,7 +256,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
             hitSlop={6}
             onPress={() => void updateStatus(task)}>
             {isBusy ? (
-              <ActivityIndicator size="small" color="#233D4D" />
+              <ActivityIndicator size="small" color="#0F2F52" />
             ) : (
               <SymbolView
                 name={
@@ -266,7 +267,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
                       : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }
                 }
                 size={22}
-                tintColor={isDone ? '#233D4D' : '#0F172A'}
+                tintColor={isDone ? '#0F2F52' : '#1F2933'}
               />
             )}
           </Pressable>
@@ -286,7 +287,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
               <SymbolView
                 name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
                 size={18}
-                tintColor="#64748B"
+                tintColor="#636E7B"
               />
             </Pressable>
             <Pressable
@@ -299,7 +300,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
               <SymbolView
                 name={{ ios: 'trash', android: 'delete', web: 'delete' }}
                 size={18}
-                tintColor="#B91C1C"
+                tintColor="#8E2434"
               />
             </Pressable>
           </View>
@@ -328,33 +329,58 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
             className="h-10 w-10 items-center justify-center rounded-full bg-card active:scale-[0.97] active:opacity-75"
             hitSlop={8}
             onPress={onClose}>
-            <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={18} tintColor="#0F172A" />
+            <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={18} tintColor="#1F2933" />
           </Pressable>
         </View>
       ) : null}
 
+      <View className="overflow-hidden rounded-2xl border border-border bg-card">
+        <View className="h-1 w-full bg-highlight" />
+        <View className="flex-row items-center justify-between gap-3 px-4 py-3">
+          <View className="flex-row items-center gap-2">
+            <View className="h-7 w-7 items-center justify-center rounded-full bg-secondary">
+              <SymbolView
+                name={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
+                size={14}
+                tintColor="#0F2F52"
+              />
+            </View>
+            <Text className="text-[13px] font-medium text-muted-foreground">Ringkasan tugas</Text>
+          </View>
+          <Text className="text-[13px] text-muted-foreground">
+            <Text className="text-[15px] font-semibold text-foreground">{filterCounts.active}</Text> aktif ·{' '}
+            <Text className="text-[15px] font-semibold text-foreground">{filterCounts.done}</Text> selesai
+          </Text>
+        </View>
+      </View>
+
       <View className="flex-row items-center gap-3">
         <View
           accessibilityRole="tablist"
-          className="flex-1 flex-row gap-1 rounded-xl bg-secondary p-1">
+          className="h-11 flex-1 flex-row items-center gap-1 rounded-full border border-border bg-card p-1">
           {filters.map((option) => {
             const isActive = filter === option.value;
             return (
               <Pressable
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
-                className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-lg py-2 active:opacity-80 ${
-                  isActive ? 'bg-card' : ''
+                className={`h-full flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-2 active:scale-[0.97] active:opacity-80 ${
+                  isActive ? 'bg-brand' : ''
                 }`}
                 key={option.value}
                 onPress={() => setFilter(option.value)}>
                 <Text
                   className={`text-[13px] ${
-                    isActive ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'
+                    isActive ? 'font-semibold text-primary-foreground' : 'font-medium text-muted-foreground'
                   }`}>
                   {option.label}
                 </Text>
-                <Text className="text-[12px] text-muted-foreground">{filterCounts[option.value]}</Text>
+                <Text
+                  className={`text-[13px] ${
+                    isActive ? 'font-semibold text-white/70' : 'font-medium text-muted-foreground'
+                  }`}>
+                  {filterCounts[option.value]}
+                </Text>
               </Pressable>
             );
           })}
@@ -400,9 +426,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
         <View className="gap-4">
           {groupedTasks.map((group) => (
             <View className="gap-2" key={group.key}>
-              <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                {group.label}
-              </Text>
+              <SectionHeader title={group.label} />
               <ListCard>
                 {group.tasks.map((task, index) => (
                   <View className={index > 0 ? 'border-t border-border' : ''} key={task.id}>
@@ -414,27 +438,22 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
           ))}
         </View>
       ) : (
-        <Card variant="subtle" className="items-center gap-2 px-5 py-8">
-          <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
-            <SymbolView
-              name={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
-              size={22}
-              tintColor="#64748B"
-            />
-          </View>
-          <Text className="text-[15px] font-semibold text-foreground">
-            {filter === 'done'
+        <EmptyState
+          align="center"
+          description={
+            filter === 'all'
+              ? 'Tambahkan tugas pertama agar rencanamu mudah dilihat.'
+              : 'Tugas dengan filter ini akan muncul di sini.'
+          }
+          icon={{ ios: 'checklist', android: 'checklist', web: 'checklist' }}
+          title={
+            filter === 'done'
               ? 'Belum ada tugas selesai'
               : filter === 'active'
                 ? 'Tidak ada tugas aktif'
-                : 'Belum ada tugas'}
-          </Text>
-          <Text className="text-center text-[13px] leading-5 text-muted-foreground">
-            {filter === 'all'
-              ? 'Tambahkan tugas pertama agar rencanamu mudah dilihat.'
-              : 'Tugas dengan filter ini akan muncul di sini.'}
-          </Text>
-        </Card>
+                : 'Belum ada tugas'
+          }
+        />
       )}
     </>
   );
@@ -462,7 +481,7 @@ export function PlannerScreen({ onClose, onTasksChanged, isModal = true }: Plann
       ) : (
         <ScrollView
           className="flex-1"
-          contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-8 pt-5"
+          contentContainerClassName="mx-auto w-full max-w-[680px] gap-4 px-5 pb-6 pt-4"
           keyboardShouldPersistTaps="handled">
           {listContent}
         </ScrollView>

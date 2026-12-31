@@ -96,8 +96,8 @@ export function DateField({
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        className={`h-12 w-full flex-row items-center justify-between rounded-xl border bg-card px-4 active:opacity-80 ${
-          open ? 'border-brand' : 'border-input'
+        className={`h-[52px] w-full flex-row items-center justify-between rounded-2xl border px-4 active:opacity-80 ${
+          open ? 'border-primary bg-card' : 'border-border bg-card'
         } ${disabled ? 'opacity-50' : ''}`}
         disabled={disabled}
         onPress={openPicker}>
@@ -107,7 +107,7 @@ export function DateField({
         <SymbolView
           name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
           size={18}
-          tintColor="#64748B"
+          tintColor="#636E7B"
         />
       </Pressable>
 
@@ -118,7 +118,7 @@ export function DateField({
           style={{ backgroundColor: 'rgba(10,15,26,0.4)' }}
           onPress={() => setOpen(false)}>
           <Pressable
-            className="w-full max-w-[380px] gap-3 rounded-2xl border border-border bg-card p-4"
+            className="w-full max-w-[380px] gap-3 rounded-3xl border border-border bg-card p-5"
             onPress={() => undefined}>
             <View className="flex-row items-center justify-between">
               <Pressable
@@ -130,7 +130,7 @@ export function DateField({
                 <SymbolView
                   name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }}
                   size={18}
-                  tintColor="#233D4D"
+                  tintColor="#0F2F52"
                 />
               </Pressable>
               <Text className="text-[15px] font-semibold capitalize text-foreground">
@@ -145,7 +145,7 @@ export function DateField({
                 <SymbolView
                   name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
                   size={18}
-                  tintColor="#233D4D"
+                  tintColor="#0F2F52"
                 />
               </Pressable>
             </View>
@@ -206,7 +206,12 @@ export function DateField({
                   <Text className="text-[13px] font-medium text-destructive">Kosongkan</Text>
                 </Pressable>
               ) : (
-                <Text className="px-3 py-2 text-[13px] text-muted-foreground">Pilih tanggal</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  className="rounded-lg px-3 py-2 active:bg-secondary"
+                  onPress={() => setOpen(false)}>
+                  <Text className="text-[13px] font-medium text-muted-foreground">Batal</Text>
+                </Pressable>
               )}
             </View>
           </Pressable>

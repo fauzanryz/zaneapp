@@ -16,9 +16,9 @@ export function SectionHeader({ title, description, eyebrow, right, className }:
     <View className={cn('flex-row items-end justify-between gap-3', className)}>
       <View className="flex-1 gap-1">
         {eyebrow ? (
-          <Text className="text-xs font-medium text-muted-foreground">{eyebrow}</Text>
+          <Text className="text-[12px] font-semibold uppercase tracking-[0.08em] text-highlight">{eyebrow}</Text>
         ) : null}
-        <Text accessibilityRole="header" className="text-base font-semibold text-foreground">
+        <Text accessibilityRole="header" className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">
           {title}
         </Text>
         {description ? (

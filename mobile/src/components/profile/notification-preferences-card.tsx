@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Platform, Switch, View } from 'react-native';
+import { Platform, Switch, useColorScheme, View } from 'react-native';
 
 import { ListCard, ListRow } from '@/components/list-card';
 import { Notice } from '@/components/ui/notice';
+import { SectionHeader } from '@/components/ui/section-header';
 import {
   getNotificationPermissionStatus,
   openNotificationSettings,
@@ -13,7 +14,6 @@ import {
   setEventRemindersEnabled,
 } from '@/features/notifications/notification-preferences';
 
-import { Text } from '@/components/ui/text';
 const statusLabels: Record<NotificationPermissionStatus, string> = {
   granted: 'Izin notifikasi aktif',
   denied: 'Izin notifikasi ditolak di pengaturan perangkat',
@@ -22,6 +22,7 @@ const statusLabels: Record<NotificationPermissionStatus, string> = {
 };
 
 export function NotificationPreferencesCard() {
+  const isDark = useColorScheme() === 'dark';
   const [status, setStatus] = useState<NotificationPermissionStatus>('unsupported');
   const [eventReminders, setEventReminders] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,9 +68,7 @@ export function NotificationPreferencesCard() {
 
   return (
     <View className="gap-2">
-      <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-        Notifikasi
-      </Text>
+      <SectionHeader title="Notifikasi" />
       <ListCard>
         <ListRow
           divider={false}
@@ -88,7 +87,7 @@ export function NotificationPreferencesCard() {
               disabled={isBusy || status === 'unsupported'}
               onValueChange={() => void toggleEventReminders()}
               thumbColor="#ffffff"
-              trackColor={{ false: '#DCE3E9', true: '#233D4D' }}
+              trackColor={{ false: isDark ? '#3A4753' : '#E2E5E9', true: isDark ? '#9EC3E0' : '#0F2F52' }}
               value={eventReminders}
             />
           }

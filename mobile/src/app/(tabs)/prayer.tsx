@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Switch, View } from 'react-native';
+import { Platform, Pressable, Switch, useColorScheme, View } from 'react-native';
 import { SymbolView } from '@/components/ui/icon';
+import { SectionHeader } from '@/components/ui/section-header';
 import { useFocusEffect } from 'expo-router';
 
 import { PrayerSettingsForm } from '@/components/prayer/prayer-settings-form';
+import { QiblaCard } from '@/components/prayer/qibla-card';
+import { HeroCard } from '@/components/ui/hero-card';
 import { ListCard, ListRow } from '@/components/list-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -36,6 +39,7 @@ function getErrorMessage(error: unknown) {
 const tabular = { fontVariant: ['tabular-nums'] } as const;
 
 export default function PrayerScreen() {
+  const isDark = useColorScheme() === 'dark';
   const [settings, setSettings] = useState<PrayerSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -144,6 +148,8 @@ export default function PrayerScreen() {
     }
   }
 
+  const [editingSettings, setEditingSettings] = useState(false);
+
   async function saveSettings(draft: PrayerSettings) {
     const savedSettings = await savePrayerSettings(draft);
     setSettings(savedSettings);
@@ -195,60 +201,68 @@ export default function PrayerScreen() {
       {schedule && settings ? (
         <>
           {/* Next prayer hero */}
-          <Card className="gap-0 overflow-hidden p-0">
+          <HeroCard>
             <View className="gap-1 px-5 pb-4 pt-5">
-              <Text className="text-[12px] text-[#64748B]">Salat berikutnya</Text>
-              <Text className="text-[20px] font-medium text-foreground">
+              <Text className="text-[13px] font-medium text-[#B8C7D9]">Salat berikutnya</Text>
+              <Text className="text-[20px] font-medium text-white">
                 {schedule.nextPrayer.label}
               </Text>
               <Text
-                className="text-[40px] font-semibold leading-[46px] tracking-[-0.03em] text-[#233D4D]"
+                className="text-[40px] font-semibold leading-[46px] tracking-[-0.03em] text-white"
                 style={tabular}>
                 {formatPrayerTime(schedule.nextPrayer.time, schedule.timeZone)}
               </Text>
-              <Text className="text-sm text-[#64748B]">
+              <Text className="text-sm text-[#F3D0D6]">
                 {formatPrayerCountdown(schedule.nextPrayer.time, now)}
               </Text>
             </View>
-            <View className="gap-0.5 border-t border-border px-5 py-3">
-              <Text className="text-[12px] leading-4 text-[#64748B]">
+            <View className="gap-0.5 border-t border-white/15 px-5 py-3">
+              <Text className="text-[12px] leading-4 text-[#9FB4CB]">
                 {settings.latitude.toFixed(3)}, {settings.longitude.toFixed(3)} · {schedule.timeZone}
               </Text>
-              <Text className="text-[12px] leading-4 text-[#64748B]">
+              <Text className="text-[12px] leading-4 text-[#9FB4CB]">
                 {calculationMethod} · Mazhab {madhab}
               </Text>
             </View>
-          </Card>
+          </HeroCard>
+
+          <QiblaCard latitude={settings.latitude} longitude={settings.longitude} />
 
           {/* Today's schedule */}
           <View className="gap-2">
-            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Jadwal hari ini
-            </Text>
+            <SectionHeader title="Jadwal hari ini" />
             <ListCard>
               {schedule.times.map((prayer, index) => {
                 const isNext = prayer.key === schedule.nextPrayer.key;
                 return (
                   <View
                     className={`${index > 0 ? 'border-t border-border' : ''} ${
-                      isNext ? 'bg-secondary/60' : ''
+                      isNext ? 'bg-accent' : ''
                     }`}
                     key={prayer.key}>
+                    {isNext ? (
+                      <View className="absolute bottom-0 left-0 top-0 w-[3px] bg-primary" />
+                    ) : null}
                     <ListRow
                       divider={false}
                       leading={
                         <View
-                          className={`h-2 w-2 rounded-full ${isNext ? 'bg-highlight' : 'bg-muted-foreground/40'}`}
+                          className={`h-2 w-2 rounded-full ${isNext ? 'bg-primary' : 'bg-muted-foreground/40'}`}
                         />
                       }
                       right={
-                        <Text
-                          className={`text-[17px] font-semibold ${
-                            isNext ? 'text-foreground' : 'text-muted-foreground'
-                          }`}
-                          style={tabular}>
-                          {formatPrayerTime(prayer.time, schedule.timeZone)}
-                        </Text>
+                        <View className="items-end">
+                          <Text
+                            className={`text-[17px] font-semibold ${
+                              isNext ? 'text-primary' : 'text-muted-foreground'
+                            }`}
+                            style={tabular}>
+                            {formatPrayerTime(prayer.time, schedule.timeZone)}
+                          </Text>
+                          {isNext ? (
+                            <Text className="text-[11px] font-medium text-highlight">Berikutnya</Text>
+                          ) : null}
+                        </View>
                       }
                       title={prayer.label}
                     />
@@ -264,7 +278,7 @@ export default function PrayerScreen() {
             <SymbolView
               name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }}
               size={22}
-              tintColor="#64748B"
+              tintColor="#636E7B"
             />
           </View>
           <Text className="text-[15px] font-semibold text-foreground">Atur lokasi terlebih dahulu</Text>
@@ -275,25 +289,56 @@ export default function PrayerScreen() {
       ) : null}
 
       {!isLoading ? (
-        <PrayerSettingsForm
-          key={settings ? 'saved-settings' : 'new-settings'}
-          onSave={saveSettings}
-          settings={settings}
-        />
+        settings && !editingSettings ? (
+          <View className="gap-2">
+            <SectionHeader
+              right={
+                <Pressable
+                  accessibilityLabel="Ubah pengaturan ibadah"
+                  accessibilityRole="button"
+                  className="rounded-full border border-border bg-card px-3.5 py-1.5 active:bg-secondary"
+                  hitSlop={6}
+                  onPress={() => setEditingSettings(true)}>
+                  <Text className="text-[13px] font-medium text-foreground">Ubah</Text>
+                </Pressable>
+              }
+              title="Pengaturan"
+            />
+            <ListCard>
+              <ListRow
+                subtitle={`${settings.latitude.toFixed(3)}, ${settings.longitude.toFixed(3)}`}
+                title="Lokasi"
+              />
+              <ListRow
+                divider
+                subtitle={`${calculationMethod} · Mazhab ${madhab}`}
+                title="Metode perhitungan"
+              />
+            </ListCard>
+          </View>
+        ) : (
+          <PrayerSettingsForm
+            key={settings ? 'saved-settings' : 'new-settings'}
+            onSave={async (draft) => {
+              const saved = await saveSettings(draft);
+              setEditingSettings(false);
+              return saved;
+            }}
+            settings={settings}
+          />
+        )
       ) : null}
 
       {settings && schedule && Platform.OS !== 'web' ? (
         <View className="gap-2">
-          <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-            Pengingat
-          </Text>
+          <SectionHeader title="Pengingat" />
           <ListCard>
             <View className="flex-row items-center gap-3 px-4 py-3">
               <View className="h-9 w-9 items-center justify-center rounded-full bg-secondary">
                 <SymbolView
                   name={{ ios: 'bell.badge', android: 'notifications_active', web: 'notifications_active' }}
                   size={18}
-                  tintColor="#0F172A"
+                  tintColor="#1F2933"
                 />
               </View>
               <View className="min-w-0 flex-1 gap-0.5">
@@ -309,7 +354,7 @@ export default function PrayerScreen() {
                 disabled={isTogglingNotifications}
                 onValueChange={() => void toggleNotifications()}
                 thumbColor="#ffffff"
-                trackColor={{ false: '#DCE3E9', true: '#233D4D' }}
+                trackColor={{ false: isDark ? '#3A4753' : '#E2E5E9', true: isDark ? '#9EC3E0' : '#0F2F52' }}
                 value={notificationsEnabled}
               />
             </View>

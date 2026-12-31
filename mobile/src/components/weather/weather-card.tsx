@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { SymbolView } from '@/components/ui/icon';
 
-import { ListCard } from '@/components/list-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { formatTemperature, type WeatherKind } from '@/features/weather/weather-domain';
@@ -61,7 +60,12 @@ export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
   useEffect(() => {
     const request = ++requestId.current;
     void fetchWeather(request);
+    const timer = setInterval(() => {
+      const next = ++requestId.current;
+      void fetchWeather(next);
+    }, 10 * 60 * 1000);
     return () => {
+      clearInterval(timer);
       requestId.current += 1;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,25 +79,25 @@ export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
   }
 
   return (
-    <ListCard>
-      <View className="flex-row items-center">
-        <Pressable
-          accessibilityLabel={error ? 'Coba muat cuaca lagi' : 'Cuaca saat ini'}
-          accessibilityRole={error ? 'button' : undefined}
-          className="flex-1 flex-row items-center gap-2.5 px-4 py-3 active:scale-[0.97] active:opacity-75"
-          disabled={!error}
-          onPress={retry}>
-          <SymbolView
-            name={
-              isLoading
-                ? { ios: 'cloud', android: 'cloud', web: 'cloud' }
-                : error
-                  ? { ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' }
-                  : weatherIcons[weather?.kind ?? 'cloud']
-            }
-            size={20}
-            tintColor={error ? '#B91C1C' : '#0F172A'}
-          />
+    <View className="flex-row items-center overflow-hidden rounded-2xl border border-border bg-card">
+      <View className="w-[3px] self-stretch bg-highlight" />
+      <Pressable
+        accessibilityLabel={error ? 'Coba muat cuaca lagi' : 'Muat ulang cuaca'}
+        accessibilityRole="button"
+        android_ripple={{ color: 'rgba(58,134,200,0.08)' }}
+        className="flex-1 flex-row items-center gap-2.5 px-4 py-3.5 active:opacity-85"
+        onPress={retry}>
+        <SymbolView
+          name={
+            isLoading
+              ? { ios: 'cloud', android: 'cloud', web: 'cloud' }
+              : error
+                ? { ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' }
+                : weatherIcons[weather?.kind ?? 'cloud']
+          }
+          size={20}
+          tintColor={error ? '#8E2434' : '#2C5478'}
+        />
           {isLoading ? (
             <Skeleton height={14} width={84} />
           ) : error ? (
@@ -103,32 +107,32 @@ export function WeatherCard({ latitude, longitude, prayer }: WeatherCardProps) {
               {formatTemperature(weather.temperatureC)} · {weather.label}
             </Text>
           ) : null}
-        </Pressable>
+      </Pressable>
 
-        {prayer ? (
+      {prayer ? (
           <Pressable
             accessibilityLabel={`Jadwal salat: ${prayer.title}`}
             accessibilityRole="button"
-            className="flex-1 flex-row items-center justify-end gap-2 border-l border-border px-4 py-3 active:scale-[0.97] active:opacity-75"
+            android_ripple={{ color: 'rgba(58,134,200,0.08)' }}
+            className="flex-1 flex-row items-center justify-end gap-2 border-l border-border px-4 py-3.5 active:opacity-85"
             onPress={prayer.onPress}>
             <SymbolView
               name={{ ios: 'moon.stars', android: 'dark_mode', web: 'dark_mode' }}
               size={18}
-              tintColor="#0F172A"
+              tintColor="#2C5478"
             />
             <View className="min-w-0 items-end">
               <Text className="text-[13px] font-medium text-foreground" numberOfLines={1}>
                 {prayer.title}
               </Text>
               {prayer.subtitle ? (
-                <Text className="text-[12px] text-muted-foreground" numberOfLines={1}>
+                <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
                   {prayer.subtitle}
                 </Text>
               ) : null}
             </View>
           </Pressable>
         ) : null}
-      </View>
-    </ListCard>
+    </View>
   );
 }

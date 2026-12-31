@@ -6,6 +6,7 @@ export function TextField({
   onFocus,
   onBlur,
   placeholderTextColor,
+  className,
   ...props
 }: TextInputProps) {
   const [focused, setFocused] = useState(false);
@@ -13,7 +14,7 @@ export function TextField({
   return (
     <TextInput
       multiline={multiline}
-      placeholderTextColor={placeholderTextColor ?? '#94A3B8'}
+      placeholderTextColor={placeholderTextColor ?? '#9AA4AE'}
       {...props}
       onBlur={(event) => {
         setFocused(false);
@@ -24,9 +25,10 @@ export function TextField({
         onFocus?.(event);
       }}
       className={[
-        'w-full rounded-xl border bg-card text-[15px] text-foreground',
-        multiline ? 'min-h-24 px-4 py-3' : 'h-12 px-4',
-        focused ? 'border-brand' : 'border-input',
+        'w-full rounded-2xl border px-4 text-[15px] text-foreground',
+        multiline ? 'min-h-28 py-3.5' : 'h-[52px]',
+        focused ? 'border-primary bg-card' : 'border-border bg-card',
+        className ?? '',
       ].join(' ')}
     />
   );

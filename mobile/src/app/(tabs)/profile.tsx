@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Share, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Share, View } from 'react-native';
 import { SymbolView } from '@/components/ui/icon';
+import { SectionHeader } from '@/components/ui/section-header';
 
 import { DeleteAccountForm } from '@/components/profile/delete-account-form';
 import { ImportDataForm } from '@/components/profile/import-data-form';
 import { NotificationPreferencesCard } from '@/components/profile/notification-preferences-card';
+import { HeroCard } from '@/components/ui/hero-card';
 import { ListCard, ListRow } from '@/components/list-card';
-import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { Screen } from '@/components/screen';
+import { useAppTheme } from '@/contexts/theme-context';
 import { useAuth } from '@/contexts/use-auth';
 import { AI_DAILY_LIMIT, loadAiDailyUsage } from '@/features/assistant/assistant-service';
 import { exportFileName } from '@/features/account/account-export';
@@ -21,6 +23,7 @@ function getErrorMessage(error: unknown) {
 
 export default function ProfileScreen() {
   const { error, isBusy, session, signOut } = useAuth();
+  const { preference, setPreference } = useAppTheme();
   const [isExporting, setIsExporting] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -87,26 +90,24 @@ export default function ProfileScreen() {
 
   return (
     <Screen contentClassName="gap-6" title="Profil">
-      <Card variant="subtle" className="px-4 py-4">
-        <View className="flex-row items-center gap-3">
-          <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
-            <Text className="text-lg font-semibold text-foreground">{initial}</Text>
+      <HeroCard>
+        <View className="flex-row items-center gap-3 px-5 py-5">
+          <View className="h-12 w-12 items-center justify-center rounded-full bg-white/15">
+            <Text className="text-lg font-semibold text-white">{initial}</Text>
           </View>
           <View className="min-w-0 flex-1 gap-0.5">
-            <Text className="text-[17px] font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-[17px] font-semibold text-white" numberOfLines={1}>
               {displayName}
             </Text>
-            <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
+            <Text className="text-[13px] text-[#B8C7D9]" numberOfLines={1}>
               {email}
             </Text>
           </View>
         </View>
-      </Card>
+      </HeroCard>
 
       <View className="gap-2">
-        <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-          Akun
-        </Text>
+        <SectionHeader title="Akun" />
         <ListCard>
           <ListRow
             divider={false}
@@ -124,7 +125,7 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }}
                 size={18}
-                tintColor="#B91C1C"
+                tintColor="#8E2434"
               />
             }
             onPress={() => void signOut()}
@@ -135,9 +136,49 @@ export default function ProfileScreen() {
       </View>
 
       <View className="gap-2">
-        <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-          Data & akun
-        </Text>
+        <SectionHeader title="Tampilan" />
+        <ListCard>
+          <View className="flex-row gap-2 px-4 py-3">
+            {(
+              [
+                {
+                  value: 'light',
+                  label: 'Tema terang',
+                  icon: { ios: 'sun.max.fill', android: 'light_mode', web: 'light_mode' },
+                },
+                {
+                  value: 'dark',
+                  label: 'Tema gelap',
+                  icon: { ios: 'moon.fill', android: 'dark_mode', web: 'dark_mode' },
+                },
+              ] as const
+            ).map((option) => {
+              const isActive = preference === option.value;
+              return (
+                <Pressable
+                  accessibilityLabel={option.label}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isActive }}
+                  className={`h-11 flex-1 items-center justify-center rounded-full border active:scale-[0.97] ${
+                    isActive ? 'border-primary bg-accent' : 'border-border bg-secondary'
+                  }`}
+                  key={option.value}
+                  onPress={() => setPreference(option.value)}>
+                  <SymbolView
+                    filled={isActive}
+                    name={option.icon}
+                    size={20}
+                    tintColor={isActive ? '#0F2F52' : '#636E7B'}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+        </ListCard>
+      </View>
+
+      <View className="gap-2">
+        <SectionHeader title="Data & akun" />
         <ListCard>
           <ListRow
             divider={false}
@@ -145,13 +186,13 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'square.and.arrow.up', android: 'upload', web: 'upload' }}
                 size={18}
-                tintColor="#0F172A"
+                tintColor="#1F2933"
               />
             }
             onPress={() => void handleExport()}
             right={
               isExporting ? (
-                <ActivityIndicator size="small" color="#233D4D" />
+                <ActivityIndicator size="small" color="#0F2F52" />
               ) : (
                 <Text className="text-xs text-muted-foreground">JSON</Text>
               )
@@ -163,7 +204,7 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'square.and.arrow.down', android: 'download', web: 'download' }}
                 size={18}
-                tintColor="#0F172A"
+                tintColor="#1F2933"
               />
             }
             onPress={() => setIsImportOpen(true)}
@@ -175,7 +216,7 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'trash', android: 'delete', web: 'delete' }}
                 size={18}
-                tintColor="#B91C1C"
+                tintColor="#8E2434"
               />
             }
             onPress={() => setIsDeleteOpen(true)}
@@ -190,9 +231,7 @@ export default function ProfileScreen() {
       <NotificationPreferencesCard />
 
       <View className="gap-2">
-        <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-          Asisten AI
-        </Text>
+        <SectionHeader title="Asisten AI" />
         <ListCard>
           <ListRow
             divider={false}
@@ -200,12 +239,12 @@ export default function ProfileScreen() {
               <SymbolView
                 name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
                 size={18}
-                tintColor="#0F172A"
+                tintColor="#1F2933"
               />
             }
             right={
               isUsageLoading ? (
-                <ActivityIndicator size="small" color="#233D4D" />
+                <ActivityIndicator size="small" color="#0F2F52" />
               ) : aiUsageError ? (
                 <Text className="text-xs text-destructive">Gagal dimuat</Text>
               ) : (

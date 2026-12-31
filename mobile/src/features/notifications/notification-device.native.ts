@@ -21,3 +21,8 @@ export async function openNotificationSettings(): Promise<void> {
   }
   await Linking.openSettings();
 }
+
+export async function requestNotificationPermission(): Promise<NotificationPermissionStatus> {
+  await Notifications.requestPermissionsAsync();
+  return getNotificationPermissionStatus();
+}

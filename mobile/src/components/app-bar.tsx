@@ -23,14 +23,14 @@ export function AppBar({ title, subtitle, onBack, right }: AppBarProps) {
           <SymbolView
             name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
             size={20}
-            tintColor="#0F172A"
+            tintColor="#1F2933"
           />
         </Pressable>
       ) : null}
       <View className="min-w-0 flex-1 gap-0.5">
         <Text
           accessibilityRole="header"
-          className="text-[22px] font-semibold leading-7 tracking-[-0.02em] text-foreground"
+          className="text-[26px] font-semibold leading-8 tracking-[-0.03em] text-foreground"
           numberOfLines={1}>
           {title}
         </Text>

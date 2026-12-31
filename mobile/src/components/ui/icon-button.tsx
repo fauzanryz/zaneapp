@@ -29,7 +29,7 @@ export function IconButton({
       : variant === 'outline'
         ? 'bg-card border border-border'
         : '';
-  const tint = tone === 'destructive' ? '#B91C1C' : tone === 'muted' ? '#64748B' : variant === 'solid' ? '#ffffff' : '#0F172A';
+  const tint = tone === 'destructive' ? '#8E2434' : tone === 'muted' ? '#636E7B' : variant === 'solid' ? '#ffffff' : '#1F2933';
   const [scale] = useState(() => new Animated.Value(1));
 
   function animate(toValue: number, duration: number) {

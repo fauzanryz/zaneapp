@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from '@/components/ui/icon';
 
@@ -13,6 +13,9 @@ import { TransferSection } from '@/components/finance/transfer-section';
 import { WalletSection } from '@/components/finance/wallet-section';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { HeroCard } from '@/components/ui/hero-card';
+import { TextField } from '@/components/ui/text-field';
+import { EmptyState } from '@/components/ui/empty-state';
 import { IconButton } from '@/components/ui/icon-button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
@@ -34,6 +37,7 @@ import type {
 } from '@/features/finance/types';
 
 import { Text } from '@/components/ui/text';
+import { Skeleton } from '@/components/ui/skeleton';
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Data keuangan gagal dimuat. Coba lagi.';
 }
@@ -51,6 +55,7 @@ export default function FinanceScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [visibleCount, setVisibleCount] = useState(20);
+  const [searchQuery, setSearchQuery] = useState('');
   const [editingTransaction, setEditingTransaction] = useState<FinanceTransaction>();
   const [selectedWalletId, setSelectedWalletId] = useState('');
   const [initialTransactionType, setInitialTransactionType] = useState<TransactionType>('expense');
@@ -193,7 +198,23 @@ export default function FinanceScreen() {
     ]);
   }
 
-  const visibleTransactions = snapshot?.transactions.slice(0, visibleCount) ?? [];
+  const allTransactions = useMemo(() => snapshot?.transactions ?? [], [snapshot?.transactions]);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredTransactions = useMemo(() => {
+    if (!normalizedQuery) {
+      return allTransactions;
+    }
+    return allTransactions.filter((transaction) => {
+      const category = transaction.categoryId
+        ? categoryNames.get(transaction.categoryId) ?? ''
+        : '';
+      const wallet = snapshot?.wallets.find((item) => item.id === transaction.walletId)?.name ?? '';
+      return [transaction.description ?? '', category, wallet, String(transaction.amount)].some(
+        (value) => value.toLowerCase().includes(normalizedQuery)
+      );
+    });
+  }, [allTransactions, categoryNames, normalizedQuery, snapshot?.wallets]);
+  const visibleTransactions = filteredTransactions.slice(0, visibleCount);
   const defaultWalletId =
     snapshot?.wallets.find((wallet) => wallet.id === selectedWalletId && !wallet.isArchived)?.id ??
     snapshot?.wallets.find((wallet) => !wallet.isArchived)?.id ??
@@ -205,9 +226,40 @@ export default function FinanceScreen() {
         {notice ? <Notice message={notice} /> : null}
 
         {isLoading ? (
-          <View className="items-center gap-3 py-12">
-            <ActivityIndicator color="#233D4D" />
-            <Text className="text-sm text-muted-foreground">Memuat...</Text>
+          <View className="gap-4">
+            <HeroCard>
+              <View className="gap-2 px-5 pb-4 pt-5">
+                <Skeleton dark width="38%" height={12} />
+                <Skeleton dark width="55%" height={34} />
+              </View>
+              <View className="flex-row border-t border-white/15">
+                <View className="flex-1 gap-1.5 px-5 py-3">
+                  <Skeleton dark width="70%" height={10} />
+                  <Skeleton dark width="85%" height={14} />
+                </View>
+                <View className="w-px bg-white/15" />
+                <View className="flex-1 gap-1.5 px-5 py-3">
+                  <Skeleton dark width="70%" height={10} />
+                  <Skeleton dark width="85%" height={14} />
+                </View>
+              </View>
+            </HeroCard>
+            <View className="flex-row gap-1 rounded-xl bg-secondary p-1">
+              {[0, 1, 2].map((tab) => (
+                <View className="h-9 flex-1" key={tab} />
+              ))}
+            </View>
+            <View className="gap-3">
+              {[0, 1, 2].map((row) => (
+                <View className="flex-row items-center gap-3" key={row}>
+                  <Skeleton width={38} height={38} />
+                  <View className="flex-1 gap-1.5">
+                    <Skeleton width={row === 0 ? '60%' : row === 1 ? '45%' : '52%'} />
+                    <Skeleton width="32%" height={10} />
+                  </View>
+                </View>
+              ))}
+            </View>
           </View>
         ) : error ? (
           <Card variant="subtle" className="gap-4">
@@ -220,31 +272,31 @@ export default function FinanceScreen() {
         ) : snapshot ? (
           <>
             {/* Balance Card */}
-            <View className="overflow-hidden rounded-3xl border border-border bg-card">
+            <HeroCard>
               <View className="gap-1 px-5 pb-4 pt-5">
-                <Text className="text-[12px] text-[#64748B]">Saldo seluruh dompet</Text>
+                <Text className="text-[13px] font-medium text-[#B8C7D9]">Saldo seluruh dompet</Text>
                 <Text
-                  className="text-[34px] font-semibold leading-10 tracking-[-0.03em] text-foreground"
+                  className="text-[34px] font-semibold leading-10 tracking-[-0.03em] text-white"
                   style={tabular}>
                   {formatIDRCompact(snapshot.balance)}
                 </Text>
               </View>
-              <View className="flex-row border-t border-border">
+              <View className="flex-row border-t border-white/15">
                 <View className="flex-1 gap-0.5 px-5 py-3">
-                  <Text className="text-[12px] text-[#64748B]">Masuk bulan ini</Text>
-                  <Text className="text-sm font-semibold text-foreground" style={tabular}>
+                  <Text className="text-[13px] text-[#9FB4CB]">Masuk bulan ini</Text>
+                  <Text className="text-sm font-semibold text-[#E5F2F8]" style={tabular}>
                     + {formatIDR(snapshot.monthIncome)}
                   </Text>
                 </View>
-                <View className="w-px bg-border" />
+                <View className="w-px bg-white/15" />
                 <View className="flex-1 gap-0.5 px-5 py-3">
-                  <Text className="text-[12px] text-[#64748B]">Keluar bulan ini</Text>
-                  <Text className="text-sm font-semibold text-foreground" style={tabular}>
+                  <Text className="text-[13px] text-[#9FB4CB]">Keluar bulan ini</Text>
+                  <Text className="text-sm font-semibold text-[#F3D0D6]" style={tabular}>
                     − {formatIDR(snapshot.monthExpense)}
                   </Text>
                 </View>
               </View>
-            </View>
+            </HeroCard>
 
             {/* Section tabs */}
             <ScrollView
@@ -266,8 +318,8 @@ export default function FinanceScreen() {
                   <Pressable
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}
-                    className={`rounded-full border px-4 py-2 active:opacity-80 ${
-                      isActive ? 'border-brand bg-brand' : 'border-border bg-card'
+                    className={`h-10 items-center justify-center rounded-full border px-4 active:scale-[0.97] ${
+                      isActive ? 'border-brand bg-brand' : 'border-border/80 bg-card'
                     }`}
                     key={tab.key}
                     onPress={() => {
@@ -277,8 +329,8 @@ export default function FinanceScreen() {
                       setActiveTab(tab.key);
                     }}>
                     <Text
-                      className={`text-[13px] font-medium ${
-                        isActive ? 'text-primary-foreground' : 'text-foreground'
+                      className={`text-[13px] ${
+                        isActive ? 'font-semibold text-primary-foreground' : 'font-medium text-foreground'
                       }`}>
                       {tab.label}
                     </Text>
@@ -346,16 +398,36 @@ export default function FinanceScreen() {
             {/* Transactions List */}
             <View className="gap-4">
               <SectionHeader
-                right={<Badge label={snapshot.transactions.length + ' total'} tone="outline" />}
+                right={
+                  <Badge
+                    label={(normalizedQuery ? filteredTransactions.length : snapshot.transactions.length) + ' total'}
+                    tone="outline"
+                  />
+                }
                 title="Transaksi"
               />
 
+              {allTransactions.length > 0 ? (
+                <TextField
+                  accessibilityLabel="Cari transaksi"
+                  autoCorrect={false}
+                  onChangeText={setSearchQuery}
+                  placeholder="Cari catatan, kategori, atau dompet"
+                  value={searchQuery}
+                />
+              ) : null}
+
               {visibleTransactions.length === 0 ? (
-                <Card variant="subtle" className="px-4 py-6 text-center">
-                  <Text className="text-sm leading-5 text-muted-foreground">
-                    Belum ada transaksi. Tambahkan pemasukan atau pengeluaran pertama.
-                  </Text>
-                </Card>
+                <EmptyState
+                  align="center"
+                  description={
+                    normalizedQuery
+                      ? 'Coba kata kunci lain.'
+                      : 'Tambahkan pemasukan atau pengeluaran pertama lewat tombol +.'
+                  }
+                  icon={{ ios: 'list.bullet', android: 'receipt_long', web: 'receipt_long' }}
+                  title={normalizedQuery ? 'Tidak ada yang cocok' : 'Belum ada transaksi'}
+                />
               ) : (
                 <>
                   <Card className="gap-0 overflow-hidden px-0 py-0">
@@ -383,7 +455,7 @@ export default function FinanceScreen() {
                                     : { ios: 'arrow.up.right', android: 'north_east', web: 'north_east' }
                                 }
                                 size={16}
-                                tintColor={isIncome ? '#0F172A' : '#B91C1C'}
+                                tintColor={isIncome ? '#1F2933' : '#8E2434'}
                               />
                             </View>
                             <View className="min-w-0 flex-1 gap-0.5">
@@ -411,7 +483,7 @@ export default function FinanceScreen() {
                         </View>
                       );
                     })}
-                    {snapshot.transactions.length > visibleCount ? (
+                    {filteredTransactions.length > visibleCount ? (
                       <Pressable
                         accessibilityRole="button"
                         className="h-12 items-center justify-center border-t border-border active:bg-secondary"

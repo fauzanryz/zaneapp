@@ -1,4 +1,5 @@
-import { Pressable, View } from 'react-native';
+import { isValidElement } from 'react';
+import { Pressable, useColorScheme, View } from 'react-native';
 import { SymbolView } from '@/components/ui/icon';
 
 import { Card } from '@/components/ui/card';
@@ -35,10 +36,28 @@ export function ListRow({
   divider = true,
   accessibilityLabel,
 }: ListRowProps) {
+  // ponytail: warna ikon menentukan warna lingkaran; ganti ke prop eksplisit kalau perlu nuansa lain.
+  const leadingTint =
+    isValidElement(leading) && typeof leading.props === 'object' && leading.props !== null
+      ? (leading.props as { tintColor?: string }).tintColor
+      : undefined;
+  const isDark = useColorScheme() === 'dark';
+  const leadingSurface = isDark
+    ? leadingTint === '#8E2434'
+      ? 'rgba(227,143,155,0.16)'
+      : 'rgba(158,195,224,0.14)'
+    : leadingTint === '#8E2434'
+      ? '#F7ECEE'
+      : leadingTint === '#1E5678' || leadingTint === '#2C5478'
+        ? '#EAF0F6'
+        : '#EEF1F4';
+
   const content = (
     <>
       {leading ? (
-        <View className="h-9 w-9 items-center justify-center rounded-full bg-secondary">
+        <View
+          className="h-10 w-10 items-center justify-center rounded-full"
+          style={{ backgroundColor: leadingSurface }}>
           {leading}
         </View>
       ) : null}
@@ -47,7 +66,7 @@ export function ListRow({
           {title}
         </Text>
         {subtitle ? (
-          <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+          <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
             {subtitle}
           </Text>
         ) : null}
@@ -57,13 +76,13 @@ export function ListRow({
         <SymbolView
           name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
           size={16}
-          tintColor="#64748B"
+          tintColor="#636E7B"
         />
       ) : null}
     </>
   );
 
-  const className = 'min-h-14 flex-row items-center gap-3 px-4 py-2 ' + (divider ? 'border-t border-border' : '');
+  const className = 'min-h-[58px] flex-row items-center gap-3 px-4 py-2.5 ' + (divider ? 'border-t border-border' : '');
 
   if (!onPress) {
     return (

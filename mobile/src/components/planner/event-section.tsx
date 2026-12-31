@@ -4,6 +4,7 @@ import { Alert, Platform, View } from 'react-native';
 import { EventForm } from '@/components/planner/event-form';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Notice } from '@/components/ui/notice';
 import { IconButton } from '@/components/ui/icon-button';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -27,7 +28,6 @@ import type {
 
 import { Text } from '@/components/ui/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SymbolView } from '@/components/ui/icon';
 const recurrenceLabels: Record<PlannerEventRecurrence, string> = {
   none: '',
   weekly: 'Mingguan',
@@ -256,24 +256,16 @@ export function EventSection() {
             </View>
           </Card>
       ) : events.length === 0 ? (
-        <Card variant="subtle" className="flex-row items-center gap-3 px-4 py-4">
-          <View className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card">
-            <SymbolView name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }} size={18} tintColor="#233D4D" />
-          </View>
-          <View className="flex-1 gap-0.5">
-            <Text className="text-sm font-semibold text-foreground">Belum ada agenda</Text>
-            <Text className="text-[13px] leading-5 text-muted-foreground">
-              Belum ada agenda. Tambahkan acara yang ingin diingat lewat tombol +.
-            </Text>
-          </View>
-        </Card>
+        <EmptyState
+          description="Tambahkan acara yang ingin diingat lewat tombol +."
+          icon={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
+          title="Belum ada agenda"
+        />
       ) : (
         <>
           {upcoming.length > 0 ? (
             <View className="gap-2">
-              <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Akan datang
-              </Text>
+              <SectionHeader title="Akan datang" />
               <Card className="gap-0 overflow-hidden px-0 py-0">
                 {upcoming.map((event, index) => (
                   <View className={index > 0 ? 'border-t border-border' : ''} key={event.id}>
@@ -285,9 +277,7 @@ export function EventSection() {
           ) : null}
           {past.length > 0 ? (
             <View className="gap-2">
-              <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Sudah lewat
-              </Text>
+              <SectionHeader title="Sudah lewat" />
               <Card className="gap-0 overflow-hidden px-0 py-0">
                 {past.map((event, index) => (
                   <View className={index > 0 ? 'border-t border-border' : ''} key={event.id}>

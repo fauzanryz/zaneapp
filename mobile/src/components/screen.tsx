@@ -32,14 +32,14 @@ export function Screen({
       <AmbientBackground />
       <ScrollView
         className="flex-1"
-        contentContainerClassName={`mx-auto w-full max-w-[720px] gap-5 px-5 pb-24 pt-4 ${contentClassName ?? ''}`}
+        contentContainerClassName={`mx-auto w-full max-w-[720px] gap-6 px-5 pb-28 pt-5 ${contentClassName ?? ''}`}
         refreshControl={
           onRefresh ? (
             <RefreshControl
-              colors={['#233D4D']}
+              colors={['#0F2F52']}
               onRefresh={onRefresh}
               refreshing={refreshing}
-              tintColor="#233D4D"
+              tintColor="#0F2F52"
             />
           ) : undefined
         }

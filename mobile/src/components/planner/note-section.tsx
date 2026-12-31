@@ -4,6 +4,7 @@ import { Alert, Platform, View } from 'react-native';
 import { NoteForm } from '@/components/planner/note-form';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Notice } from '@/components/ui/notice';
 import { IconButton } from '@/components/ui/icon-button';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -17,7 +18,6 @@ import type { PlannerNote, PlannerNoteDraft } from '@/features/planner/types';
 
 import { Text } from '@/components/ui/text';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SymbolView } from '@/components/ui/icon';
 function formatDateKey(value: string) {
   const [year, month, day] = value.split('-').map(Number);
   return new Intl.DateTimeFormat('id-ID', {
@@ -159,23 +159,15 @@ export function NoteSection() {
             </View>
           </Card>
       ) : groups.length === 0 ? (
-        <Card variant="subtle" className="flex-row items-center gap-3 px-4 py-4">
-          <View className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card">
-            <SymbolView name={{ ios: 'note.text', android: 'description', web: 'description' }} size={18} tintColor="#233D4D" />
-          </View>
-          <View className="flex-1 gap-0.5">
-            <Text className="text-sm font-semibold text-foreground">Belum ada catatan</Text>
-            <Text className="text-[13px] leading-5 text-muted-foreground">
-              Belum ada catatan. Tulis apa saja yang ingin kamu ingat lewat tombol +.
-            </Text>
-          </View>
-        </Card>
+        <EmptyState
+          description="Tulis apa saja yang ingin kamu ingat lewat tombol +."
+          icon={{ ios: 'note.text', android: 'description', web: 'description' }}
+          title="Belum ada catatan"
+        />
       ) : (
         groups.map((group) => (
           <View className="gap-2" key={group.date}>
-            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-              {formatDateKey(group.date)}
-            </Text>
+            <SectionHeader title={formatDateKey(group.date)} />
             <Card className="gap-0 overflow-hidden px-0 py-0">
               {group.notes.map((note, index) => {
                 const isDeleting = deletingId === note.id;

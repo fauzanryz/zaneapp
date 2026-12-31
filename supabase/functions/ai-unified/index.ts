@@ -4,6 +4,7 @@ import { withSupabase } from '@supabase/server';
 import {
   getUserIdFromClaims,
   isRecordValue,
+  isValidDateKey,
   parseAssistantRequest,
   parseUnifiedModelResult,
 } from '../_shared/ai-unified.ts';
@@ -220,6 +221,12 @@ async function buildFinanceSnapshot(
       .limit(200),
   ]);
 
+  if (transactionsResult.error) {
+    console.error('Finance snapshot transactions query failed', transactionsResult.error);
+  }
+  if (categoriesResult.error) {
+    console.error('Finance snapshot categories query failed', categoriesResult.error);
+  }
   const transactions = Array.isArray(transactionsResult.data)
     ? transactionsResult.data.filter(isRecordValue)
     : [];
@@ -419,6 +426,11 @@ const authenticatedHandler = withSupabase(
         today
       );
       snapshotText = ` DATA_PENGGUNA (JSON, milik pengguna yang sedang bertanya): ${JSON.stringify(snapshot)}`;
+      console.log('Finance snapshot', {
+        transactions: snapshot.recentTransactions.length,
+        monthIncome: snapshot.monthIncome,
+        monthExpense: snapshot.monthExpense,
+      });
     } catch (snapshotError) {
       console.error(
         'Finance snapshot failed',

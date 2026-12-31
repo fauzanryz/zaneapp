@@ -25,4 +25,5 @@ function buildNavigationTheme(mode: AppThemeMode) {
 
 export const NAV_THEME = {
   light: buildNavigationTheme('light'),
+  dark: buildNavigationTheme('dark'),
 } satisfies Record<AppThemeMode, ReturnType<typeof buildNavigationTheme>>;

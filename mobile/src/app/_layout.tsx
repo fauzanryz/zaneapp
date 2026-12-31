@@ -10,6 +10,7 @@ import { Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import '@/global.css';
 import { ActivityIndicator, View } from 'react-native';
 import { PortalHost } from '@rn-primitives/portal';
+import { KeyboardProvider } from '@/components/ui/keyboard-avoid';
 
 import { AuthProvider } from '@/contexts/auth-context';
 import { useAuth } from '@/contexts/use-auth';
@@ -27,7 +28,7 @@ function RootNavigator() {
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center gap-3 bg-background">
-        <ActivityIndicator color="#233D4D" />
+        <ActivityIndicator color="#0F2F52" />
         <Text className="text-sm text-muted-foreground">Memulihkan sesi...</Text>
       </View>
     );
@@ -75,17 +76,19 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
-        <ActivityIndicator color="#233D4D" />
+        <ActivityIndicator color="#0F2F52" />
       </View>
     );
   }
 
   return (
-    <AppThemeProvider>
-      <StatusBar style="dark" />
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
-    </AppThemeProvider>
+    <KeyboardProvider>
+      <AppThemeProvider>
+        <StatusBar style="auto" />
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </AppThemeProvider>
+    </KeyboardProvider>
   );
 }

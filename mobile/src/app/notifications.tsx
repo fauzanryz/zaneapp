@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { useColorScheme, View } from 'react-native';
 import { SymbolView } from '@/components/ui/icon';
+import { SectionHeader } from '@/components/ui/section-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useRouter } from 'expo-router';
 
 import { Screen } from '@/components/screen';
@@ -20,6 +22,12 @@ import {
 import { getLocalDateKey } from '@/features/finance/format';
 import { isPrayerNotificationEnabled } from '@/features/prayer/prayer-notification-device';
 import { isEventRemindersEnabled } from '@/features/notifications/notification-preferences';
+import {
+  getNotificationPermissionStatus,
+  openNotificationSettings,
+  requestNotificationPermission,
+  type NotificationPermissionStatus,
+} from '@/features/notifications/notification-device';
 import type { PlannerEvent, PlannerTask } from '@/features/planner/types';
 
 import { Text } from '@/components/ui/text';
@@ -48,6 +56,9 @@ export default function NotificationsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
+  const isDark = useColorScheme() === 'dark';
+  const [permission, setPermission] = useState<NotificationPermissionStatus | null>(null);
+  const [isRequesting, setIsRequesting] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -121,9 +132,34 @@ export default function NotificationsScreen() {
     };
   }, [refreshKey]);
 
+  useEffect(() => {
+    let isMounted = true;
+    void getNotificationPermissionStatus()
+      .then((status) => {
+        if (isMounted) {
+          setPermission(status);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshKey]);
+
   function retry() {
     setIsLoading(true);
     setRefreshKey((current) => current + 1);
+  }
+
+  async function requestPermission() {
+    setIsRequesting(true);
+    try {
+      setPermission(await requestNotificationPermission());
+    } catch {
+      setPermission(await getNotificationPermissionStatus());
+    } finally {
+      setIsRequesting(false);
+    }
   }
 
   return (
@@ -161,10 +197,56 @@ export default function NotificationsScreen() {
             </Card>
           ) : null}
 
+          {permission && permission !== 'unsupported' ? (
+            <Card variant="subtle" className="flex-row items-center gap-3 px-4 py-3.5">
+              <View
+                className={`h-10 w-10 items-center justify-center rounded-full ${
+                  permission === 'granted'
+                    ? 'bg-accent'
+                    : permission === 'denied'
+                      ? 'bg-destructive/10'
+                      : 'bg-secondary'
+                } ${isDark ? 'opacity-90' : ''}`}>
+                <SymbolView
+                  name={
+                    permission === 'granted'
+                      ? { ios: 'bell.badge.fill', android: 'notifications_active', web: 'notifications_active' }
+                      : { ios: 'bell.slash', android: 'notifications_off', web: 'notifications_off' }
+                  }
+                  size={18}
+                  tintColor={permission === 'granted' ? '#0F2F52' : '#8E2434'}
+                />
+              </View>
+              <View className="min-w-0 flex-1 gap-0.5">
+                <Text className="text-[14px] font-medium text-foreground">
+                  {permission === 'granted'
+                    ? 'Izin notifikasi aktif'
+                    : permission === 'denied'
+                      ? 'Izin notifikasi diblokir'
+                      : 'Izin notifikasi belum diberikan'}
+                </Text>
+                <Text className="text-[12px] leading-4 text-muted-foreground">
+                  {permission === 'granted'
+                    ? 'Pengingat bisa dikirim ke perangkat ini.'
+                    : permission === 'denied'
+                      ? 'Aktifkan lewat pengaturan aplikasi di perangkat.'
+                      : 'Izinkan agar pengingat salat, agenda, dan tugas bisa muncul.'}
+                </Text>
+              </View>
+              {permission === 'undetermined' ? (
+                <Button disabled={isRequesting} onPress={() => void requestPermission()} size="sm">
+                  <Text className="text-primary-foreground">Izinkan</Text>
+                </Button>
+              ) : permission === 'denied' || permission === 'granted' ? (
+                <Button onPress={() => void openNotificationSettings()} size="sm" variant="outline">
+                  <Text className="text-foreground">Pengaturan</Text>
+                </Button>
+              ) : null}
+            </Card>
+          ) : null}
+
           <View className="gap-2">
-            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Salat
-            </Text>
+            <SectionHeader title="Salat" />
             <ListCard>
               <ListRow
                 divider={false}
@@ -172,7 +254,7 @@ export default function NotificationsScreen() {
                   <SymbolView
                     name={{ ios: 'moon.stars', android: 'dark_mode', web: 'dark_mode' }}
                     size={18}
-                    tintColor="#0F172A"
+                    tintColor="#1F2933"
                   />
                 }
                 onPress={() => router.push('/prayer')}
@@ -183,15 +265,13 @@ export default function NotificationsScreen() {
           </View>
 
           <View className="gap-2">
-            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Agenda
-            </Text>
+            <SectionHeader title="Agenda" />
             {eventRows.length === 0 ? (
-              <Card variant="subtle" className="px-4 py-4">
-                <Text className="text-sm leading-5 text-muted-foreground">
-                  Belum ada pengingat agenda yang terjadwal.
-                </Text>
-              </Card>
+              <EmptyState
+                description="Agenda yang punya waktu pengingat akan muncul di sini."
+                icon={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
+                title="Belum ada pengingat agenda"
+              />
             ) : (
               <ListCard>
                 {eventRows.map((row, index) => (
@@ -202,7 +282,7 @@ export default function NotificationsScreen() {
                       <SymbolView
                         name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
                         size={18}
-                        tintColor="#0F172A"
+                        tintColor="#1F2933"
                       />
                     }
                     subtitle={row.detail}
@@ -214,15 +294,13 @@ export default function NotificationsScreen() {
           </View>
 
           <View className="gap-2">
-            <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Tugas
-            </Text>
+            <SectionHeader title="Tugas" />
             {taskRows.length === 0 ? (
-              <Card variant="subtle" className="px-4 py-4">
-                <Text className="text-sm leading-5 text-muted-foreground">
-                  Belum ada tugas dengan pengingat harian.
-                </Text>
-              </Card>
+              <EmptyState
+                description="Tugas yang punya pengingat harian akan muncul di sini."
+                icon={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
+                title="Belum ada pengingat tugas"
+              />
             ) : (
               <ListCard>
                 {taskRows.map((row, index) => (
@@ -233,7 +311,7 @@ export default function NotificationsScreen() {
                       <SymbolView
                         name={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
                         size={18}
-                        tintColor="#0F172A"
+                        tintColor="#1F2933"
                       />
                     }
                     subtitle={row.detail}

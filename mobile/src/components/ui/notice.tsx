@@ -17,13 +17,13 @@ export function Notice({ message, tone = 'success', className }: NoticeProps) {
     <View
       className={cn(
         'flex-row items-start gap-3 rounded-2xl border px-4 py-3',
-        isError ? 'border-destructive/40 bg-destructive/10' : 'border-border/80 bg-card',
+        isError ? 'border-destructive/30 bg-destructive/10' : 'border-border bg-accent',
         className
       )}>
       <View
         className={cn(
           'mt-1.5 h-1.5 w-1.5 rounded-full',
-          isError ? 'bg-destructive' : 'bg-primary'
+          isError ? 'bg-destructive' : 'bg-highlight'
         )}
       />
       <Text

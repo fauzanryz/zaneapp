@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PlannerScreen } from '@/components/planner/planner-screen';
 import { WeatherCard } from '@/components/weather/weather-card';
 import { AppBar } from '@/components/app-bar';
+import { HeroCard } from '@/components/ui/hero-card';
 import { AmbientBackground } from '@/components/ui/ambient-background';
 import { ListCard, ListRow } from '@/components/list-card';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
 import { useAuth } from '@/contexts/use-auth';
+import { useAppTheme } from '@/contexts/theme-context';
 import { loadFinanceSnapshot } from '@/features/finance/finance-service';
 import { loadFinanceBudgets } from '@/features/finance/budget-service';
 import { loadFinanceSavingsGoals } from '@/features/finance/savings-goal-service';
@@ -45,34 +47,38 @@ const quickActions = [
   {
     key: 'income',
     label: 'Pemasukan',
-    icon: { ios: 'plus.circle.fill', android: 'add_circle', web: 'add_circle' },
-    tint: '#15803D',
-    surface: '#E6F4EC',
-    edge: '#CBE6D6',
+    icon: { ios: 'arrow.down.left', android: 'south_west', web: 'south_west' },
+    tint: '#1E5678',
+    surface: '#EAF0F6',
+    edge: '#DCE5ED',
+    glow: '#B7C6D5',
   },
   {
     key: 'expense',
     label: 'Pengeluaran',
-    icon: { ios: 'minus.circle.fill', android: 'remove_circle', web: 'remove_circle' },
-    tint: '#B91C1C',
-    surface: '#FBEAEA',
-    edge: '#F1D2D2',
+    icon: { ios: 'arrow.up.right', android: 'north_east', web: 'north_east' },
+    tint: '#8E2434',
+    surface: '#F7ECEE',
+    edge: '#E8D3D7',
+    glow: '#E8D3D7',
   },
   {
     key: 'finance',
     label: 'Keuangan',
     icon: { ios: 'wallet.bifold', android: 'account_balance_wallet', web: 'account_balance_wallet' },
-    tint: '#233D4D',
-    surface: '#E9EEF3',
-    edge: '#D7E0E8',
+    tint: '#0F2F52',
+    surface: '#EEF1F4',
+    edge: '#DCE5ED',
+    glow: '#B7C6D5',
   },
   {
     key: 'transfer',
     label: 'Transfer',
     icon: { ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' },
-    tint: '#B4641C',
-    surface: '#FBF0E2',
-    edge: '#F3DFC4',
+    tint: '#2C5478',
+    surface: '#EAF0F6',
+    edge: '#DCE5ED',
+    glow: '#B7C6D5',
   },
 ] as const;
 
@@ -91,6 +97,8 @@ function getPlannerErrorMessage(error: unknown) {
 export default function HomeScreen() {
   const router = useRouter();
   const { session } = useAuth();
+  const { mode } = useAppTheme();
+  const isDark = mode === 'dark';
   const userId = session?.user.id;
   const [snapshot, setSnapshot] = useState<FinanceSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -142,6 +150,7 @@ export default function HomeScreen() {
       })()
     : [];
   const cashFlowMax = Math.max(1, ...cashFlow7.map((day) => Math.abs(day.net)));
+  const cashFlowNet = cashFlow7.reduce((sum, day) => sum + day.net, 0);
   const [togglingTaskId, setTogglingTaskId] = useState<string | null>(null);
   const plannerToday = getLocalDateKey(now);
   const plannerPreview = getPlannerHomePreview(plannerTasks, plannerToday);
@@ -413,10 +422,10 @@ export default function HomeScreen() {
         contentContainerClassName="mx-auto w-full max-w-[720px] gap-6 px-5 pb-24 pt-4"
         refreshControl={
           <RefreshControl
-            colors={['#233D4D']}
+            colors={['#0F2F52']}
             onRefresh={handleRefresh}
             refreshing={refreshing}
-            tintColor="#233D4D"
+            tintColor="#0F2F52"
           />
         }
         showsVerticalScrollIndicator={false}>
@@ -425,17 +434,17 @@ export default function HomeScreen() {
             <Pressable
               accessibilityLabel="Pusat notifikasi"
               accessibilityRole="button"
-              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:scale-[0.97] active:opacity-75"
+              className="h-11 w-11 items-center justify-center rounded-full border border-border bg-card active:scale-[0.97] active:opacity-75"
               hitSlop={8}
               onPress={() => router.push('/notifications')}>
               <SymbolView
                 name={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
                 size={20}
-                tintColor="#0F172A"
+                tintColor="#1F2933"
               />
               {showBellDot ? (
                 <View
-                  className="absolute right-2 top-2 rounded-full bg-[#233D4D]"
+                  className="absolute right-2 top-2 rounded-full bg-primary"
                   style={{ height: 7, width: 7 }}
                 />
               ) : null}
@@ -446,22 +455,36 @@ export default function HomeScreen() {
         />
 
       {/* Balance */}
-      <View
-        className="overflow-hidden rounded-3xl border border-border bg-card"
-        style={{
-          elevation: 2,
-          shadowColor: '#0F172A',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.06,
-          shadowRadius: 12,
-        }}>
-        <View className="h-1 w-full" style={{ backgroundColor: '#E08A3C' }} />
-        <View className="gap-2 px-5 pb-4 pt-5">
-          <View className="flex-row items-center gap-2">
-            <Text className="text-[12px] text-[#64748B]">Total saldo</Text>
+      <HeroCard>
+        <View className="gap-4 px-5 pb-5 pt-5">
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="gap-1">
+              <Text className="text-[13px] font-medium text-[#B8C7D9]">Total saldo</Text>
+              {snapshot ? (
+                <Text
+                  className="text-[36px] font-semibold leading-[42px] tracking-[-0.04em] text-white"
+                  style={tabular}>
+                  {hideBalance ? 'Rp ••••••' : formatIDRCompact(snapshot.balance)}
+                </Text>
+              ) : isLoading ? (
+                <Skeleton dark height={38} width={190} />
+              ) : (
+                <Text
+                  className="text-[36px] font-semibold leading-[42px] tracking-[-0.04em] text-white"
+                  style={tabular}>
+                  Rp0
+                </Text>
+              )}
+              <Text className="text-[12px] text-[#9FB4CB]">
+                {snapshot
+                  ? `${snapshot.wallets.filter((wallet) => !wallet.isArchived).length} dompet aktif`
+                  : 'Ringkasan keuangan kamu'}
+              </Text>
+            </View>
             <Pressable
               accessibilityLabel={hideBalance ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
               accessibilityRole="button"
+              className="h-10 w-10 items-center justify-center rounded-full bg-white/10"
               hitSlop={10}
               onPress={() => setHideBalance((current) => !current)}>
               <SymbolView
@@ -470,105 +493,118 @@ export default function HomeScreen() {
                     ? { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' }
                     : { ios: 'eye', android: 'visibility', web: 'visibility' }
                 }
-                size={15}
-                tintColor="#64748B"
+                size={18}
+                tintColor="#DCE7F2"
               />
             </Pressable>
           </View>
-          {snapshot ? (
-            <>
-              <Text
-                className="text-[34px] font-semibold leading-10 tracking-[-0.03em] text-foreground"
-                style={tabular}>
-                {hideBalance ? 'Rp ••••••' : formatIDRCompact(snapshot.balance)}
-              </Text>
-              <Text className="text-[12px] text-[#64748B]">
-                {snapshot.wallets.filter((wallet) => !wallet.isArchived).length} dompet aktif
-              </Text>
-            </>
-          ) : isLoading ? (
-            <>
-              <Skeleton height={34} width={190} />
-              <Skeleton height={12} width={90} />
-            </>
-          ) : (
-            <Text
-              className="text-[34px] font-semibold leading-10 tracking-[-0.02em] text-[#64748B]"
-              style={tabular}>
-              Rp0
-            </Text>
-          )}
-        </View>
 
-        {snapshot && cashFlow7.length > 0 ? (
-          <View className="gap-1.5 border-t border-border px-4 py-3">
-            <View className="gap-1.5 rounded-2xl px-3 py-2.5" style={{ backgroundColor: '#EAEEF2' }}>
-              <Text className="px-1 text-[12px] text-[#64748B]">Arus kas 7 hari</Text>
+          {snapshot ? (
+            <View className="flex-row gap-2">
+              <View className="flex-1 gap-1 rounded-2xl bg-white/10 px-3.5 py-3">
+                <View className="flex-row items-center gap-1.5">
+                  <View className="h-2 w-2 rounded-full bg-[#9ECBE3]" />
+                  <Text className="text-[12px] font-medium text-[#C8D6E5]">Masuk</Text>
+                </View>
+                <Text className="text-[15px] font-semibold text-[#E5F2F8]" style={tabular}>
+                  {hideBalance ? 'Rp ••••••' : `+${formatIDR(snapshot.monthIncome)}`}
+                </Text>
+              </View>
+              <View className="flex-1 gap-1 rounded-2xl bg-white/10 px-3.5 py-3">
+                <View className="flex-row items-center gap-1.5">
+                  <View className="h-2 w-2 rounded-full bg-[#E2A0AC]" />
+                  <Text className="text-[12px] font-medium text-[#C8D6E5]">Keluar</Text>
+                </View>
+                <Text className="text-[15px] font-semibold text-[#F3D0D6]" style={tabular}>
+                  {hideBalance ? 'Rp ••••••' : `−${formatIDR(snapshot.monthExpense)}`}
+                </Text>
+              </View>
+            </View>
+          ) : isLoading ? (
+            <View className="flex-row gap-2">
+              <Skeleton dark className="flex-1 rounded-2xl" height={68} />
+              <Skeleton dark className="flex-1 rounded-2xl" height={68} />
+            </View>
+          ) : null}
+
+          {snapshot && cashFlow7.length > 0 ? (
+            <View className="gap-3 border-t border-white/15 pt-4">
+              <View className="flex-row items-center justify-between gap-3">
+                <View>
+                  <Text className="text-[14px] font-semibold text-white">Arus kas 7 hari</Text>
+                  <Text className="text-[12px] text-[#9FB4CB]">Bersih per hari</Text>
+                </View>
+                <Text
+                  className="text-[13px] font-semibold"
+                  style={{
+                    fontVariant: ['tabular-nums'],
+                    color: cashFlowNet > 0 ? '#E5F2F8' : cashFlowNet < 0 ? '#F3D0D6' : '#B8C7D9',
+                  }}>
+                  {hideBalance
+                    ? '••••'
+                    : `${cashFlowNet > 0 ? '+' : cashFlowNet < 0 ? '−' : ''}${formatIDRCompact(Math.abs(cashFlowNet))}`}
+                </Text>
+              </View>
+
               <View className="flex-row items-end gap-2">
-                {cashFlow7.map((day) => {
-                  const height = Math.max(3, Math.round((Math.abs(day.net) / cashFlowMax) * 28));
+                {cashFlow7.map((day, index) => {
+                  const isToday = index === cashFlow7.length - 1;
+                  const barHeight =
+                    day.net === 0 ? 8 : Math.max(14, Math.round((Math.abs(day.net) / cashFlowMax) * 46));
+                  const color = day.net > 0 ? '#9ECBE3' : day.net < 0 ? '#E2A0AC' : '#7893AE';
                   return (
-                    <View className="flex-1 items-center gap-1" key={day.key}>
+                    <View className="flex-1 items-center gap-1.5" key={day.key}>
                       <View
                         style={{
-                          height,
                           width: '100%',
-                          borderRadius: 3,
-                          backgroundColor:
-                            day.net > 0
-                              ? '#233D4D'
-                              : day.net < 0
-                                ? '#B91C1C'
-                                : '#DCE3E9',
-                        }}
-                      />
-                      <Text className="text-[9px] text-[#64748B]">{day.label}</Text>
+                          maxWidth: 18,
+                          height: 54,
+                          borderRadius: 10,
+                          backgroundColor: 'rgba(255,255,255,0.12)',
+                          justifyContent: 'flex-end',
+                          overflow: 'hidden',
+                        }}>
+                        <View
+                          style={{
+                            width: '100%',
+                            height: barHeight,
+                            borderRadius: 10,
+                            backgroundColor: color,
+                          }}
+                        />
+                      </View>
+                      <Text
+                        className={`text-[11px] ${
+                          isToday ? 'font-semibold text-white' : 'text-[#9FB4CB]'
+                        }`}>
+                        {day.label}
+                      </Text>
                     </View>
                   );
                 })}
               </View>
             </View>
-          </View>
-        ) : null}
-
-        {snapshot ? (
-          <View className="flex-row border-t border-border">
-            <View className="flex-1 gap-0.5 px-5 py-3">
-              <Text className="text-[12px] text-[#64748B]">Masuk bulan ini</Text>
-              <Text className="text-sm font-semibold text-foreground" style={tabular}>
-                {hideBalance ? '+ Rp ••••••' : `+ ${formatIDR(snapshot.monthIncome)}`}
-              </Text>
-            </View>
-            <View className="w-px bg-border" />
-            <View className="flex-1 gap-0.5 px-5 py-3">
-              <Text className="text-[12px] text-[#64748B]">Keluar bulan ini</Text>
-              <Text className="text-sm font-semibold text-foreground" style={tabular}>
-                {hideBalance ? '− Rp ••••••' : `− ${formatIDR(snapshot.monthExpense)}`}
-              </Text>
-            </View>
-          </View>
-        ) : isLoading ? (
-          <View className="flex-row border-t border-border px-5 py-3">
-            <Skeleton height={12} width={110} />
-          </View>
-        ) : null}
-      </View>
+          ) : null}
+        </View>
+      </HeroCard>
 
       {/* Quick actions */}
-      <View className="flex-row rounded-2xl border border-border bg-card px-2 py-3">
+      <View className="flex-row flex-wrap justify-between gap-y-2.5">
         {quickActions.map((action) => (
           <Pressable
             accessibilityLabel={action.label}
             accessibilityRole="button"
-            className="flex-1 items-center gap-1.5 rounded-xl py-1 active:scale-[0.97] active:opacity-75"
+            className="w-[48.5%] flex-row items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 active:scale-[0.98] active:opacity-90"
             key={action.key}
             onPress={() => runQuickAction(action.key)}>
             <View
-              className="h-11 w-11 items-center justify-center rounded-full border"
-              style={{ backgroundColor: action.surface, borderColor: action.edge }}>
+              className="h-10 w-10 items-center justify-center rounded-xl"
+              style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : action.surface }}>
               <SymbolView name={action.icon} size={20} tintColor={action.tint} />
             </View>
-            <Text className="text-[12px] font-medium text-foreground">{action.label}</Text>
+            <Text className="flex-1 text-[14px] font-semibold text-foreground" numberOfLines={1}>
+              {action.label}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -578,9 +614,24 @@ export default function HomeScreen() {
       {/* Onboarding checklist */}
       {showOnboarding ? (
         <View className="gap-2">
-          <Text className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-            Mulai di sini
-          </Text>
+          <SectionHeader
+            right={
+              <Text className="text-[13px] font-medium text-muted-foreground">
+                {onboardingSteps.filter((step) => step.done).length}/{onboardingSteps.length}
+              </Text>
+            }
+            title="Mulai di sini"
+          />
+          <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
+            <View
+              className="h-full rounded-full bg-primary"
+              style={{
+                width: `${Math.round(
+                  (onboardingSteps.filter((step) => step.done).length / onboardingSteps.length) * 100
+                )}%`,
+              }}
+            />
+          </View>
           <ListCard>
             {onboardingSteps.map((step, index) => (
               <ListRow
@@ -594,7 +645,7 @@ export default function HomeScreen() {
                         : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }
                     }
                     size={20}
-                    tintColor={step.done ? '#233D4D' : '#64748B'}
+                    tintColor={step.done ? '#0F2F52' : '#636E7B'}
                   />
                 }
                 onPress={step.done ? undefined : step.action}
@@ -610,7 +661,8 @@ export default function HomeScreen() {
         <Pressable
           accessibilityLabel="Ringkasan anggaran bulan ini"
           accessibilityRole="button"
-          className="active:opacity-80"
+          android_ripple={{ color: 'rgba(58,134,200,0.10)' }}
+          className="rounded-2xl active:opacity-95"
           onPress={() => router.push('/finance')}>
           <Card variant="subtle" className="gap-2 px-4 py-3">
             {budgetsPending ? (
@@ -632,71 +684,35 @@ export default function HomeScreen() {
                 const percent =
                   totalLimit > 0 ? Math.round((totalSpent / totalLimit) * 100) : 0;
                 const isOver = totalSpent > totalLimit;
-                const topBudgets = [...runningBudgets]
-                  .sort(
-                    (left, right) =>
-                      right.spent / Math.max(right.effectiveLimit, 1) -
-                      left.spent / Math.max(left.effectiveLimit, 1)
-                  )
-                  .slice(0, 3);
+                const barColor = isOver
+                  ? '#8E2434'
+                  : percent >= 80
+                    ? '#A65A67'
+                    : '#2C5478';
                 return (
-                  <>
+                  <View className="gap-2">
                     <View className="flex-row items-center justify-between gap-2">
                       <Text className="text-[13px] font-medium text-foreground">
                         Anggaran bulan ini
                       </Text>
                       <Text
-                        className={`text-[13px] font-semibold ${
-                          isOver ? 'text-destructive' : 'text-[#233D4D]'
-                        }`}
-                        style={tabular}>
+                        className="text-[13px] font-semibold"
+                        style={{ fontVariant: ['tabular-nums'], color: barColor }}>
                         {percent}%
                       </Text>
                     </View>
-                    <Text className="text-[12px] text-muted-foreground" style={tabular}>
-                      {formatIDR(totalSpent)} dari {formatIDR(totalLimit)}
-                    </Text>
-                    <View className="gap-2 pt-1">
-                      {topBudgets.map((budget) => {
-                        const budgetPercent = Math.min(
-                          100,
-                          Math.round((budget.spent / Math.max(budget.effectiveLimit, 1)) * 100)
-                        );
-                        const over = budget.spent > budget.effectiveLimit;
-                        return (
-                          <View className="gap-1" key={budget.id}>
-                            <View className="flex-row items-center justify-between gap-2">
-                              <Text
-                                className="flex-1 text-[12px] text-foreground"
-                                numberOfLines={1}>
-                                {budget.categoryName}
-                              </Text>
-                              <Text
-                                className={`text-[12px] ${
-                                  over ? 'text-destructive' : 'text-muted-foreground'
-                                }`}
-                                style={tabular}>
-                                {formatIDR(budget.spent)} / {formatIDR(budget.effectiveLimit)}
-                              </Text>
-                            </View>
-                            <View className="h-1 overflow-hidden rounded-full bg-secondary">
-                              <View
-                                className={`h-full rounded-full ${
-                                  over ? 'bg-destructive' : 'bg-[#233D4D]'
-                                }`}
-                                style={{ width: `${budgetPercent}%` }}
-                              />
-                            </View>
-                          </View>
-                        );
-                      })}
-                      {runningBudgets.length > topBudgets.length ? (
-                        <Text className="text-[12px] text-muted-foreground">
-                          +{runningBudgets.length - topBudgets.length} anggaran lain
-                        </Text>
-                      ) : null}
+                    <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                      <View
+                        className="h-full rounded-full"
+                        style={{ width: `${Math.min(percent, 100)}%`, backgroundColor: barColor }}
+                      />
                     </View>
-                  </>
+                    <Text className="text-[13px] text-muted-foreground" style={tabular}>
+                      {isOver
+                        ? `Lebih ${formatIDR(totalSpent - totalLimit)}`
+                        : `Sisa ${formatIDR(totalLimit - totalSpent)}`}
+                    </Text>
+                  </View>
                 );
               })()
             ) : (
@@ -704,7 +720,7 @@ export default function HomeScreen() {
                 <Text className="text-[13px] text-muted-foreground">
                   Belum ada anggaran bulan ini
                 </Text>
-                <Text className="text-[13px] font-medium text-[#233D4D]">Atur</Text>
+                <Text className="text-[13px] font-medium text-primary">Atur</Text>
               </View>
             )}
           </Card>
@@ -731,21 +747,27 @@ export default function HomeScreen() {
             <Pressable
               accessibilityLabel={`Target tabungan ${activeGoal.title}`}
               accessibilityRole="button"
-              className="active:opacity-80"
+              android_ripple={{ color: 'rgba(58,134,200,0.10)' }}
+              className="rounded-2xl active:opacity-95"
               onPress={() => router.push('/finance')}>
               <Card variant="subtle" className="gap-2 px-4 py-3">
                 <View className="flex-row items-center justify-between gap-2">
                   <Text className="flex-1 text-[13px] font-medium text-foreground" numberOfLines={1}>
                     {activeGoal.title}
                   </Text>
-                  <Text className="text-[13px] font-semibold text-[#233D4D]" style={tabular}>
+                  <Text
+                    className="text-[13px] font-semibold"
+                    style={{ fontVariant: ['tabular-nums'], color: '#2C5478' }}>
                     {percent}%
                   </Text>
                 </View>
                 <View className="h-1.5 overflow-hidden rounded-full bg-secondary">
-                  <View className="h-full rounded-full bg-[#233D4D]" style={{ width: `${percent}%` }} />
+                  <View
+                    className="h-full rounded-full bg-highlight"
+                    style={{ width: `${percent}%` }}
+                  />
                 </View>
-                <Text className="text-[12px] text-muted-foreground" style={tabular}>
+                <Text className="text-[13px] text-muted-foreground" style={tabular}>
                   {formatIDR(activeGoal.currentAmount)} dari {formatIDR(activeGoal.targetAmount)}
                 </Text>
               </Card>
@@ -759,24 +781,39 @@ export default function HomeScreen() {
         <Pressable
           accessibilityLabel="Ringkasan utang dan piutang"
           accessibilityRole="button"
-          className="active:opacity-80"
+          android_ripple={{ color: 'rgba(58,134,200,0.10)' }}
+          className="rounded-2xl active:opacity-95"
           onPress={() => router.push('/finance')}>
           <Card variant="subtle" className="flex-row items-center gap-3 px-4 py-3">
-            <View className="h-9 w-9 items-center justify-center rounded-full bg-secondary">
+            <View
+              className={`h-9 w-9 items-center justify-center rounded-full ${
+                debtsSummary.payableTotal >= debtsSummary.receivableTotal
+                  ? 'bg-destructive/10'
+                  : 'bg-accent'
+              }`}>
               <SymbolView
                 name={{ ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' }}
                 size={18}
-                tintColor="#0F172A"
+                tintColor={
+                  debtsSummary.payableTotal >= debtsSummary.receivableTotal
+                    ? '#8E2434'
+                    : '#1E5678'
+                }
               />
             </View>
             <View className="min-w-0 flex-1 gap-0.5">
               <Text className="text-[13px] font-medium text-foreground">
                 {debtsSummary.unsettledCount} catatan belum lunas
               </Text>
-              <Text className="text-[12px] text-muted-foreground" style={tabular}>
-                Utang {formatIDR(debtsSummary.payableTotal)} · Piutang{' '}
-                {formatIDR(debtsSummary.receivableTotal)}
-              </Text>
+              <View className="flex-row flex-wrap items-center gap-x-2">
+                <Text className="text-[13px]" style={{ color: '#8E2434' }}>
+                  Utang {formatIDR(debtsSummary.payableTotal)}
+                </Text>
+                <Text className="text-[12px] text-muted-foreground">·</Text>
+                <Text className="text-[13px]" style={{ color: '#1E5678' }}>
+                  Piutang {formatIDR(debtsSummary.receivableTotal)}
+                </Text>
+              </View>
             </View>
             {debtsSummary.overdueCount > 0 ? (
               <Text className="text-[12px] font-medium text-destructive">
@@ -819,7 +856,7 @@ export default function HomeScreen() {
               <SymbolView
                 name={{ ios: 'moon.stars', android: 'dark_mode', web: 'dark_mode' }}
                 size={18}
-                tintColor="#0F172A"
+                tintColor="#2C5478"
               />
             }
             onPress={() => router.push('/prayer')}
@@ -834,7 +871,7 @@ export default function HomeScreen() {
         <SectionHeader
           right={
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/finance')}>
-              <Text className="text-[13px] font-medium text-[#233D4D]">Lihat semua</Text>
+              <Text className="text-[13px] font-medium text-primary">Lihat semua</Text>
             </Pressable>
           }
           title="Transaksi terbaru"
@@ -877,11 +914,16 @@ export default function HomeScreen() {
                           : { ios: 'arrow.up.right', android: 'north_east', web: 'north_east' }
                       }
                       size={16}
-                      tintColor={isIncome ? '#0F172A' : '#B91C1C'}
+                      tintColor={isIncome ? '#1E5678' : '#8E2434'}
                     />
                   }
                   right={
-                    <Text className="text-[15px] font-semibold text-foreground" style={tabular}>
+                    <Text
+                      className="text-[15px] font-semibold"
+                      style={{
+                        fontVariant: ['tabular-nums'],
+                        color: isIncome ? '#1E5678' : '#8E2434',
+                      }}>
                       {isIncome ? '+' : '−'} {formatIDR(transaction.amount)}
                     </Text>
                   }
@@ -896,8 +938,20 @@ export default function HomeScreen() {
           </ListCard>
         ) : (
           <Card variant="subtle" className="gap-3 px-4 py-4">
-            <Text className="text-sm leading-5 text-muted-foreground">
-              Belum ada transaksi. Mulai dari tombol Pemasukan atau Pengeluaran.
+            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-accent">
+              <SymbolView
+                name={{
+                  ios: 'arrow.left.arrow.right',
+                  android: 'swap_horiz',
+                  web: 'swap_horiz',
+                }}
+                size={20}
+                tintColor="#2C5478"
+              />
+            </View>
+            <Text className="text-[14px] font-medium text-foreground">Belum ada transaksi</Text>
+            <Text className="text-[13px] leading-5 text-muted-foreground">
+              Catat pemasukan atau pengeluaran pertama biar saldo dan arus kas langsung hidup.
             </Text>
             <Button
               className="self-start"
@@ -915,7 +969,7 @@ export default function HomeScreen() {
           right={
             plannerPreview.tasks.length > 0 ? (
               <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setIsPlannerOpen(true)}>
-                <Text className="text-[13px] font-medium text-[#233D4D]">Semua tugas</Text>
+                <Text className="text-[13px] font-medium text-primary">Semua tugas</Text>
               </Pressable>
             ) : undefined
           }
@@ -960,7 +1014,7 @@ export default function HomeScreen() {
                   key={task.id}
                   leading={
                     togglingTaskId === task.id ? (
-                      <ActivityIndicator size="small" color="#233D4D" />
+                      <ActivityIndicator size="small" color="#0F2F52" />
                     ) : (
                       <Pressable
                         accessibilityLabel={`Ubah status ${task.title}`}
@@ -989,7 +1043,15 @@ export default function HomeScreen() {
                                   : 'radio_button_unchecked',
                           }}
                           size={20}
-                          tintColor="#0F172A"
+                          tintColor={
+                            task.status === 'done'
+                              ? '#1E5678'
+                              : task.status === 'in_progress'
+                                ? '#2C5478'
+                                : isOverdue
+                                  ? '#8E2434'
+                                  : '#1F2933'
+                          }
                         />
                       </Pressable>
                     )
@@ -1011,8 +1073,20 @@ export default function HomeScreen() {
           </ListCard>
         ) : (
           <Card variant="subtle" className="gap-3 px-4 py-4">
-            <Text className="text-sm leading-5 text-muted-foreground">
-              Belum ada tugas hari ini.
+            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-accent">
+              <SymbolView
+                name={{
+                  ios: 'checkmark.circle',
+                  android: 'task_alt',
+                  web: 'task_alt',
+                }}
+                size={20}
+                tintColor="#1E5678"
+              />
+            </View>
+            <Text className="text-[14px] font-medium text-foreground">Hari ini masih kosong</Text>
+            <Text className="text-[13px] leading-5 text-muted-foreground">
+              Tulis satu tugas kecil biar hari ini punya arah.
             </Text>
             <Button
               className="self-start"

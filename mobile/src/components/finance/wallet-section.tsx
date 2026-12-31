@@ -157,7 +157,7 @@ export function WalletSection({
                         : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }
                     }
                     size={22}
-                    tintColor={isSelected ? '#233D4D' : wallet.isArchived ? '#DCE3E9' : '#0F172A'}
+                    tintColor={isSelected ? '#0F2F52' : wallet.isArchived ? '#E2E5E9' : '#1F2933'}
                   />
                 </Pressable>
                 <View className="min-w-0 flex-1 gap-0.5">

@@ -1,22 +1,55 @@
 import { colorScheme, vars } from 'nativewind';
-import { createContext, useContext, useEffect, useMemo } from 'react';
+import * as SecureStore from 'expo-secure-store';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { themeTokens, type AppThemeMode } from '@/lib/app-theme';
 
+export type ThemePreference = 'light' | 'dark';
+
+const THEME_PREFERENCE_KEY = 'zaneapp.themePreference';
+
 type ThemeContextValue = {
   mode: AppThemeMode;
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function AppThemeProvider({ children }: React.PropsWithChildren) {
+  const [preference, setPreferenceState] = useState<ThemePreference>('light');
+
   useEffect(() => {
-    colorScheme.set('light');
+    let isMounted = true;
+    void SecureStore.getItemAsync(THEME_PREFERENCE_KEY)
+      .then((stored) => {
+        if (isMounted && stored === 'dark') {
+          setPreferenceState('dark');
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  const value = useMemo<ThemeContextValue>(() => ({ mode: 'light' }), []);
-  const style = useMemo(() => vars(themeTokens.light), []);
+  const setPreference = useCallback((next: ThemePreference) => {
+    setPreferenceState(next);
+    void SecureStore.setItemAsync(THEME_PREFERENCE_KEY, next).catch(() => undefined);
+  }, []);
+
+  const mode: AppThemeMode = preference;
+
+  useEffect(() => {
+    colorScheme.set(mode);
+  }, [mode]);
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({ mode, preference, setPreference }),
+    [mode, preference, setPreference]
+  );
+  const style = useMemo(() => vars(themeTokens[mode]), [mode]);
 
   return (
     <ThemeContext.Provider value={value}>

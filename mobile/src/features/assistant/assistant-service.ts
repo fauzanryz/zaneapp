@@ -24,13 +24,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function readRequiredString(value: unknown, label: string) {
-  if (typeof value !== 'string' || value.length === 0) {
-    throw new Error(`Data ${label} dari Asisten AI tidak valid.`);
-  }
-  return value;
-}
-
 function isValidDateKey(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -115,39 +108,43 @@ function parseProposal(value: unknown): AssistantProposal | null {
   return { type, amount, description, occurredDate, categoryHint };
 }
 
+function safeParseProposal(value: unknown): AssistantProposal | null {
+  try {
+    return parseProposal(value);
+  } catch {
+    return null;
+  }
+}
+
 function parseMessage(value: unknown): AssistantMessage {
   if (!isRecord(value)) {
     throw new Error('Riwayat Asisten AI tidak valid.');
   }
   const role = value.role;
-  const proposalStatus = value.proposal_status ?? value.proposalStatus;
-  const transactionId = value.transaction_id ?? value.transactionId;
-  const createdAt = value.created_at ?? value.createdAt;
-
-  if (
-    (role !== 'user' && role !== 'assistant') ||
-    typeof value.content !== 'string' ||
-    value.content.length > 1000 ||
-    (proposalStatus !== 'not_applicable' &&
-      proposalStatus !== 'pending' &&
-      proposalStatus !== 'confirmed' &&
-      proposalStatus !== 'declined') ||
-    (transactionId !== null && typeof transactionId !== 'string') ||
-    typeof createdAt !== 'string' ||
-    !Number.isFinite(Date.parse(createdAt))
-  ) {
-    throw new Error('Riwayat Asisten AI tidak lolos validasi.');
+  if ((role !== 'user' && role !== 'assistant') || typeof value.content !== 'string') {
+    throw new Error('Riwayat Asisten AI tidak valid.');
   }
+  const rawStatus = value.proposal_status ?? value.proposalStatus;
+  const rawTransactionId = value.transaction_id ?? value.transactionId;
+  const rawCreatedAt = value.created_at ?? value.createdAt;
+  const rawRequestId = value.request_id ?? value.requestId;
 
   return {
-    id: readRequiredString(value.id, 'id pesan'),
-    requestId: readRequiredString(value.request_id ?? value.requestId, 'id permintaan'),
+    id: typeof value.id === 'string' && value.id.length > 0 ? value.id : `msg-${Date.now()}`,
+    requestId:
+      typeof rawRequestId === 'string' && rawRequestId.length > 0 ? rawRequestId : 'unknown',
     role,
-    content: readRequiredString(value.content, 'isi pesan'),
-    proposal: parseProposal(value.proposal),
-    proposalStatus,
-    transactionId,
-    createdAt,
+    content: value.content.slice(0, 4000),
+    proposal: safeParseProposal(value.proposal),
+    proposalStatus:
+      rawStatus === 'pending' || rawStatus === 'confirmed' || rawStatus === 'declined'
+        ? rawStatus
+        : 'not_applicable',
+    transactionId: typeof rawTransactionId === 'string' ? rawTransactionId : null,
+    createdAt:
+      typeof rawCreatedAt === 'string' && Number.isFinite(Date.parse(rawCreatedAt))
+        ? rawCreatedAt
+        : new Date().toISOString(),
   };
 }
 
@@ -224,11 +221,66 @@ async function getFunctionError(error: unknown) {
     : new Error('Asisten AI gagal memproses pesan. Coba lagi nanti.');
 }
 
+export type AssistantConversation = {
+  id: string;
+  title: string;
+  updatedAt: string;
+};
+
+type ConversationRow = {
+  id: string;
+  updated_at: string;
+  app_ai_messages?: { content: string; created_at: string }[];
+};
+
+function conversationTitle(row: ConversationRow) {
+  const first = [...(row.app_ai_messages ?? [])].sort((a, b) =>
+    a.created_at.localeCompare(b.created_at)
+  )[0];
+  if (!first) {
+    return 'Percakapan kosong';
+  }
+  const text = first.content.replace(/\s+/g, ' ').trim();
+  return text.length > 60 ? `${text.slice(0, 60)}…` : text;
+}
+
+export async function loadAssistantConversations(): Promise<AssistantConversation[]> {
+  const { data, error } = await getSupabaseClient()
+    .from('app_ai_conversations')
+    .select('id, updated_at, app_ai_messages(content, created_at)')
+    .order('updated_at', { ascending: false })
+    .limit(30);
+
+  if (error) {
+    throw error;
+  }
+  return (data as ConversationRow[]).map((row) => ({
+    id: row.id,
+    title: conversationTitle(row),
+    updatedAt: row.updated_at,
+  }));
+}
+
+export async function createAssistantConversation() {
+  const { data, error } = await getSupabaseClient()
+    .from('app_ai_conversations')
+    .insert({})
+    .select('id')
+    .single();
+
+  if (error) {
+    throw error;
+  }
+  return data.id as string;
+}
+
 export async function loadOrCreateAssistantConversation() {
   const supabase = getSupabaseClient();
   const { data: existing, error: loadError } = await supabase
     .from('app_ai_conversations')
     .select('id')
+    .order('updated_at', { ascending: false })
+    .limit(1)
     .maybeSingle();
 
   if (loadError) {

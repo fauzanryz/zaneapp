@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { IconButton } from '@/components/ui/icon-button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { formatIDR, getLocalDateKey } from '@/features/finance/format';
 import {
@@ -239,14 +240,11 @@ export function SavingsGoalSection() {
           ))}
         </Card>
       ) : goals.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Belum ada target tabungan</CardTitle>
-            <CardDescription>
-              Buat target, isi jumlah terkumpul saat ini, lalu perbarui progres kapan saja.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <EmptyState
+          description="Buat target, isi jumlah terkumpul saat ini, lalu perbarui progres kapan saja."
+          icon={{ ios: 'flag', android: 'flag', web: 'flag' }}
+          title="Belum ada target tabungan"
+        />
       ) : (
         <Card className="gap-0 overflow-hidden px-0 py-0">
           {goals.map((goal, index) => (

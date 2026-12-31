@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, type DimensionValue } from 'react-native';
+import { Animated, useColorScheme, type DimensionValue } from 'react-native';
 
 type SkeletonProps = {
   className?: string;
@@ -10,6 +10,7 @@ type SkeletonProps = {
 
 export function Skeleton({ className, width = '100%', height = 14, dark = false }: SkeletonProps) {
   const [opacity] = useState(() => new Animated.Value(0.5));
+  const isDark = useColorScheme() === 'dark';
 
   useEffect(() => {
     const loop = Animated.loop(
@@ -30,7 +31,11 @@ export function Skeleton({ className, width = '100%', height = 14, dark = false 
           height,
           opacity,
           borderRadius: height / 2,
-          backgroundColor: dark ? 'rgba(255,255,255,0.18)' : '#DCE3E9',
+          backgroundColor: dark
+            ? 'rgba(255,255,255,0.18)'
+            : isDark
+              ? 'rgba(255,255,255,0.10)'
+              : '#E2E5E9',
         },
       ]}
       className={className}

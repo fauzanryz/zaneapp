@@ -5,6 +5,7 @@ import { SymbolView } from '@/components/ui/icon';
 import { HabitForm } from '@/components/planner/habit-form';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Notice } from '@/components/ui/notice';
 import { IconButton } from '@/components/ui/icon-button';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -170,17 +171,11 @@ export function HabitSection() {
             </View>
           </Card>
       ) : habits.length === 0 ? (
-        <Card variant="subtle" className="flex-row items-center gap-3 px-4 py-4">
-          <View className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card">
-            <SymbolView name={{ ios: 'repeat', android: 'repeat', web: 'repeat' }} size={18} tintColor="#233D4D" />
-          </View>
-          <View className="flex-1 gap-0.5">
-            <Text className="text-sm font-semibold text-foreground">Belum ada kebiasaan</Text>
-            <Text className="text-[13px] leading-5 text-muted-foreground">
-              Belum ada kebiasaan. Tambahkan satu yang ingin kamu jaga lewat tombol +.
-            </Text>
-          </View>
-        </Card>
+        <EmptyState
+          description="Tambahkan satu yang ingin kamu jaga lewat tombol +."
+          icon={{ ios: 'repeat', android: 'repeat', web: 'repeat' }}
+          title="Belum ada kebiasaan"
+        />
       ) : (
         <Card className="gap-0 overflow-hidden px-0 py-0">
           {habits.map((habit, index) => {
@@ -264,7 +259,7 @@ export function HabitSection() {
                     <SymbolView
                       name={{ ios: 'minus', android: 'remove', web: 'remove' }}
                       size={16}
-                      tintColor="#0F172A"
+                      tintColor="#1F2933"
                     />
                   </Pressable>
                   <Pressable

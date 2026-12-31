@@ -4,10 +4,10 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 const cardElevation = Platform.select({
   ios: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 12,
+    shadowColor: '#1F2933',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
   },
   android: { elevation: 2 },
   default: {},
@@ -15,7 +15,7 @@ const cardElevation = Platform.select({
 
 const subtleElevation = Platform.select({
   ios: {
-    shadowColor: '#0F172A',
+    shadowColor: '#1F2933',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -32,8 +32,8 @@ function Card({
 }: React.ComponentProps<typeof View> &
   React.RefAttributes<View> & { variant?: 'default' | 'subtle' }) {
   const variants = {
-    default: 'flex flex-col gap-4 rounded-2xl border border-border bg-card py-4',
-    subtle: 'flex flex-col gap-3 rounded-xl border border-transparent bg-card py-3',
+    default: 'flex flex-col gap-4 rounded-3xl border border-border bg-card py-4',
+    subtle: 'flex flex-col gap-3 rounded-2xl border border-border bg-card py-3',
   };
   return (
     <TextClassContext.Provider value="text-card-foreground">

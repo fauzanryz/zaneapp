@@ -3,6 +3,7 @@ import { Alert, Platform, View } from 'react-native';
 
 import { TransferForm } from '@/components/finance/transfer-form';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { IconButton } from '@/components/ui/icon-button';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -122,9 +123,11 @@ export function TransferSection({
       />
 
       {wallets.filter((wallet) => !wallet.isArchived).length < 2 ? (
-        <Text className="text-xs leading-5 text-muted-foreground">
-          Buat minimal dua dompet aktif untuk mencatat transfer.
-        </Text>
+        <EmptyState
+          description="Buat minimal dua dompet aktif untuk mencatat transfer."
+          icon={{ ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' }}
+          title="Belum bisa transfer"
+        />
       ) : null}
       {error ? <Notice message={error} tone="error" /> : null}
 

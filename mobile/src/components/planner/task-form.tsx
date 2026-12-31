@@ -1,5 +1,6 @@
+import { KeyboardAvoidingView } from '@/components/ui/keyboard-avoid';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -124,10 +125,10 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
       <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         <KeyboardAvoidingView
           className="flex-1"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          behavior="padding">
           <ScrollView
             className="flex-1"
-            contentContainerClassName="mx-auto w-full max-w-[680px] gap-5 px-5 pb-6 pt-4"
+            contentContainerClassName="mx-auto w-full max-w-[680px] gap-3.5 px-5 pb-5 pt-3"
             keyboardShouldPersistTaps="handled">
         <View className="flex-row items-start justify-between gap-4">
           <View className="flex-1 gap-1">
@@ -148,43 +149,42 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
           </Pressable>
         </View>
 
-        <View className="gap-2">
+        <View className="gap-1.5">
           <Text className="text-[13px] font-medium text-foreground">Judul tugas</Text>
           <TextField
             accessibilityLabel="Judul tugas"
-            className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
             maxLength={PLANNER_TITLE_MAX_LENGTH}
             onChangeText={setTitle}
             placeholder="Contoh: Rapikan meja kerja"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor="#9AA4AE"
             value={title}
           />
         </View>
 
-        <View className="gap-2">
+        <View className="gap-1.5">
           <Text className="text-[13px] font-medium text-foreground">Deskripsi (opsional)</Text>
           <TextField
             accessibilityLabel="Deskripsi tugas"
-            className="min-h-24 rounded-xl border border-border bg-card px-3 py-3 text-base text-foreground"
+            className="min-h-24"
             maxLength={PLANNER_DESCRIPTION_MAX_LENGTH}
             multiline
             onChangeText={setDescription}
             placeholder="Tambahkan catatan singkat"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor="#9AA4AE"
             textAlignVertical="top"
             value={description}
           />
         </View>
 
-        <View className="gap-2">
+        <View className="gap-1.5">
           <Text className="text-[13px] font-medium text-foreground">Status</Text>
           <View className="flex-row flex-wrap gap-2">
             {statuses.map((option) => (
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: status === option.value }}
-                className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
-                  status === option.value ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
+                className={`min-h-11 items-center justify-center rounded-full border px-3.5 ${
+                  status === option.value ? 'border-primary bg-accent' : 'border-border bg-card'
                 }`}
                 key={option.value}
                 onPress={() => setStatus(option.value)}>
@@ -194,16 +194,16 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
           </View>
         </View>
 
-        <View className="gap-2">
+        <View className="gap-1.5">
           <Text className="text-[13px] font-medium text-foreground">Prioritas</Text>
           <View className="flex-row flex-wrap gap-2">
             {priorities.map((option) => (
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: priority === option.value }}
-                className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
+                className={`min-h-11 items-center justify-center rounded-full border px-3.5 ${
                   priority === option.value
-                    ? 'border-brand bg-[#E9EEF3]'
+                    ? 'border-primary bg-accent'
                     : 'border-border bg-card'
                 }`}
                 key={option.value}
@@ -214,7 +214,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
           </View>
         </View>
 
-        <View className="gap-2">
+        <View className="gap-1.5">
           <Text className="text-[13px] font-medium text-foreground">Tenggat (opsional)</Text>
           <DateField
             accessibilityLabel="Tanggal tenggat tugas"
@@ -228,7 +228,7 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
           </Text>
         </View>
 
-        <View className="gap-2 rounded-xl border border-border bg-card p-4">
+        <View className="gap-2 rounded-2xl border border-border bg-card p-4">
           <Text className="text-[13px] font-medium text-foreground">Pengingat harian (opsional)</Text>
           {Platform.OS === 'web' ? (
             <Text className="text-xs leading-5 text-muted-foreground">
@@ -268,15 +268,17 @@ export function TaskForm({ task, onClose, onSave }: TaskFormProps) {
           )}
         </View>
 
-        {error ? (
-          <Text accessibilityRole="alert" className="text-sm leading-5 text-destructive">
-            {error}
-          </Text>
-        ) : null}
           </ScrollView>
           <View className="border-t border-border bg-background px-5 pb-3 pt-3">
-            <View className="mx-auto w-full max-w-[680px]">
-              <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
+            <View className="mx-auto w-full max-w-[680px] gap-2">
+              {error ? (
+              <Text
+                accessibilityRole="alert"
+                className="rounded-xl border border-destructive/25 bg-destructive/10 px-3 py-2 text-[13px] leading-5 text-destructive">
+                {error}
+              </Text>
+            ) : null}
+            <Button className="h-12" disabled={isSaving} onPress={() => void submit()}>
                 {isSaving ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (

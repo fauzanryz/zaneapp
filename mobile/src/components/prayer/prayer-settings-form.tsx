@@ -75,15 +75,15 @@ function SelectionChips<T extends string>({
   onSelect: (value: T) => void;
 }) {
   return (
-    <View className="gap-2">
+    <View className="gap-1.5">
       <Text className="text-[13px] font-medium text-foreground">{label}</Text>
       <View className="flex-row flex-wrap gap-2">
         {options.map((option) => (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected: selected === option.value }}
-            className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
-              selected === option.value ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
+            className={`min-h-11 items-center justify-center rounded-full border px-3.5 ${
+              selected === option.value ? 'border-primary bg-accent' : 'border-border bg-card'
             }`}
             key={option.value}
             onPress={() => onSelect(option.value)}>
@@ -192,11 +192,10 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
             <TextField
               accessibilityLabel="Koordinat lintang"
               autoCapitalize="none"
-              className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
               keyboardType="numbers-and-punctuation"
               onChangeText={setLatitude}
               placeholder="-6.208"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#9AA4AE"
               value={latitude}
             />
           </View>
@@ -205,11 +204,10 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
             <TextField
               accessibilityLabel="Koordinat bujur"
               autoCapitalize="none"
-              className="h-12 rounded-xl border border-border bg-card px-3 text-base text-foreground"
               keyboardType="numbers-and-punctuation"
               onChangeText={setLongitude}
               placeholder="106.845"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#9AA4AE"
               value={longitude}
             />
           </View>
@@ -234,7 +232,7 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
           selected={madhab}
         />
 
-        <View className="gap-2">
+        <View className="gap-1.5">
           <Text className="text-[13px] font-medium text-foreground">Zona waktu tampilan</Text>
           <View className="flex-row flex-wrap gap-2">
             {PRAYER_TIMEZONE_OPTIONS.map((option) => {
@@ -243,8 +241,8 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: isActive }}
-                  className={`min-h-10 items-center justify-center rounded-xl border px-3.5 py-2 ${
-                    isActive ? 'border-brand bg-[#E9EEF3]' : 'border-border bg-card'
+                  className={`min-h-11 items-center justify-center rounded-full border px-3.5 ${
+                    isActive ? 'border-primary bg-accent' : 'border-border bg-card'
                   }`}
                   key={option.value ?? 'device'}
                   onPress={() => setTimeZone(option.value)}>
@@ -259,7 +257,7 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
           </Text>
         </View>
 
-        <View className="gap-2">
+        <View className="gap-1.5">
           <Text className="text-[13px] font-medium text-foreground">Penyesuaian menit per salat</Text>
           <Text className="text-xs leading-5 text-muted-foreground">
             Positif memperlambat, negatif mempercepat. Dipakai untuk menyesuaikan dengan jadwal
@@ -299,7 +297,9 @@ export function PrayerSettingsForm({ settings, onSave }: PrayerSettingsFormProps
           <Text className="text-sm leading-5 text-foreground">{notice}</Text>
         ) : null}
         {error ? (
-          <Text accessibilityRole="alert" className="text-sm leading-5 text-destructive">
+          <Text
+            accessibilityRole="alert"
+            className="rounded-xl border border-destructive/25 bg-destructive/10 px-3 py-2 text-[13px] leading-5 text-destructive">
             {error}
           </Text>
         ) : null}

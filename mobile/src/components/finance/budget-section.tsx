@@ -5,6 +5,7 @@ import { BudgetForm } from '@/components/finance/budget-form';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Notice } from '@/components/ui/notice';
 import { SectionHeader } from '@/components/ui/section-header';
 import { formatIDR, getLocalDateKey } from '@/features/finance/format';
@@ -262,11 +263,11 @@ export function BudgetSection({ categories, transactions }: BudgetSectionProps) 
           ))}
         </Card>
       ) : budgets.length === 0 ? (
-        <Card variant="subtle" className="px-4 py-4">
-          <Text className="text-sm leading-5 text-muted-foreground">
-            Belum ada anggaran. Buat batas pengeluaran per kategori lewat tombol +.
-          </Text>
-        </Card>
+        <EmptyState
+          description="Buat batas pengeluaran per kategori lewat tombol +."
+          icon={{ ios: 'chart.pie', android: 'pie_chart', web: 'pie_chart' }}
+          title="Belum ada anggaran"
+        />
       ) : (
         <Card className="gap-0 overflow-hidden px-0 py-0">
           {budgets.map((budget, index) => (

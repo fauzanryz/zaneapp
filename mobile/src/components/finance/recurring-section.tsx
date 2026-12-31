@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { IconButton } from '@/components/ui/icon-button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { formatIDR, getLocalDateKey } from '@/features/finance/format';
 import {
@@ -358,14 +359,11 @@ export function RecurringSection({
           ))}
         </Card>
       ) : sortedSchedules.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Belum ada jadwal</CardTitle>
-            <CardDescription>
-              Buat jadwal mingguan, bulanan, atau tahunan. Kamu tetap memilih setiap transaksi sebelum dicatat.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <EmptyState
+          description="Buat jadwal mingguan, bulanan, atau tahunan. Kamu tetap memilih setiap transaksi sebelum dicatat."
+          icon={{ ios: 'clock.arrow.circlepath', android: 'autorenew', web: 'autorenew' }}
+          title="Belum ada jadwal"
+        />
       ) : (
         <Card className="gap-0 overflow-hidden px-0 py-0">
           {sortedSchedules.map((schedule, index) => {

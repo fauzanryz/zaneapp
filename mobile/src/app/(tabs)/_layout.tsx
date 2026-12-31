@@ -3,19 +3,28 @@ import { SymbolView } from '@/components/ui/icon';
 import { Children, isValidElement, useState } from 'react';
 import { Animated, Pressable, View, type ColorValue } from 'react-native';
 
+import { useAppTheme } from '@/contexts/theme-context';
 import { appColors } from '@/lib/app-theme';
 
-const colors = appColors.light;
-const activeSquare = '#E9EEF3';
+const activeSquare = '#EEF1F4';
 
 type TabIconProps = {
   focused: boolean;
   color: ColorValue;
   name: React.ComponentProps<typeof SymbolView>['name'];
+  solidName?: React.ComponentProps<typeof SymbolView>['name'];
 };
 
-function TabIcon({ focused, color, name }: TabIconProps) {
-  return <SymbolView name={name} size={25} tintColor={focused ? colors.brand : color} />;
+function TabIcon({ focused, color, name, solidName }: TabIconProps) {
+  const colors = appColors[useAppTheme().mode];
+  return (
+    <SymbolView
+      filled={focused}
+      name={focused && solidName ? solidName : name}
+      size={25}
+      tintColor={focused ? colors.brand : color}
+    />
+  );
 }
 
 type TabBarButtonProps = {
@@ -106,8 +115,9 @@ function TabBarButton(props: TabBarButtonProps) {
             top: 0,
             left: 0,
             right: 0,
-            height: focused ? 3 : 2,
-            backgroundColor: focused ? '#E08A3C' : colors.brand,
+            height: 3,
+            borderRadius: 2,
+            backgroundColor: '#2C5478',
           }}
         />
       ) : null}
@@ -116,6 +126,7 @@ function TabBarButton(props: TabBarButtonProps) {
 }
 
 export default function TabsLayout() {
+  const colors = appColors[useAppTheme().mode];
   const barHeight = 62;
 
   return (
@@ -123,7 +134,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: '#64748B',
+        tabBarInactiveTintColor: '#636E7B',
         tabBarShowLabel: false,
         tabBarHideOnKeyboard: true,
         tabBarButton: (props) => <TabBarButton {...props} />,
@@ -149,6 +160,7 @@ export default function TabsLayout() {
               color={color}
               focused={focused}
               name={{ ios: 'house', android: 'home', web: 'home' }}
+              solidName={{ ios: 'house.fill', android: 'home', web: 'home' }}
             />
           ),
         }}
@@ -167,6 +179,11 @@ export default function TabsLayout() {
                 android: 'account_balance_wallet',
                 web: 'account_balance_wallet',
               }}
+              solidName={{
+                ios: 'creditcard.fill',
+                android: 'account_balance_wallet',
+                web: 'account_balance_wallet',
+              }}
             />
           ),
         }}
@@ -181,6 +198,7 @@ export default function TabsLayout() {
               color={color}
               focused={focused}
               name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+              solidName={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
             />
           ),
         }}
@@ -195,6 +213,11 @@ export default function TabsLayout() {
               color={color}
               focused={focused}
               name={{ ios: 'list.bullet.clipboard', android: 'assignment', web: 'assignment' }}
+              solidName={{
+                ios: 'list.bullet.clipboard.fill',
+                android: 'assignment',
+                web: 'assignment',
+              }}
             />
           ),
         }}
@@ -209,6 +232,7 @@ export default function TabsLayout() {
               color={color}
               focused={focused}
               name={{ ios: 'person', android: 'person', web: 'person' }}
+              solidName={{ ios: 'person.fill', android: 'person', web: 'person' }}
             />
           ),
         }}

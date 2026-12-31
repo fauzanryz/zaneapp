@@ -58,8 +58,8 @@ export function TimeField({
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        className={`h-12 w-full flex-row items-center justify-between rounded-xl border bg-card px-4 active:opacity-80 ${
-          open ? 'border-brand' : 'border-input'
+        className={`h-[52px] w-full flex-row items-center justify-between rounded-2xl border px-4 active:opacity-80 ${
+          open ? 'border-primary bg-card' : 'border-border bg-card'
         } ${disabled ? 'opacity-50' : ''}`}
         disabled={disabled}
         onPress={openPicker}>
@@ -69,7 +69,7 @@ export function TimeField({
         <SymbolView
           name={{ ios: 'clock', android: 'schedule', web: 'schedule' }}
           size={18}
-          tintColor="#64748B"
+          tintColor="#636E7B"
         />
       </Pressable>
 
@@ -80,7 +80,7 @@ export function TimeField({
           style={{ backgroundColor: 'rgba(10,15,26,0.4)' }}
           onPress={() => setOpen(false)}>
           <Pressable
-            className="w-full max-w-[340px] gap-3 rounded-2xl border border-border bg-card p-4"
+            className="w-full max-w-[340px] gap-3 rounded-3xl border border-border bg-card p-5"
             onPress={() => undefined}>
             <Text className="text-center text-[15px] font-semibold text-foreground">
               {hour}:{minute}
